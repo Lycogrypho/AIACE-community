@@ -533,6 +533,11 @@ final case class PidController(kind: PidKind, mvs: Vector[VariableDescriptor], m
 
   def cvs: Vector[CvDescriptor] = config.cvs
 
+  /** A set is refused when Learn's or a re-learning's records would be too many to identify (F_0018). */
+  override def check(values: ParameterValues): Either[Vector[ParameterFailure], Unit] =
+    val failures = kind.oversized(values)
+    Either.cond(failures.isEmpty, (), failures)
+
   /** Under new ranges (AIACE F_0164): the model and the loops' states kept, the laws - whose MV limits and release margins
    *  read the ranges - built again; the quality re-expressed. */
   override def withRanges(mvRanges: Map[String, ValueRange], cvRanges: Map[String, ValueRange]): Either[String, PidController] =
@@ -1013,6 +1018,28 @@ final case class PidKind(config: PidConfig) extends ControllerKind:
     ExperimentSettings(v.number("learn_amplitude"), v.number("relay_hysteresis"), v.count("learn_cycles"), v.count("step_hold"),
                        v.number("zn_factor"), v.count("zn_hold"), v.number("ts"), v.number("learn_hysteresis"))
 
+  /** The parameters that would have identification refuse Learn's or a re-learning's records for their number (F_0018),
+   *  each with the largest value it may take here: past [[it.grypho.scala.aiace.controller.identify.Identification.maxRecords]] for this configuration's CVs and MVs,
+   *  Leonardo's order selection refuses them, which is known before a cycle is run. Learn by prbs records
+   *  `learn_cycles` + 1 (the relay's and the closed-loop experiment's bound identifies no records); the step tests, Learn's
+   *  or Hybrid's, at most `step_hold` + 1 a stage; Hybrid's re-learning by prbs `hybrid_cycles` + 1.
+   *
+   *  @param values the values, partial ones completed with the defaults
+   *  @return a failure per parameter past its largest value, none when the set fits
+   */
+  def oversized(values: ParameterValues): Vector[ParameterFailure] =
+    val v      = complete(values)
+    val most   = Identification.maxRecords(config.cvs.size, config.mvs.size)
+    val stages = Experiments.stages(config.mvs.size).size
+    def over(name: String, largest: Long): Option[ParameterFailure] =
+      val n = v.count(name)
+      parameters.specs.find(_.name == name).map(_.kind).collect {
+        case ParameterKind.Integer(lo, hi) if n > largest => ParameterFailure.OutOfRange(name, n.toDouble, lo.toDouble, math.min(hi, largest).toDouble)
+      }
+    Vector(Option.when(learnMethod(v) == LearnMethod.Prbs)(over("learn_cycles", most - 1L)).flatten,
+           over("step_hold", most / stages - 1L),
+           over("hybrid_cycles", most - 1L)).flatten
+
   def bind(mvs: Vector[VariableDescriptor], pvs: Vector[VariableDescriptor],
            values: ParameterValues): Either[BindFailure, Controller] =
     val missingPv = config.pvs.sorted.find(n => !pvs.exists(_.name == n))
@@ -1022,8 +1049,11 @@ final case class PidKind(config: PidConfig) extends ControllerKind:
       case (_, Some(n), _) => Left(BindFailure.MissingVariable(n, VariableKind.PV))
       case (_, _, Some(n)) => Left(BindFailure.MissingVariable(n, VariableKind.MV))
       case _ =>
-        parameters.validate(values).left.map(BindFailure.Parameters(_))
-          .map(_ => PidController(this, config.mvs.flatMap(n => mvs.find(_.name == n)), None, None, Mode.Control))
+        (for
+          _ <- parameters.validate(values)
+          _ <- Some(oversized(values)).filter(_.nonEmpty).toLeft(())
+        yield PidController(this, config.mvs.flatMap(n => mvs.find(_.name == n)), None, None, Mode.Control))
+          .left.map(BindFailure.Parameters(_))
 
   def restore(snapshot: ujson.Value, mvs: Vector[VariableDescriptor], pvs: Vector[VariableDescriptor],
               values: ParameterValues): Either[RestoreFailure, Controller] =

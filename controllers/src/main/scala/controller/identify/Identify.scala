@@ -4,7 +4,9 @@ package identify
 
 import contract.*
 import it.grypho.scala.leonardo.control.{ArxCriterion, ArxMimoModel, arxOrderSelection, arxPredictionError, arxSimulationError}
-import it.grypho.scala.leonardo.core.{Environment, _MatrixValue}
+import it.grypho.scala.leonardo.core.{Environment, Limit, _MatrixValue}
+
+import scala.annotation.tailrec
 import it.grypho.scala.leonardo.probability.prbsSequence
 
 /** Learn's settings, from the parameters (AIACE Q17).
@@ -227,6 +229,50 @@ object Identification:
    *  and the split needs 20 estimation and 10 validation rows - 31 rows leave 21 and 10, the schemas' former 30 left 9. */
   val MinCycles: Int = 31
 
+  /** The orders [[identify]] selects among, na and nb. */
+  private val Orders = 1 to ArxModel.MaxOrder
+  /** The delays [[identify]] selects among. */
+  private val Delays = 1 to ArxModel.MaxDelay
+  private val Grid   = for na <- Orders; nb <- Orders; nk <- Delays yield (na, nb, nk)
+
+  /** The estimation part of `n` aligned rows: the first 70 %. */
+  private def estimation(n: Int): Int = (n * 0.7).toInt
+
+  /** The work Leonardo's order selection counts for `records` records of `p` CVs and `m` MVs, split as [[identify]]
+   *  splits them (F_0018): every candidate's regressor matrix, `r` rows by `c = p·na + m·nb` columns, costs
+   *  `max(r, c)·min(r, c)²`, summed over the grid; `r` is the estimation rows less the grid's longest lag.
+   *
+   *  @param records the records
+   *  @param p       the CVs
+   *  @param m       the MVs
+   *  @return the work, which `arxOrderSelection` holds to `Limit.MaxArxOrderWork` before any fit
+   */
+  def selectionWork(records: Int, p: Int, m: Int): Long =
+    val lag  = Grid.map((na, nb, nk) => math.max(na, nk + nb - 1)).max
+    val rows = math.max(0L, estimation(math.max(0, records - 1)).toLong - lag)
+    Grid.map { (na, nb, _) =>
+      val cols = p.toLong * na + m.toLong * nb
+      math.max(rows, cols) * math.min(rows, cols) * math.min(rows, cols)
+    }.sum
+
+  /** The most records [[identify]] takes for `p` CVs and `m` MVs (F_0018): one more, and Leonardo's order selection
+   *  refuses them as too large - known before Learn records a cycle. The cap is read from Leonardo's defaults, so the
+   *  two cannot disagree.
+   *
+   *  @param p the CVs
+   *  @param m the MVs
+   *  @return the largest record count within `Limit.MaxArxOrderWork`
+   */
+  def maxRecords(p: Int, m: Int): Int =
+    val cap = Environment().limits(Limit.MaxArxOrderWork)
+    // The work never falls as the records grow: bisected, `lo` within the cap, `hi` past it.
+    @tailrec def search(lo: Int, hi: Int): Int =
+      if hi - lo <= 1 then lo
+      else
+        val mid = lo + (hi - lo) / 2
+        if selectionWork(mid, p, m) <= cap then search(mid, hi) else search(lo, mid)
+    search(0, Int.MaxValue)
+
   private def matrix(rows: Vector[Vector[Double]]): _MatrixValue =
     val (dim, n) = (rows.headOption.fold(0)(_.size), rows.size)
     _MatrixValue(dim, n, Array.tabulate(dim * n)(idx => rows(idx % n)(idx / n)))
@@ -251,7 +297,7 @@ object Identification:
     split(records).flatMap { (ue, ye, uv, yv) =>
       val env = Environment()
       for
-        sel   <- arxOrderSelection(ue, ye, 1 to ArxModel.MaxOrder, 1 to ArxModel.MaxOrder, 1 to ArxModel.MaxDelay, ArxCriterion.BIC, Some((uv, yv)), env).left.map(_.toString)
+        sel   <- arxOrderSelection(ue, ye, Orders, Orders, Delays, ArxCriterion.BIC, Some((uv, yv)), env).left.map(_.toString)
         error <- relative(ArxModel(sel.model, sel.nk), uv, yv, cvs)
       yield (ArxModel(sel.model, sel.nk), error)
     }
@@ -259,7 +305,7 @@ object Identification:
   /** The aligned, centred records split 70 / 30 into estimation and validation matrices. */
   private def split(records: Vector[Record]) =
     val (u, y) = aligned(records)
-    val cut = (u.size * 0.7).toInt
+    val cut = estimation(u.size)
     Either.cond(cut >= 20 && u.size - cut >= 10, (matrix(u.take(cut)), matrix(y.take(cut)), matrix(u.drop(cut)), matrix(y.drop(cut))),
                 s"too few cycles recorded: ${records.size}")
 

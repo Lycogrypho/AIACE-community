@@ -239,17 +239,17 @@ In the page's **Parameters...** drawer, after the plant model's. A value outside
 | `learn_method` | prbs | prbs, steps, relay, zn-closed-loop | Learn's method ([Learn](#learn)); steps, relay and zn-closed-loop need Auto |
 | `learn_amplitude` | 10 | 0.5 .. 50 % | Learn: the PRBS's amplitude, % of each MV's range; also the steps' and the relay's |
 | `learn_bit` | 4 | 1 .. 100 cycles | Learn: cycles per PRBS bit |
-| `learn_cycles` | 600 | 31 .. 100000 | Learn: cycles recorded; in a relay or closed-loop experiment, each loop's most cycles |
+| `learn_cycles` | 600 | 31 .. 100000 | Learn: cycles recorded; in a relay or closed-loop experiment, each loop's most cycles. By prbs at most 10181 here: identification takes at most 10182 records of 3 CVs and 3 MVs, so a longer Learn is refused when set |
 | `learn_hysteresis` | 0.025 | 0 .. 0.5 | Learn: fraction of range under a learning limit before excitation resumes |
 | `relay_hysteresis` | 0.005 | 0.0001 .. 0.2 | the relay's half-band, and the least move the steps and experiments read, fraction of the CV's range |
-| `step_hold` | 60 | 10 .. 100000 cycles | the most cycles a step test is held, settled or not |
+| `step_hold` | 60 | 10 .. 100000 cycles | the most cycles a step test is held, settled or not; at most 847 here, so the 12 steps' records stay identifiable |
 | `zn_factor`, `zn_hold` | 1.15, 30 | 1.01 .. 2, 8 .. 100000 cycles | the closed-loop experiment: the gain's factor at each raise, the cycles at each gain |
 | `hybrid_window` | 300 | 30 .. 100000 cycles | Hybrid: control cycles between checks |
 | `hybrid_ratio` | 1.1 | 1 .. 100 | Hybrid: re-learn when the one-step error passes this multiple of the model's validation error |
 | `hybrid_floor` | 0.003 | 0 .. 1 | Hybrid: the least re-learn threshold, fraction of range; a run without noise has no other |
 | `hybrid_threshold` | 0.05 | 1e-6 .. 1 | Hybrid: the absolute threshold, for a model of unknown quality |
 | `hybrid_amplitude` | 5 | 0.5 .. 50 % | Hybrid: re-learning excitation around the held MVs |
-| `hybrid_cycles` | 120 | 31 .. 100000 | Hybrid: re-learning cycles |
+| `hybrid_cycles` | 120 | 31 .. 100000 | Hybrid: re-learning cycles; at most 10181 here, as `learn_cycles` |
 | `autotune_evaluations` | 300 | 1 .. 100000 | autotuning: closed-loop simulations the search may run |
 | `autotune_after_learn` / `_after_swap` | true / false | true, false | autotuning by itself after Learn / after Hybrid swaps the model |
 | `score_tracking`, `_move`, `_constraint`, `_overshoot`, `_settling` | 1, 0.1, 100, 0.5, 0.5 | 0 .. 1e6 | autotuning score's weights |

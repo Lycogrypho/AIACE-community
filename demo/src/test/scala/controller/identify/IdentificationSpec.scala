@@ -26,3 +26,13 @@ class IdentificationSpec extends AnyFlatSpec:
     assert(fewer.left.toOption.exists(_.contains("too few")), fewer.map(_._2))
   }
 
+  it should "identify from as many records as Leonardo's order selection takes, and refuse one more, as counted in advance (F_0018)" in {
+    val (p, m) = (cvs.size, app.Controllers.ufTestPid.mvs.size)
+    val most   = Identification.maxRecords(p, m)
+    info(s"$p CVs, $m MVs: at most $most records")
+    val within = Identification.identify(records(most - 1), cvs)
+    assert(within.left.toOption.forall(!_.contains("TooLarge")), within.left.toOption)
+    val past = Identification.identify(records(most), cvs)
+    assert(past.left.toOption.exists(_.contains("TooLarge")), past.map(_._2))
+  }
+

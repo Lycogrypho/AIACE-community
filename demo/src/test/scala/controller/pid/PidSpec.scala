@@ -313,6 +313,27 @@ class PidSpec extends AnyFlatSpec:
     assert(held, cs.last.status)
   }
 
+  "The PID's parameters" should "refuse a Learn or a re-learning too long to identify, before a cycle is run (F_0018)" in {
+    val most  = identify.Identification.maxRecords(config.cvs.size, config.mvs.size)
+    val ctl   = controller(bound())
+    def check(vs: (String, ParameterValue)*) = ctl.check(ParameterValues(vs.toMap))
+    def largest(r: Either[Vector[ParameterFailure], Unit], name: String) = r.left.toOption.flatMap(_.collectFirst {
+      case ParameterFailure.OutOfRange(`name`, _, _, hi) => hi
+    })
+    assert(check("learn_cycles" -> ParameterValue.Integer(most - 1)).isRight)
+    assert(largest(check("learn_cycles" -> ParameterValue.Integer(most)), "learn_cycles").contains((most - 1).toDouble))
+    // A relay's or a closed-loop experiment's bound records nothing identified.
+    assert(check("learn_cycles" -> ParameterValue.Integer(100000), "learn_method" -> ParameterValue.Choice(LearnMethod.Relay.label)).isRight)
+    val stages = Experiments.stages(config.mvs.size).size
+    assert(largest(check("step_hold" -> ParameterValue.Integer(100000)), "step_hold").contains((most / stages - 1).toDouble))
+    assert(largest(check("hybrid_cycles" -> ParameterValue.Integer(100000)), "hybrid_cycles").contains((most - 1).toDouble))
+    // A run refuses the command, and the kind a binding with such a set.
+    val refused = bound().command(parameter("learn_cycles", ParameterValue.Integer(100000)), EventSource.User)
+    assert(refused.isLeft, refused.map(_._2))
+    val bind = kind.bind(Fixtures.kind.mvs, Fixtures.kind.pvs, ParameterValues(Map("hybrid_cycles" -> ParameterValue.Integer(100000))))
+    assert(bind.isLeft, bind)
+  }
+
   private def structured(s: Simulation, structure: Structure): Simulation =
     run(s, parameter("structure", ParameterValue.Choice(structure.label)))
 
