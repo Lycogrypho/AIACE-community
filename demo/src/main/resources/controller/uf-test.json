@@ -1,0 +1,37 @@
+{
+  "contract": "2.0",
+  "controllers": [
+    {
+      "name": "uf-test PID",
+      "kind": "pid",
+      "kindVersion": 1,
+      "ts": 1,
+      "inputs": [
+        { "alias": "PT1", "role": "measured", "unit": "bar" },
+        { "alias": "PT2", "role": "measured", "unit": "bar" },
+        { "alias": "FT1", "role": "measured", "unit": "m3/h" },
+        { "alias": "FT2", "role": "measured", "unit": "m3/h" }
+      ],
+      "cvs": [
+        { "alias": "FT2", "role": "setpoint", "unit": "m3/h", "terms": { "FT2": 1 } },
+        { "alias": "FT1", "role": "setpoint", "unit": "m3/h", "terms": { "FT1": 1 } },
+        { "alias": "dP", "role": "upper", "unit": "bar", "terms": { "PT1": 1, "PT2": -1 } }
+      ],
+      "outputs": [
+        { "alias": "P1", "unit": "%" },
+        { "alias": "FCV1", "unit": "%" },
+        { "alias": "FCV2", "unit": "%" }
+      ],
+      "parameters": {
+        "loop_FT2": "FCV2", "loop_FT1": "FCV1", "override_dP": "P1",
+        "position_P1": "FCV2", "position_target_P1": 85,
+        "learn_point_P1": 68.2, "learn_point_FCV1": 66.7, "learn_point_FCV2": 85
+      },
+      "parameterSet": {
+        "ranges": { "FT2": [0, 2], "FT1": [0, 8], "dP": [0, 4] },
+        "setpoints": { "FT2": 0.5, "FT1": 4.0, "dP": 1.8 },
+        "learnLimits": { "dP": 1.5 }
+      }
+    }
+  ]
+}

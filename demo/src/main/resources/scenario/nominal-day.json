@@ -1,0 +1,15 @@
+{
+  "format": 1,
+  "name": "nominal-day",
+  "description": "Learn a model, then eight hours of Control through setpoint steps while the membrane fouls",
+  "events": [
+    { "at": 0,     "phase": "Process" },
+    { "at": 0,     "station": "Auto" },
+    { "at": 0,     "mode": "Learn", "unless": "model" },
+    { "at": 700,   "mode": "Control" },
+    { "at": 900,   "sp": { "FT2": 0.6 } },
+    { "at": 3600,  "sp": { "FT2": 0.5 } },
+    { "at": 7200,  "sp": { "FT1": 3.5 } },
+    { "at": 28800, "stop": true }
+  ]
+}

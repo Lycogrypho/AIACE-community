@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "name": "hybrid-drift",
+  "description": "Learn, then Hybrid while the membrane fouls four times faster than real: the model is checked every window, and as the observer absorbs the drift it stays good enough - the setpoints held, no re-learning to perturb the process",
+  "events": [
+    { "at": 0,    "phase": "Process" },
+    { "at": 0,    "station": "Auto" },
+    { "at": 0,    "mode": "Learn", "unless": "model" },
+    { "at": 0,    "parameter": { "plant.accel": 4 } },
+    { "at": 700,  "mode": "Hybrid" },
+    { "at": 7200, "stop": true }
+  ]
+}

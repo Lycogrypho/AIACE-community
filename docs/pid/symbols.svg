@@ -1,0 +1,605 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  AIACE P&ID symbol library - under the GNU General Public License, version 3 only (GPL-3.0-only): see COPYING.
+
+  One group (<g class="symbol">) per element, laid out as a palette with a caption under each. A group's id is the
+  element's name in kebab case ("control-valve"); its inkscape:label and its <title> give the name in words
+  ("controlled valve"). Draw a P&ID by copying groups into a new drawing.
+
+  Conventions the live P&ID will read; keep them when drawing:
+  - A placed symbol that shows a variable takes the variable's name as its id: the valve FCV1's group is id="FCV1",
+    the transmitter FT2's group id="FT2", the pump's id="P1". Every id is unique in a drawing.
+  - <text class="aiace-value"> is where the page writes the variable's current value (a placeholder "-" until then):
+    a PV's measurement, a valve's opening, a pump's speed. Move it, never delete it from a symbol that shows a value.
+  - <text class="aiace-tag"> is the tag shown inside the symbol; edit its text freely, the page leaves it alone.
+  - A shape with class "aiace-alarm" turns red (the class "on" added) while the alarm named by its group's id is
+    raised: name the membrane module's group after its alarm.
+  - Captions (class "caption") and section headings belong to the palette only: do not copy them.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+     width="1030" height="1960" viewBox="0 0 1030 1960">
+  <title>AIACE P&amp;ID symbol library</title>
+  <style>
+    .body  { fill: #ffffff; stroke: #1a1a1a; stroke-width: 2; stroke-linejoin: round }
+    .line  { fill: none; stroke: #1a1a1a; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round }
+    .thin  { fill: none; stroke: #1a1a1a; stroke-width: 1.2; stroke-linecap: round }
+    .dash  { fill: none; stroke: #1a1a1a; stroke-width: 1.5; stroke-dasharray: 6 4 }
+    .solid { fill: #1a1a1a; stroke: #1a1a1a; stroke-width: 1 }
+    .web   { fill: none; stroke: #1a1a1a; stroke-width: 3.5 }
+    .label { font: 600 12px sans-serif; fill: #1a1a1a; text-anchor: middle }
+    .note  { font: 10px sans-serif; fill: #1a1a1a; text-anchor: middle }
+    .aiace-tag   { font: 600 11px sans-serif; fill: #1a1a1a; text-anchor: middle }
+    .aiace-value { font: 11px monospace; fill: #0b5cad; text-anchor: start }
+    .aiace-alarm.on { fill: #d62728 }
+    .caption { font: 12px sans-serif; fill: #555555; text-anchor: middle }
+    .heading { font: bold 16px sans-serif; fill: #1a1a1a }
+  </style>
+
+  <!-- ================================================================ Lines and connectors -->
+  <text class="heading" x="20" y="40">Lines and connectors</text>
+
+  <g id="process-line" class="symbol" inkscape:label="process line" transform="translate(90,95)">
+    <title>process line</title>
+    <path class="line" d="M-50,0 H40"/>
+    <path class="solid" d="M38,-6 L52,0 L38,6 Z"/>
+  </g>
+  <text class="caption" x="90" y="153">process line</text>
+
+  <g id="signal-line-electric" class="symbol" inkscape:label="electric signal line" transform="translate(260,95)">
+    <title>electric signal line</title>
+    <path class="dash" d="M-50,0 H50"/>
+  </g>
+  <text class="caption" x="260" y="153">electric signal line</text>
+
+  <g id="signal-line-pneumatic" class="symbol" inkscape:label="pneumatic signal line" transform="translate(430,95)">
+    <title>pneumatic signal line</title>
+    <path class="thin" d="M-50,0 H50"/>
+    <path class="thin" d="M-26,7 L-18,-7 M-18,7 L-10,-7 M10,7 L18,-7 M18,7 L26,-7"/>
+  </g>
+  <text class="caption" x="430" y="153">pneumatic signal line</text>
+
+  <g id="signal-line-data" class="symbol" inkscape:label="data link" transform="translate(600,95)">
+    <title>data link</title>
+    <path class="thin" d="M-50,0 H50"/>
+    <circle class="body" cx="-25" cy="0" r="3.5"/>
+    <circle class="body" cx="0" cy="0" r="3.5"/>
+    <circle class="body" cx="25" cy="0" r="3.5"/>
+  </g>
+  <text class="caption" x="600" y="153">data link</text>
+
+  <g id="off-page-connector" class="symbol" inkscape:label="off-page connector" transform="translate(770,95)">
+    <title>off-page connector</title>
+    <path class="body" d="M-32,-13 H18 L32,0 L18,13 H-32 Z"/>
+    <text class="aiace-tag" x="-6" y="4">TO</text>
+  </g>
+  <text class="caption" x="770" y="153">off-page connector</text>
+
+  <g id="duct" class="symbol" inkscape:label="duct" transform="translate(940,95)">
+    <title>duct</title>
+    <path class="line" d="M-50,-12 H50 M-50,12 H50"/>
+  </g>
+  <text class="caption" x="940" y="153">duct</text>
+
+  <!-- ================================================================ Instruments -->
+  <text class="heading" x="20" y="190">Instruments</text>
+
+  <g id="instrument-field" class="symbol" inkscape:label="field instrument" transform="translate(90,245)">
+    <title>field instrument</title>
+    <circle class="body" cx="0" cy="0" r="22"/>
+    <text class="aiace-tag" x="0" y="4">XX</text>
+    <text class="aiace-value" x="26" y="4">-</text>
+  </g>
+  <text class="caption" x="90" y="303">field instrument</text>
+
+  <g id="instrument-shared-display" class="symbol" inkscape:label="shared display instrument" transform="translate(260,245)">
+    <title>shared display instrument</title>
+    <rect class="thin" x="-24" y="-24" width="48" height="48"/>
+    <circle class="body" cx="0" cy="0" r="22"/>
+    <path class="thin" d="M-22,0 H22"/>
+    <text class="aiace-tag" x="0" y="-6">XIC</text>
+    <text class="aiace-value" x="28" y="4">-</text>
+  </g>
+  <text class="caption" x="260" y="303">shared display instrument</text>
+
+  <g id="instrument-plc" class="symbol" inkscape:label="PLC function" transform="translate(430,245)">
+    <title>PLC function</title>
+    <rect class="thin" x="-24" y="-24" width="48" height="48"/>
+    <path class="body" d="M0,-24 L24,0 L0,24 L-24,0 Z"/>
+    <text class="aiace-tag" x="0" y="4">XY</text>
+  </g>
+  <text class="caption" x="430" y="303">PLC function</text>
+
+  <g id="flow-transmitter" class="symbol" inkscape:label="flow transmitter" transform="translate(600,245)">
+    <title>flow transmitter</title>
+    <circle class="body" cx="0" cy="0" r="22"/>
+    <text class="aiace-tag" x="0" y="4">FT</text>
+    <text class="aiace-value" x="26" y="4">-</text>
+  </g>
+  <text class="caption" x="600" y="303">flow transmitter</text>
+
+  <g id="pressure-transmitter" class="symbol" inkscape:label="pressure transmitter" transform="translate(770,245)">
+    <title>pressure transmitter</title>
+    <circle class="body" cx="0" cy="0" r="22"/>
+    <text class="aiace-tag" x="0" y="4">PT</text>
+    <text class="aiace-value" x="26" y="4">-</text>
+  </g>
+  <text class="caption" x="770" y="303">pressure transmitter</text>
+
+  <g id="differential-pressure-transmitter" class="symbol" inkscape:label="differential pressure transmitter" transform="translate(940,245)">
+    <title>differential pressure transmitter</title>
+    <circle class="body" cx="0" cy="0" r="22"/>
+    <text class="aiace-tag" x="0" y="4">PDT</text>
+    <text class="aiace-value" x="26" y="4">-</text>
+  </g>
+  <text class="caption" x="940" y="303">differential pressure transmitter</text>
+
+  <g id="temperature-transmitter" class="symbol" inkscape:label="temperature transmitter" transform="translate(90,375)">
+    <title>temperature transmitter</title>
+    <circle class="body" cx="0" cy="0" r="22"/>
+    <text class="aiace-tag" x="0" y="4">TT</text>
+    <text class="aiace-value" x="26" y="4">-</text>
+  </g>
+  <text class="caption" x="90" y="433">temperature transmitter</text>
+
+  <g id="level-transmitter" class="symbol" inkscape:label="level transmitter" transform="translate(260,375)">
+    <title>level transmitter</title>
+    <circle class="body" cx="0" cy="0" r="22"/>
+    <text class="aiace-tag" x="0" y="4">LT</text>
+    <text class="aiace-value" x="26" y="4">-</text>
+  </g>
+  <text class="caption" x="260" y="433">level transmitter</text>
+
+  <g id="ph-analyser" class="symbol" inkscape:label="pH analyser" transform="translate(430,375)">
+    <title>pH analyser</title>
+    <circle class="body" cx="0" cy="0" r="22"/>
+    <text class="aiace-tag" x="0" y="4">AT</text>
+    <text class="note" x="0" y="-27">pH</text>
+    <text class="aiace-value" x="26" y="4">-</text>
+  </g>
+  <text class="caption" x="430" y="433">pH analyser</text>
+
+  <g id="dissolved-oxygen-analyser" class="symbol" inkscape:label="dissolved oxygen analyser" transform="translate(600,375)">
+    <title>dissolved oxygen analyser</title>
+    <circle class="body" cx="0" cy="0" r="22"/>
+    <text class="aiace-tag" x="0" y="4">AT</text>
+    <text class="note" x="0" y="-27">DO</text>
+    <text class="aiace-value" x="26" y="4">-</text>
+  </g>
+  <text class="caption" x="600" y="433">dissolved oxygen analyser</text>
+
+  <g id="humidity-transmitter" class="symbol" inkscape:label="humidity transmitter" transform="translate(770,375)">
+    <title>humidity transmitter</title>
+    <circle class="body" cx="0" cy="0" r="22"/>
+    <text class="aiace-tag" x="0" y="4">MT</text>
+    <text class="aiace-value" x="26" y="4">-</text>
+  </g>
+  <text class="caption" x="770" y="433">humidity transmitter</text>
+
+  <g id="speed-transmitter" class="symbol" inkscape:label="speed transmitter" transform="translate(940,375)">
+    <title>speed transmitter</title>
+    <circle class="body" cx="0" cy="0" r="22"/>
+    <text class="aiace-tag" x="0" y="4">ST</text>
+    <text class="aiace-value" x="26" y="4">-</text>
+  </g>
+  <text class="caption" x="940" y="433">speed transmitter</text>
+
+  <g id="tension-transmitter" class="symbol" inkscape:label="tension transmitter" transform="translate(90,505)">
+    <title>tension transmitter</title>
+    <circle class="body" cx="0" cy="0" r="22"/>
+    <text class="aiace-tag" x="0" y="4">WT</text>
+    <text class="aiace-value" x="26" y="4">-</text>
+  </g>
+  <text class="caption" x="90" y="563">tension transmitter</text>
+
+  <g id="orifice-plate" class="symbol" inkscape:label="orifice plate" transform="translate(260,505)">
+    <title>orifice plate</title>
+    <path class="line" d="M-50,0 H-6 M6,0 H50"/>
+    <path class="line" d="M-6,-16 V16 M6,-16 V16"/>
+  </g>
+  <text class="caption" x="260" y="563">orifice plate</text>
+
+  <!-- ================================================================ Valves and dampers -->
+  <text class="heading" x="20" y="600">Valves and dampers</text>
+
+  <g id="manual-valve" class="symbol" inkscape:label="manual valve" transform="translate(90,665)">
+    <title>manual valve</title>
+    <path class="line" d="M-42,0 H-22 M22,0 H42"/>
+    <path class="body" d="M-22,-13 L0,0 L-22,13 Z M22,-13 L0,0 L22,13 Z"/>
+  </g>
+  <text class="caption" x="90" y="723">manual valve</text>
+
+  <g id="ball-valve" class="symbol" inkscape:label="ball valve" transform="translate(260,665)">
+    <title>ball valve</title>
+    <path class="line" d="M-42,0 H-22 M22,0 H42"/>
+    <path class="body" d="M-22,-13 L0,0 L-22,13 Z M22,-13 L0,0 L22,13 Z"/>
+    <circle class="solid" cx="0" cy="0" r="6"/>
+  </g>
+  <text class="caption" x="260" y="723">ball valve</text>
+
+  <g id="butterfly-valve" class="symbol" inkscape:label="butterfly valve" transform="translate(430,665)">
+    <title>butterfly valve</title>
+    <path class="line" d="M-42,0 H-14 M14,0 H42"/>
+    <path class="line" d="M-14,-15 V15 M14,-15 V15"/>
+    <path class="line" d="M-9,11 L9,-11"/>
+    <circle class="solid" cx="0" cy="0" r="3"/>
+  </g>
+  <text class="caption" x="430" y="723">butterfly valve</text>
+
+  <g id="check-valve" class="symbol" inkscape:label="check valve" transform="translate(600,665)">
+    <title>check valve</title>
+    <path class="line" d="M-42,0 H-22 M22,0 H42"/>
+    <path class="body" d="M-22,-13 L0,0 L-22,13 Z"/>
+    <path class="solid" d="M22,-13 L0,0 L22,13 Z"/>
+  </g>
+  <text class="caption" x="600" y="723">check valve</text>
+
+  <g id="three-way-valve" class="symbol" inkscape:label="three-way valve" transform="translate(770,665)">
+    <title>three-way valve</title>
+    <path class="line" d="M-42,0 H-22 M22,0 H42 M0,22 V40"/>
+    <path class="body" d="M-22,-13 L0,0 L-22,13 Z M22,-13 L0,0 L22,13 Z M-13,22 L0,0 L13,22 Z"/>
+  </g>
+  <text class="caption" x="770" y="723">three-way valve</text>
+
+  <g id="control-valve" class="symbol" inkscape:label="controlled valve" transform="translate(940,670)">
+    <title>controlled valve</title>
+    <path class="line" d="M-42,0 H-22 M22,0 H42 M0,0 V-22"/>
+    <path class="body" d="M-22,-13 L0,0 L-22,13 Z M22,-13 L0,0 L22,13 Z"/>
+    <path class="body" d="M-15,-22 A15,15 0 0 1 15,-22 Z"/>
+    <text class="aiace-tag" x="0" y="30">FCV</text>
+    <text class="aiace-value" x="19" y="-26">-</text>
+  </g>
+  <text class="caption" x="940" y="723">controlled valve</text>
+
+  <g id="control-valve-three-way" class="symbol" inkscape:label="controlled three-way valve" transform="translate(90,805)">
+    <title>controlled three-way valve</title>
+    <path class="line" d="M-42,0 H-22 M22,0 H42 M0,22 V40 M0,0 V-22"/>
+    <path class="body" d="M-22,-13 L0,0 L-22,13 Z M22,-13 L0,0 L22,13 Z M-13,22 L0,0 L13,22 Z"/>
+    <path class="body" d="M-15,-22 A15,15 0 0 1 15,-22 Z"/>
+    <text class="aiace-value" x="19" y="-26">-</text>
+  </g>
+  <text class="caption" x="90" y="863">controlled three-way valve</text>
+
+  <g id="solenoid-valve" class="symbol" inkscape:label="solenoid valve" transform="translate(260,805)">
+    <title>solenoid valve</title>
+    <path class="line" d="M-42,0 H-22 M22,0 H42 M0,0 V-22"/>
+    <path class="body" d="M-22,-13 L0,0 L-22,13 Z M22,-13 L0,0 L22,13 Z"/>
+    <rect class="body" x="-10" y="-38" width="20" height="16"/>
+    <text class="label" x="0" y="-26">S</text>
+  </g>
+  <text class="caption" x="260" y="863">solenoid valve</text>
+
+  <g id="motorised-valve" class="symbol" inkscape:label="motorised valve" transform="translate(430,805)">
+    <title>motorised valve</title>
+    <path class="line" d="M-42,0 H-22 M22,0 H42 M0,0 V-22"/>
+    <path class="body" d="M-22,-13 L0,0 L-22,13 Z M22,-13 L0,0 L22,13 Z"/>
+    <circle class="body" cx="0" cy="-31" r="9"/>
+    <text class="label" x="0" y="-27">M</text>
+    <text class="aiace-value" x="14" y="-27">-</text>
+  </g>
+  <text class="caption" x="430" y="863">motorised valve</text>
+
+  <g id="pressure-relief-valve" class="symbol" inkscape:label="pressure relief valve" transform="translate(600,800)">
+    <title>pressure relief valve</title>
+    <path class="line" d="M0,22 V42 M22,0 H42"/>
+    <path class="body" d="M-13,22 L0,0 L13,22 Z M22,-13 L0,0 L22,13 Z"/>
+    <path class="thin" d="M0,0 V-6 L-7,-10 L7,-16 L-7,-22 L7,-28 L0,-32 V-36"/>
+  </g>
+  <text class="caption" x="600" y="863">pressure relief valve</text>
+
+  <g id="damper" class="symbol" inkscape:label="damper" transform="translate(770,805)">
+    <title>damper</title>
+    <rect class="thin" x="-26" y="-18" width="52" height="36"/>
+    <path class="line" d="M-20,12 L20,-12"/>
+    <circle class="solid" cx="0" cy="0" r="3"/>
+  </g>
+  <text class="caption" x="770" y="863">damper</text>
+
+  <g id="control-damper" class="symbol" inkscape:label="controlled damper" transform="translate(940,810)">
+    <title>controlled damper</title>
+    <rect class="thin" x="-26" y="-18" width="52" height="36"/>
+    <path class="line" d="M-20,12 L20,-12 M0,-18 V-28"/>
+    <circle class="solid" cx="0" cy="0" r="3"/>
+    <rect class="body" x="-10" y="-42" width="20" height="14"/>
+    <text class="label" x="0" y="-31">M</text>
+    <text class="aiace-value" x="14" y="-31">-</text>
+  </g>
+  <text class="caption" x="940" y="863">controlled damper</text>
+
+  <!-- ================================================================ Pumps, fans and drives -->
+  <text class="heading" x="20" y="905">Pumps, fans and drives</text>
+
+  <g id="motor" class="symbol" inkscape:label="motor" transform="translate(90,970)">
+    <title>motor</title>
+    <circle class="body" cx="0" cy="0" r="20"/>
+    <text class="label" x="0" y="5">M</text>
+    <text class="aiace-value" x="24" y="4">-</text>
+  </g>
+  <text class="caption" x="90" y="1028">motor</text>
+
+  <g id="centrifugal-pump" class="symbol" inkscape:label="centrifugal pump" transform="translate(260,970)">
+    <title>centrifugal pump</title>
+    <path class="line" d="M-42,0 H-20 M0,-20 H34 M-14,14 L-20,26 H20 L14,14"/>
+    <circle class="body" cx="0" cy="0" r="20"/>
+    <path class="thin" d="M-12,-10 L14,0 L-12,10"/>
+    <text class="aiace-value" x="24" y="14">-</text>
+  </g>
+  <text class="caption" x="260" y="1028">centrifugal pump</text>
+
+  <g id="positive-displacement-pump" class="symbol" inkscape:label="positive displacement pump" transform="translate(430,970)">
+    <title>positive displacement pump</title>
+    <path class="line" d="M-42,0 H-20 M20,0 H42 M-14,14 L-20,26 H20 L14,14"/>
+    <circle class="body" cx="0" cy="0" r="20"/>
+    <circle class="thin" cx="-6" cy="0" r="6"/>
+    <circle class="thin" cx="6" cy="0" r="6"/>
+    <text class="aiace-value" x="24" y="-10">-</text>
+  </g>
+  <text class="caption" x="430" y="1028">positive displacement pump</text>
+
+  <g id="peristaltic-pump" class="symbol" inkscape:label="peristaltic dosing pump" transform="translate(600,970)">
+    <title>peristaltic dosing pump</title>
+    <path class="line" d="M-42,0 H-20 M20,0 H42"/>
+    <circle class="body" cx="0" cy="0" r="20"/>
+    <circle class="body" cx="0" cy="-10" r="4"/>
+    <circle class="body" cx="-8.7" cy="5" r="4"/>
+    <circle class="body" cx="8.7" cy="5" r="4"/>
+    <text class="aiace-value" x="24" y="-10">-</text>
+  </g>
+  <text class="caption" x="600" y="1028">peristaltic dosing pump</text>
+
+  <g id="compressor" class="symbol" inkscape:label="compressor" transform="translate(770,970)">
+    <title>compressor</title>
+    <path class="line" d="M-42,0 H-20 M20,0 H42"/>
+    <circle class="body" cx="0" cy="0" r="20"/>
+    <path class="thin" d="M-14,-14 L14,-7 M-14,14 L14,7"/>
+    <text class="aiace-value" x="24" y="-10">-</text>
+  </g>
+  <text class="caption" x="770" y="1028">compressor</text>
+
+  <g id="fan" class="symbol" inkscape:label="fan" transform="translate(940,970)">
+    <title>fan</title>
+    <circle class="body" cx="0" cy="0" r="20"/>
+    <path class="solid" d="M0,0 C-4,-6 -4,-14 0,-17 C4,-14 4,-6 0,0 Z M0,0 C-4,6 -4,14 0,17 C4,14 4,6 0,0 Z"/>
+    <circle class="body" cx="0" cy="0" r="3"/>
+    <text class="aiace-value" x="24" y="4">-</text>
+  </g>
+  <text class="caption" x="940" y="1028">fan</text>
+
+  <g id="agitator" class="symbol" inkscape:label="agitator" transform="translate(90,1110)">
+    <title>agitator</title>
+    <circle class="body" cx="0" cy="-30" r="11"/>
+    <text class="label" x="0" y="-26">M</text>
+    <path class="line" d="M0,-19 V20 M-16,20 H16 M-16,14 V26 M16,14 V26"/>
+    <text class="aiace-value" x="15" y="-26">-</text>
+  </g>
+  <text class="caption" x="90" y="1168">agitator</text>
+
+  <g id="variable-speed-drive" class="symbol" inkscape:label="variable speed drive" transform="translate(260,1110)">
+    <title>variable speed drive</title>
+    <rect class="body" x="-24" y="-16" width="48" height="32"/>
+    <text class="label" x="0" y="-1">VSD</text>
+    <path class="thin" d="M-12,8 Q-6,0 0,8 T12,8"/>
+    <text class="aiace-value" x="28" y="4">-</text>
+  </g>
+  <text class="caption" x="260" y="1168">variable speed drive</text>
+
+  <!-- ================================================================ Vessels, filters and exchangers -->
+  <text class="heading" x="20" y="1205">Vessels, filters and exchangers</text>
+
+  <g id="tank-open" class="symbol" inkscape:label="open tank" transform="translate(90,1290)">
+    <title>open tank</title>
+    <path class="body" d="M-30,-34 V34 H30 V-34"/>
+    <text class="aiace-tag" x="0" y="4">TK</text>
+    <text class="aiace-value" x="34" y="4">-</text>
+  </g>
+  <text class="caption" x="90" y="1352">open tank</text>
+
+  <g id="vessel" class="symbol" inkscape:label="closed vessel" transform="translate(260,1290)">
+    <title>closed vessel</title>
+    <rect class="body" x="-24" y="-38" width="48" height="76" rx="20" ry="20"/>
+    <text class="aiace-tag" x="0" y="4">V</text>
+    <text class="aiace-value" x="28" y="4">-</text>
+  </g>
+  <text class="caption" x="260" y="1352">closed vessel</text>
+
+  <g id="bioreactor" class="symbol" inkscape:label="bioreactor" transform="translate(430,1295)">
+    <title>bioreactor</title>
+    <rect class="dash" x="-33" y="-26" width="66" height="58" rx="8" ry="8"/>
+    <rect class="body" x="-26" y="-46" width="52" height="90" rx="22" ry="22"/>
+    <circle class="body" cx="0" cy="-67" r="9"/>
+    <text class="label" x="0" y="-63">M</text>
+    <path class="line" d="M0,-58 V14 M-13,14 H13 M-13,8 V20 M13,8 V20"/>
+    <path class="thin" d="M-15,32 H15"/>
+    <circle class="solid" cx="-10" cy="29" r="1.6"/>
+    <circle class="solid" cx="0" cy="29" r="1.6"/>
+    <circle class="solid" cx="10" cy="29" r="1.6"/>
+    <text class="aiace-tag" x="-13" y="-22">R</text>
+    <text class="aiace-value" x="36" y="4">-</text>
+  </g>
+  <text class="caption" x="430" y="1358">bioreactor</text>
+
+  <g id="sparger" class="symbol" inkscape:label="sparger" transform="translate(600,1290)">
+    <title>sparger</title>
+    <path class="line" d="M0,-24 V0 M-30,0 H30"/>
+    <circle class="solid" cx="-24" cy="-5" r="2.2"/>
+    <circle class="solid" cx="-12" cy="-5" r="2.2"/>
+    <circle class="solid" cx="12" cy="-5" r="2.2"/>
+    <circle class="solid" cx="24" cy="-5" r="2.2"/>
+  </g>
+  <text class="caption" x="600" y="1352">sparger</text>
+
+  <g id="filter" class="symbol" inkscape:label="filter" transform="translate(770,1290)">
+    <title>filter</title>
+    <path class="line" d="M-42,0 H-24 M24,0 H42"/>
+    <rect class="body" x="-24" y="-18" width="48" height="36"/>
+    <path class="dash" d="M-24,18 L24,-18"/>
+  </g>
+  <text class="caption" x="770" y="1352">filter</text>
+
+  <g id="membrane-module" class="symbol" inkscape:label="membrane module" transform="translate(940,1290)">
+    <title>membrane module</title>
+    <rect class="body aiace-alarm" x="-40" y="-16" width="80" height="32" rx="6" ry="6"/>
+    <path class="dash" d="M-36,0 H36"/>
+    <text class="aiace-tag" x="0" y="-4">UF</text>
+  </g>
+  <text class="caption" x="940" y="1352">membrane module</text>
+
+  <g id="shell-tube-heat-exchanger" class="symbol" inkscape:label="shell and tube heat exchanger" transform="translate(90,1430)">
+    <title>shell and tube heat exchanger</title>
+    <rect class="body" x="-38" y="-16" width="76" height="32" rx="16" ry="16"/>
+    <path class="thin" d="M-30,0 L-20,-9 L-10,9 L0,-9 L10,9 L20,-9 L30,0"/>
+  </g>
+  <text class="caption" x="90" y="1488">shell and tube heat exchanger</text>
+
+  <g id="plate-heat-exchanger" class="symbol" inkscape:label="plate heat exchanger" transform="translate(260,1430)">
+    <title>plate heat exchanger</title>
+    <rect class="body" x="-18" y="-28" width="36" height="56"/>
+    <path class="thin" d="M-9,-24 V24 M0,-24 V24 M9,-24 V24"/>
+  </g>
+  <text class="caption" x="260" y="1488">plate heat exchanger</text>
+
+  <g id="heating-coil" class="symbol" inkscape:label="heating coil" transform="translate(430,1430)">
+    <title>heating coil</title>
+    <rect class="body" x="-20" y="-20" width="40" height="40"/>
+    <path class="thin" d="M-20,20 L20,-20"/>
+    <text class="label" x="-8" y="-3">+</text>
+  </g>
+  <text class="caption" x="430" y="1488">heating coil</text>
+
+  <g id="cooling-coil" class="symbol" inkscape:label="cooling coil" transform="translate(600,1430)">
+    <title>cooling coil</title>
+    <rect class="body" x="-20" y="-20" width="40" height="40"/>
+    <path class="thin" d="M-20,20 L20,-20"/>
+    <text class="label" x="-8" y="-3">-</text>
+  </g>
+  <text class="caption" x="600" y="1488">cooling coil</text>
+
+  <g id="humidifier" class="symbol" inkscape:label="humidifier" transform="translate(770,1430)">
+    <title>humidifier</title>
+    <rect class="body" x="-20" y="-24" width="40" height="48"/>
+    <path class="line" d="M-12,-16 H12"/>
+    <path class="dash" d="M-10,-12 L-14,16 M0,-12 V16 M10,-12 L14,16"/>
+  </g>
+  <text class="caption" x="770" y="1488">humidifier</text>
+
+  <g id="air-filter" class="symbol" inkscape:label="air filter" transform="translate(940,1430)">
+    <title>air filter</title>
+    <rect class="body" x="-14" y="-24" width="28" height="48"/>
+    <path class="thin" d="M-14,-24 L14,-12 L-14,0 L14,12 L-14,24"/>
+  </g>
+  <text class="caption" x="940" y="1488">air filter</text>
+
+  <g id="static-mixer" class="symbol" inkscape:label="static mixer" transform="translate(90,1560)">
+    <title>static mixer</title>
+    <path class="line" d="M-50,0 H-36 M36,0 H50"/>
+    <rect class="body" x="-36" y="-12" width="72" height="24"/>
+    <path class="thin" d="M-32,8 L-24,-8 L-16,8 L-8,-8 L0,8 L8,-8 L16,8 L24,-8 L32,8"/>
+  </g>
+  <text class="caption" x="90" y="1618">static mixer</text>
+
+  <g id="vav-box" class="symbol" inkscape:label="VAV box" transform="translate(260,1560)">
+    <title>VAV box</title>
+    <rect class="body" x="-30" y="-18" width="60" height="36"/>
+    <path class="line" d="M-12,10 L12,-10"/>
+    <circle class="solid" cx="0" cy="0" r="2.5"/>
+    <text class="note" x="-18" y="-6">VAV</text>
+    <text class="aiace-value" x="34" y="4">-</text>
+  </g>
+  <text class="caption" x="260" y="1618">VAV box</text>
+
+  <!-- ================================================================ Web handling (roll-to-roll) -->
+  <text class="heading" x="20" y="1660">Web handling (roll-to-roll)</text>
+
+  <g id="unwind-roll" class="symbol" inkscape:label="unwind roll" transform="translate(90,1745)">
+    <title>unwind roll</title>
+    <circle class="body" cx="0" cy="0" r="28"/>
+    <circle class="thin" cx="0" cy="0" r="9"/>
+    <circle class="solid" cx="0" cy="0" r="2"/>
+    <path class="thin" d="M20,-34 A34,34 0 0 0 -20,-34"/>
+    <path class="solid" d="M-24,-38 L-16,-36 L-22,-29 Z"/>
+    <text class="aiace-value" x="32" y="4">-</text>
+  </g>
+  <text class="caption" x="90" y="1803">unwind roll</text>
+
+  <g id="rewind-roll" class="symbol" inkscape:label="rewind roll" transform="translate(260,1745)">
+    <title>rewind roll</title>
+    <circle class="body" cx="0" cy="0" r="28"/>
+    <circle class="thin" cx="0" cy="0" r="9"/>
+    <circle class="solid" cx="0" cy="0" r="2"/>
+    <path class="thin" d="M-20,-34 A34,34 0 0 1 20,-34"/>
+    <path class="solid" d="M24,-38 L16,-36 L22,-29 Z"/>
+    <text class="aiace-value" x="32" y="4">-</text>
+  </g>
+  <text class="caption" x="260" y="1803">rewind roll</text>
+
+  <g id="idler-roll" class="symbol" inkscape:label="idler roll" transform="translate(430,1745)">
+    <title>idler roll</title>
+    <circle class="body" cx="0" cy="0" r="11"/>
+    <circle class="solid" cx="0" cy="0" r="1.8"/>
+  </g>
+  <text class="caption" x="430" y="1803">idler roll</text>
+
+  <g id="driven-roll" class="symbol" inkscape:label="driven roll" transform="translate(590,1745)">
+    <title>driven roll</title>
+    <circle class="body" cx="0" cy="0" r="15"/>
+    <circle class="solid" cx="0" cy="0" r="4"/>
+    <path class="line" d="M4,0 H28"/>
+    <circle class="body" cx="37" cy="0" r="9"/>
+    <text class="label" x="37" y="4">M</text>
+    <text class="aiace-value" x="0" y="32">-</text>
+  </g>
+  <text class="caption" x="600" y="1803">driven roll</text>
+
+  <g id="nip-rolls" class="symbol" inkscape:label="nip rolls" transform="translate(770,1745)">
+    <title>nip rolls</title>
+    <circle class="body" cx="0" cy="-15" r="15"/>
+    <circle class="body" cx="0" cy="15" r="15"/>
+    <circle class="solid" cx="0" cy="-15" r="2"/>
+    <circle class="solid" cx="0" cy="15" r="2"/>
+  </g>
+  <text class="caption" x="770" y="1803">nip rolls</text>
+
+  <g id="dancer-roll" class="symbol" inkscape:label="dancer roll" transform="translate(940,1745)">
+    <title>dancer roll</title>
+    <path class="line" d="M-30,10 L8,-4"/>
+    <circle class="solid" cx="-30" cy="10" r="3"/>
+    <circle class="body" cx="14" cy="-6" r="11"/>
+    <circle class="solid" cx="14" cy="-6" r="1.8"/>
+    <path class="thin" d="M-10,3 V8 L-15,11 L-5,15 L-15,19 L-5,23 L-10,26 V30 M-20,30 H0"/>
+    <text class="aiace-value" x="30" y="0">-</text>
+  </g>
+  <text class="caption" x="940" y="1803">dancer roll</text>
+
+  <g id="load-cell-roll" class="symbol" inkscape:label="load cell roll" transform="translate(90,1885)">
+    <title>load cell roll</title>
+    <circle class="body" cx="0" cy="-8" r="11"/>
+    <circle class="solid" cx="0" cy="-8" r="1.8"/>
+    <rect class="body" x="-12" y="6" width="24" height="11"/>
+    <text class="note" x="0" y="15">LC</text>
+    <text class="aiace-value" x="16" y="-4">-</text>
+  </g>
+  <text class="caption" x="90" y="1943">load cell roll</text>
+
+  <g id="web-guide" class="symbol" inkscape:label="web guide" transform="translate(260,1885)">
+    <title>web guide</title>
+    <rect class="body" x="-24" y="-16" width="48" height="32"/>
+    <text class="label" x="0" y="5">WG</text>
+    <path class="thin" d="M32,-12 V12"/>
+    <path class="solid" d="M28,-9 L32,-16 L36,-9 Z M28,9 L32,16 L36,9 Z"/>
+    <text class="aiace-value" x="40" y="4">-</text>
+  </g>
+  <text class="caption" x="260" y="1943">web guide</text>
+
+  <g id="dryer" class="symbol" inkscape:label="dryer" transform="translate(430,1885)">
+    <title>dryer</title>
+    <rect class="body" x="-40" y="-22" width="80" height="44"/>
+    <path class="thin" d="M-20,14 Q-15,8 -20,2 T-20,-10 M0,14 Q5,8 0,2 T0,-10 M20,14 Q25,8 20,2 T20,-10"/>
+    <text class="aiace-value" x="44" y="4">-</text>
+  </g>
+  <text class="caption" x="430" y="1943">dryer</text>
+
+  <g id="web" class="symbol" inkscape:label="web" transform="translate(600,1885)">
+    <title>web</title>
+    <path class="web" d="M-50,0 H50"/>
+  </g>
+  <text class="caption" x="600" y="1943">web</text>
+</svg>

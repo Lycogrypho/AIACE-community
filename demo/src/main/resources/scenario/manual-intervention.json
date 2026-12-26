@@ -1,0 +1,15 @@
+{
+  "format": 1,
+  "name": "manual-intervention",
+  "description": "An operator takes the controller to Manual, moves the permeate valve, and hands back to Auto",
+  "events": [
+    { "at": 0,    "phase": "Process" },
+    { "at": 0,    "station": "Auto" },
+    { "at": 0,    "mode": "Learn", "unless": "model" },
+    { "at": 700,  "mode": "Control" },
+    { "at": 900,  "station": "Manual" },
+    { "at": 900,  "mv": { "FCV2": 80 } },
+    { "at": 960,  "station": "Auto" },
+    { "at": 1500, "stop": true }
+  ]
+}

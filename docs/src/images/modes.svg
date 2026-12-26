@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 380" width="960" height="380" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14">
+  <title>The controller's modes: Learn, Control, Hybrid</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#37474f"/>
+    </marker>
+  </defs>
+  <rect width="960" height="380" fill="#ffffff"/>
+  <g stroke="#37474f" stroke-width="1.5">
+    <rect x="20"  y="30" width="250" height="130" rx="10" fill="#fff3e0"/>
+    <rect x="355" y="30" width="230" height="130" rx="10" fill="#e8f5e9"/>
+    <rect x="670" y="30" width="270" height="130" rx="10" fill="#e3f2fd"/>
+    <rect x="355" y="230" width="230" height="120" rx="10" fill="#ede7f6"/>
+  </g>
+  <g fill="#263238">
+    <text x="145" y="56" text-anchor="middle" font-weight="bold">Learn</text>
+    <text x="34" y="82">Auto: approach the learning point,</text>
+    <text x="34" y="102">excite each MV with a PRBS (paused</text>
+    <text x="34" y="122">at a learning limit); Manual: record</text>
+    <text x="34" y="142">the operator's moves. Then identify.</text>
+    <text x="470" y="56" text-anchor="middle" font-weight="bold">Control</text>
+    <text x="369" y="82">one QP per cycle on the model;</text>
+    <text x="369" y="102">model and tuning held.</text>
+    <text x="369" y="122">Without a model: refuses,</text>
+    <text x="369" y="142">holds the MVs.</text>
+    <text x="805" y="56" text-anchor="middle" font-weight="bold">Hybrid (time-shared)</text>
+    <text x="684" y="82">controls a window (300 cycles), then</text>
+    <text x="684" y="102">checks the model's one-step error;</text>
+    <text x="684" y="122">above 1.1 x its own validation error:</text>
+    <text x="684" y="142">re-learns for 120 cycles.</text>
+    <text x="470" y="256" text-anchor="middle" font-weight="bold">Autotuning</text>
+    <text x="369" y="282">pattern search on closed-loop</text>
+    <text x="369" y="302">simulations of the model itself;</text>
+    <text x="369" y="322">applied only if it scores better.</text>
+  </g>
+  <g stroke="#37474f" stroke-width="1.5" fill="none" marker-end="url(#arrow)">
+    <path d="M 270 95 L 353 95"/>
+    <path d="M 145 160 C 145 250, 250 290, 353 290"/>
+    <path d="M 470 228 L 470 162"/>
+    <path d="M 805 160 C 805 260, 700 300, 587 300" stroke-dasharray="5 4"/>
+  </g>
+  <g fill="#37474f" font-size="12.5">
+    <text x="278" y="78">model</text>
+    <text x="278" y="91">identified</text>
+    <text x="168" y="200">at the end of Learn</text>
+    <text x="476" y="200">a better tuning</text>
+    <text x="818" y="215">after a swap,</text>
+    <text x="818" y="229">if asked</text>
+  </g>
+  <text x="20" y="372" font-size="12.5" fill="#546e7a">The mode is chosen on the page; the Auto / Manual station is a separate switch. In Manual the controller keeps running and tracks the operator's MVs.</text>
+</svg>

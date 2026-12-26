@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "name": "tuning-test",
+  "description": "Autotuning's test case: FT2 and FT1 setpoint steps, then an offset on FT2's measurement",
+  "events": [
+    { "at": 0,   "sp": { "FT2": 0.5, "FT1": 4.0 } },
+    { "at": 20,  "sp": { "FT2": 0.6 } },
+    { "at": 80,  "sp": { "FT1": 3.5 } },
+    { "at": 150, "sp": { "FT2": 0.5 } },
+    { "at": 220, "offset": { "FT2": -0.05 } },
+    { "at": 300, "stop": true }
+  ]
+}

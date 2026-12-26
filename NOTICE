@@ -1,0 +1,148 @@
+AIACE - Advanced Industrial Automation Control Engine
+Copyright 2026 Cosimo Attanasi
+
+AIACE's own code is licensed as LICENSE lists. The runnable aiace.jar is the
+demonstration - the plant model, its simulation, the page and the PID
+controller - and is licensed under the GNU General Public License, version 3
+only (its text is COPYING).
+
+--------------------------------------------------------------------------------
+
+THIRD-PARTY SOFTWARE
+
+The self-contained image (the AIACE folder and aiace-<os>-<arch>.zip, built by
+`sbt distImage`, AIACE D_0042) also carries a Java runtime in its runtime folder:
+Eclipse Temurin OpenJDK 25.0.3, the modules aiace.jar needs, linked by jlink.
+OpenJDK is licensed under the GNU General Public License version 2 with the
+Classpath Exception; its licence and the notices of what it contains are in
+runtime/legal, as jlink copies them, one folder per module.
+
+The runnable JAR (aiace.jar, built by `sbt dist`) bundles the libraries below.
+Those marked (browser) are compiled by Scala.js into the page it serves,
+aiace-ui/main.js. Each licence is the one its artifact's Maven POM declares;
+each copyright line is the one in the project's own licence file (both read
+2026-11-12, AIACE D_0040). The Apache License 2.0 is reproduced in LICENSE-APACHE.
+
+Apache License 2.0
+
+  Leonardo 3.9.1                                            Copyright 2023-2026 Cosimo Attanasi
+  Scala 3 library 3.9.0, Scala 2.13 library (server and browser):
+      Scala 3 (https://www.scala-lang.org)
+      Copyright 2012-2026 EPFL
+      Copyright 2012-2026 Lightbend, Inc. dba Akka
+  Scala.js library 1.22.0 and its Java library (browser):
+      Scala.js
+      Copyright (c) 2013-2018 EPFL
+      Scala.js includes software developed at EPFL (https://lamp.epfl.ch/ and
+      https://scala.epfl.ch/).
+  scala-parser-combinators 2.5.0
+  sqlite-jdbc 3.54.1.0, whose NOTICE reads: "This product includes the
+      following softwares developed by David Crawshaw. See LICENSE.zentus
+      file." That licence, reproduced as its terms require:
+
+      Copyright (c) 2006, David Crawshaw.  All rights reserved.
+
+      Redistribution and use in source and binary forms, with or without
+      modification, are permitted provided that the following conditions
+      are met:
+
+      1. Redistributions of source code must retain the above copyright
+         notice, this list of conditions and the following disclaimer.
+      2. Redistributions in binary form must reproduce the above copyright
+         notice, this list of conditions and the following disclaimer in the
+         documentation and/or other materials provided with the distribution.
+
+      THIS SOFTWARE IS PROVIDED BY THE REGENTS AND CONTRIBUTORS ``AS IS'' AND
+      ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+      IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+      ARE DISCLAIMED.  IN NO EVENT SHALL THE REGENTS OR CONTRIBUTORS BE LIABLE
+      FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+      DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS
+      OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+      HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
+      LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY
+      OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
+      SUCH DAMAGE.
+
+      sqlite-jdbc also carries the SQLite library itself, which is in the
+      public domain.
+
+Mozilla Public License 2.0
+
+  H2 Database Engine 2.5.252, dual-licensed MPL 2.0 / EPL 1.0, distributed
+  here under the MPL 2.0 (https://www.mozilla.org/en-US/MPL/2.0/), unmodified.
+  Its source code form is available at https://github.com/h2database/h2database
+  (tag version-2.5.252) and https://h2database.com.
+
+MIT License
+
+  upickle, ujson, upack, upickle-core, upickle-implicits 4.4.3 (server and
+  browser)                                 Copyright (c) 2016 haoyi.sg@gmail.com
+  geny 1.1.1 (server and browser)          Copyright (c) 2016 Li Haoyi (haoyi.sg@gmail.com)
+  spire, spire-macros, spire-platform, spire-util 0.18.0
+                                           Copyright (c) 2011-2012 Erik Osheim, Tom Switzer
+  cats-kernel 2.8.0                        Cats Copyright (c) 2015 Cats Contributors.
+  algebra 2.8.0                            Algebra Copyright (c) 2016.
+  Laminar 17.2.1 (browser)                 Copyright 2017 Nikita Gazarov
+  Airstream 17.2.1 (browser)               Copyright 2018 Nikita Gazarov
+  ew 0.2.0 (browser)                       Copyright 2022 Nikita Gazarov
+  tuplez-full-light 0.4.0 (browser)        Copyright 2020 Iurii Malchenko
+  scalajs-dom 2.8.1 (browser)              Copyright (c) 2013 Li Haoyi
+
+  Each under the MIT licence, reproduced once for all as its terms require:
+
+  Permission is hereby granted, free of charge, to any person obtaining a copy
+  of this software and associated documentation files (the "Software"), to deal
+  in the Software without restriction, including without limitation the rights
+  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+  copies of the Software, and to permit persons to whom the Software is
+  furnished to do so, subject to the following conditions:
+
+  The above copyright notice and this permission notice shall be included in
+  all copies or substantial portions of the Software.
+
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+  FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+  AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+  SOFTWARE.
+
+  scalajs-dom's documentation comments, derived from MDN, are under Creative
+  Commons Attribution-ShareAlike 2.5 or later, by Mozilla Contributors; they
+  are not compiled into the page.
+
+--------------------------------------------------------------------------------
+
+VENDORED: plotly.js v2.35.2, cartesian distribution (web/vendor/plotly.min.js)
+
+Used only by the browser client to draw the charts; no Scala code is derived
+from it - the client hands it Plotly's plain-JSON figure. Vendored rather than
+loaded from a CDN, so the page has no third-party origin and works offline.
+The same file as Leonardo's web/vendor/plotly.min.js.
+
+  Source:  https://cdn.plot.ly/plotly-cartesian-2.35.2.min.js
+  SHA-256: 72409FD95B505D17772F2DD9BB81A8672CE6D5B61DCF61BA1FD8442C9EA3E180
+
+MIT licence, reproduced as its terms require:
+
+  Copyright (c) 2012-2024 Plotly, Inc.
+
+  Permission is hereby granted, free of charge, to any person obtaining a copy
+  of this software and associated documentation files (the "Software"), to deal
+  in the Software without restriction, including without limitation the rights
+  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+  copies of the Software, and to permit persons to whom the Software is
+  furnished to do so, subject to the following conditions:
+
+  The above copyright notice and this permission notice shall be included in
+  all copies or substantial portions of the Software.
+
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+  FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+  AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+  SOFTWARE.

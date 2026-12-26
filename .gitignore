@@ -1,0 +1,72 @@
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+### IntelliJ IDEA ###
+.idea/modules.xml
+.idea/jarRepositories.xml
+.idea/compiler.xml
+.idea/libraries/
+*.iws
+*.iml
+*.ipr
+out/
+!**/src/main/**/out/
+!**/src/test/**/out/
+
+### Eclipse ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+bin/
+!**/src/main/**/bin/
+!**/src/test/**/bin/
+
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+### VS Code ###
+.vscode/
+
+### Mac OS ###
+.DS_Store
+
+### Scala ###
+.bsp/
+
+### npm: jsdom for the render tests (AIACE F_0045); package.json and package-lock.json are tracked ###
+node_modules/
+
+### The browser client as `sbt buildUi` copies it into the server's resources: a build output ###
+demo/src/main/resources/aiace-ui/
+
+### The run databases the server opens by default in its working directory (AIACE Q22) ###
+aiace.sqlite
+aiace.h2*
+
+### Local working documents (METHODOLOGY.md §1) ###
+CLAUDE.md
+ToDo.md
+Done.md
+DesignNotes.md
+progress.md
+/claude/
+
+### Scratch scripts for agent-run utilities (never part of the build) ###
+/.claudetools/
+
+### Coordination records of the private repositories, never tracked here ###
+*_SPLIT_PROPOSAL.md
+*_coordination.md

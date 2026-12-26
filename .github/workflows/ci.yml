@@ -1,0 +1,99 @@
+# CI (AIACE D_0041): the tests of every project and the repository guards, on every push and pull request to main.
+# What it runs is `sbt testAll checks`, the same commands a change is checked with locally.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# A newer push to the same ref supersedes a run still going (AIACE F_0061).
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      # Actions pinned by commit, the release named beside it: a tag can be moved, a commit cannot (AIACE F_0061). GitHub's
+      # at releases that run on Node 24: the runners deprecated Node 20, and setup-java v4 gets no updates (AIACE D_0090).
+      # The anchored steps (&name) are repeated by the images job below (*name): one definition each.
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Nothing after the checkout pushes: the token stays out of .git/config while the builds run (AIACE D_0101).
+          persist-credentials: false
+
+      # JDK 25: the floor of Leonardo's next release, and AIACE's (AIACE O45).
+      - &java
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: sbt
+
+      - &sbt
+        uses: sbt/setup-sbt@67d461eba2c4753196c230e02da850757ba4775e # v1.5.14
+
+      # Node.js runs the Scala.js tests; jsdom (package-lock.json) the page's render tests.
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+          cache: npm
+
+
+      # No lifecycle scripts: none of the locked packages needs one, and a compromised release would run its own.
+      - name: Install jsdom for the page's render tests
+        run: npm ci --ignore-scripts
+
+      - name: Tests and guards
+        run: sbt -batch testAll checks
+
+  # The container image (AIACE F_0177): after the tests pass, on a push to main, built by Jib inside sbt - no Docker, no new
+  # action - and pushed to GHCR as ghcr.io/lycogrypho/aiace, tagged with the version and `main`. The package
+  # stays private until it is deliberately published. GitHub's documentation does not settle whether a package a
+  # workflow creates takes the repository's visibility, so the job creates none: it runs only once the
+  # repository variable PUBLISH_IMAGES is `true`, set after the package is created private by a first push from a
+  # workstation (`sbt demoImagePush` with GHCR_USER / GHCR_TOKEN) and this repository's Actions are granted
+  # write access to it. After pushing, it fails if the image can be read anonymously. Only this job's token may
+  # write packages.
+  images:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.PUBLISH_IMAGES == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - *checkout
+      - *java
+      - *sbt
+
+      # Images.registry reads GITHUB_ACTOR, which the runner sets, and GITHUB_TOKEN.
+      - name: Push the container images
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: sbt -batch demoImagePush
+
+      # Run even when the push failed: a package half made is checked too.
+      - name: Check that the images are private
+        if: always()
+        run: |
+          for image in aiace; do
+            token=$(curl -fsS "https://ghcr.io/token?scope=repository:lycogrypho/$image:pull" | jq -r '.token // empty' || true)
+            code=$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $token" \
+              -H 'Accept: application/vnd.oci.image.index.v1+json' "https://ghcr.io/v2/lycogrypho/$image/manifests/main")
+            if [ "$code" = "200" ]; then
+              echo "::error::ghcr.io/lycogrypho/$image is public: make it private in its package settings now (AIACE F_0177)"
+              exit 1
+            fi
+            echo "ghcr.io/lycogrypho/$image is not readable anonymously (HTTP $code)"
+          done
+

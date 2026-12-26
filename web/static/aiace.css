@@ -1,0 +1,53 @@
+/* AIACE's page (AIACE F_0023): a 1920 x 1080 laptop screen is the target (AIACE O44). */
+body { margin: 0; font: 13px/1.4 system-ui, sans-serif; color: #1d2733; background: #f4f6f8; }
+.aiace { display: flex; flex-direction: column; height: 100vh; }
+.topbar { display: flex; align-items: center; gap: 6px; padding: 6px 10px; background: #1d2733; color: #e8edf2; flex-wrap: wrap; }
+.topbar .brand { font-weight: 700; letter-spacing: .08em; margin-right: 10px; }
+.topbar .gap { width: 14px; }
+.topbar .status { margin-left: auto; opacity: .85; }
+.topbar a, .topbar .import { color: #9cc9ff; cursor: pointer; text-decoration: underline; }
+.alarm { background: #c62828; color: #fff; padding: 2px 10px; border-radius: 3px; font-weight: 700; }
+.body { display: flex; flex: 1; min-height: 0; gap: 8px; padding: 8px; }
+.panel { width: 330px; overflow-y: auto; background: #fff; border: 1px solid #d5dbe1; border-radius: 4px; padding: 8px 10px; }
+.centre { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.chart { flex: 1; min-height: 400px; background: #fff; border: 1px solid #d5dbe1; border-radius: 4px; }
+.row { display: flex; align-items: center; gap: 6px; margin: 3px 0; }
+.row .name { width: 70px; font-weight: 600; }
+.row .value { width: 110px; font-variant-numeric: tabular-nums; }
+.faint { color: #7a8894; }
+h2 { font-size: 15px; margin: 4px 0 8px; } h3 { font-size: 13px; margin: 12px 0 4px; color: #4a5866; }
+input.short { width: 60px; }
+button { border: 1px solid #9aa7b3; background: #fff; border-radius: 3px; padding: 2px 8px; cursor: pointer; }
+button.on { background: #1565c0; color: #fff; border-color: #1565c0; }
+.pid { width: 100%; margin-top: 12px; border: 1px solid #d5dbe1; }
+/* AIACE F_0035: the live P&ID, its alarm shapes red while raised - over the drawing's own inline style. */
+.pid svg { display: block; width: 100%; height: auto; }
+.pid .aiace-alarm.on { fill: #ef5350 !important; stroke: #c62828 !important; }
+.error { color: #c62828; min-height: 18px; margin: 4px 0; }
+/* AIACE F_0049: a control that means nothing yet looks it, and a choice not yet applied says so (on the dark top bar). */
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+.pending { color: #ffb74d; font-style: italic; }
+/* AIACE F_0067: the scenario last started, on the dark top bar. */
+.playing { color: #9cc9ff; font-style: italic; }
+/* AIACE F_0151: Reset's dialog, over the page. */
+.dialog { position: fixed; top: 80px; left: 50%; transform: translateX(-50%); z-index: 30; width: 460px; background: #fff;
+          border: 1px solid #d5dbe1; border-radius: 4px; padding: 10px 16px; box-shadow: 0 6px 24px rgba(29, 39, 51, .25); }
+/* AIACE F_0150: a setpoint typed and not yet applied; a limit passed. */
+.edited { background: #fff3c4; }
+.violated { color: #c62828; font-weight: bold; }
+/* AIACE F_0145: the event stream has lost the server. */
+.offline { color: #ff8a80; font-weight: bold; }
+.events { margin: 0; padding-left: 18px; color: #4a5866; max-height: 140px; overflow-y: auto; }
+/* AIACE F_0070: the drawer is a sheet over the page, not a part of its column - opened inside the column it shrank the body
+   while the chart kept its size and covered it. Closed, only its summary bar shows; the page leaves room for it. */
+.aiace { box-sizing: border-box; padding-bottom: 44px; }
+.drawer { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; padding: 0 8px 8px; }
+.drawer details { background: #fff; border: 1px solid #d5dbe1; border-radius: 4px; padding: 6px 10px; }
+.drawer details[open] { max-height: 55vh; overflow-y: auto; box-shadow: 0 -4px 14px rgba(29, 39, 51, .18); }
+.drawer summary { cursor: pointer; font-weight: 600; }
+/* AIACE F_0071: name, value, field, unit in columns; the description last. */
+.param { display: grid; grid-template-columns: 130px 110px 120px 90px 1fr; gap: 8px; align-items: center; margin: 2px 0; }
+.param select.short { width: 100%; }
+.param .name { font-weight: 600; cursor: help; }
+.param .value { font-variant-numeric: tabular-nums; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.param .unit, .param .description { color: #7a8894; }

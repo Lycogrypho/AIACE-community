@@ -1,0 +1,80 @@
+package it.grypho.scala.aiace
+package guards
+
+import org.scalatest.flatspec.AnyFlatSpec
+
+import java.nio.charset.StandardCharsets
+import java.nio.file.{Files, Path, Paths}
+import scala.jdk.CollectionConverters.*
+
+/** The documentation folder (AIACE D_0062): plain Markdown read on GitHub, so nothing builds it and nothing would notice a
+ *  page renamed or an image moved - this does. Every relative link and image of the pages must resolve, and the README
+ *  must lead to each page.
+ */
+class DocsSpec extends AnyFlatSpec:
+
+  // The tests may run in the build root or in guards/.
+  private val root: Path = Seq(Paths.get("."), Paths.get("..")).find(p => Files.exists(p.resolve("README.md")))
+    .getOrElse(fail("no README.md here or above"))
+
+  private val docs  = root.resolve("docs").resolve("src")
+  // Every page as found.
+  private val pages = scala.util.Using.resource(Files.list(docs))(_.iterator.asScala.map(_.getFileName.toString)
+    .filter(_.endsWith(".md")).toVector.sorted)
+
+  private def text(p: Path) = String(Files.readAllBytes(p), StandardCharsets.UTF_8)
+
+  /** The targets of a Markdown text's links and images, `[text](target)` and `![alt](target)`. */
+  private def targets(markdown: String): Vector[String] =
+    """!?\[[^\]]*\]\(([^)\s]+)\)""".r.findAllMatchIn(markdown).map(_.group(1)).toVector
+
+  "The documentation" should "have its pages" in {
+    val missing = Vector("getting-started.md", "cheatsheet.md", "plant-model.md", "controller.md", "scenarios.md")
+      .filterNot(p => Files.exists(docs.resolve(p)))
+    assert(missing.isEmpty, missing)
+  }
+
+  it should "link and show only files that exist" in {
+    val broken = for
+      page   <- pages
+      target <- targets(text(docs.resolve(page)))
+      if !target.startsWith("http") && !target.startsWith("#")
+      file = target.takeWhile(_ != '#')
+      if !Files.exists(docs.resolve(file).normalize())
+    yield s"$page -> $target"
+    assert(broken.isEmpty, broken)
+  }
+
+  /** The anchors GitHub gives a Markdown text's headings: lower case, punctuation dropped, spaces as hyphens, a repeated
+   *  heading numbered from `-1`; headings inside fenced code are not headings. */
+  private def anchors(markdown: String): Set[String] =
+    val (_, headings) = markdown.linesIterator.foldLeft((false, Vector.empty[String])) { case ((fenced, acc), line) =>
+      if line.trim.startsWith("```") then (!fenced, acc)
+      else if !fenced && line.startsWith("#") then (fenced, acc :+ line.dropWhile(_ == '#').trim)
+      else (fenced, acc)
+    }
+    val slugs = headings.map(_.toLowerCase.replaceAll("""[^\p{L}\p{N} _-]""", "").replace(' ', '-'))
+    slugs.zipWithIndex.map { (s, i) =>
+      val before = slugs.take(i).count(_ == s)
+      if before == 0 then s else s"$s-$before"
+    }.toSet
+
+  it should "link only to headings that exist, in the page itself or in another (AIACE D_0134)" in {
+    val sources = pages.map(docs.resolve) :+ root.resolve("README.md")
+    val broken = for
+      source <- sources
+      target <- targets(text(source))
+      if !target.startsWith("http") && target.contains('#')
+      (file, fragment) = target.splitAt(target.indexOf('#'))
+      page = if file.isEmpty then source else source.getParent.resolve(file).normalize()
+      if file.isEmpty || file.endsWith(".md")
+      if !Files.exists(page) || !anchors(text(page)).contains(fragment.drop(1))
+    yield s"${source.getFileName} -> $target"
+    assert(broken.isEmpty, broken)
+  }
+
+  it should "be reached from the README" in {
+    val readme = targets(text(root.resolve("README.md")))
+    val unlinked = pages.filterNot(p => readme.exists(_.endsWith(s"docs/src/$p")))
+    assert(unlinked.isEmpty, unlinked)
+  }

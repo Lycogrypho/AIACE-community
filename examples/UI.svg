@@ -1,0 +1,636 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   width="160.5mm"
+   height="90.5mm"
+   viewBox="0 0 160.5 90.5"
+   version="1.1"
+   id="svg1"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview1"
+     pagecolor="#ffffff"
+     bordercolor="#666666"
+     borderopacity="1.0"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:document-units="mm">
+    <inkscape:page
+       x="0"
+       y="1.2440649e-38"
+       width="160.5"
+       height="90.5"
+       id="page2"
+       margin="0"
+       bleed="0" />
+  </sodipodi:namedview>
+  <defs
+     id="defs1">
+    <inkscape:path-effect
+       effect="spiro"
+       id="path-effect2"
+       is_visible="true"
+       lpeversion="1" />
+    <inkscape:path-effect
+       effect="spiro"
+       id="path-effect1"
+       is_visible="true"
+       lpeversion="1" />
+  </defs>
+  <g
+     inkscape:label="Livello 1"
+     inkscape:groupmode="layer"
+     id="layer1"
+     transform="translate(-16.213416,-21.810977)">
+    <g
+       id="g21">
+      <rect
+         style="fill:#ffffff;stroke:#000000;stroke-width:0.5;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:54;stroke-dasharray:none;stroke-opacity:1;paint-order:markers stroke fill"
+         id="rect1"
+         width="160"
+         height="90"
+         x="16.463415"
+         y="22.060976"
+         rx="0"
+         ry="0" />
+      <rect
+         style="fill:none;stroke:#000000;stroke-width:0.5;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:54;stroke-dasharray:none;stroke-opacity:1;paint-order:markers stroke fill"
+         id="rect1-5"
+         width="112.75"
+         height="27.932928"
+         x="19.560368"
+         y="24.39299"
+         rx="0"
+         ry="0" />
+      <rect
+         style="fill:none;stroke:#000000;stroke-width:0.5;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:54;stroke-dasharray:none;stroke-opacity:1;paint-order:markers stroke fill"
+         id="rect1-1"
+         width="112.91463"
+         height="56.085365"
+         x="19.53196"
+         y="53.695267"
+         rx="0"
+         ry="0" />
+      <rect
+         style="fill:none;stroke:#000000;stroke-width:0.5;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:54;stroke-dasharray:none;stroke-opacity:1;paint-order:markers stroke fill"
+         id="rect1-4"
+         width="39.5"
+         height="56.524399"
+         x="133.81102"
+         y="53.338974"
+         rx="0"
+         ry="0" />
+      <path
+         style="fill:none;stroke:#0000ff;stroke-width:0.264583px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+         d="m 24.201219,73.097561 5.926829,-9.548781 c 0.474463,-0.764413 0.958549,-1.528023 1.552933,-2.203413 0.594383,-0.67539 1.297797,-1.260142 2.094698,-1.677745 1.593802,-0.835205 3.524573,-0.934222 5.242613,-0.399329 2.237219,0.696534 4.056438,2.318875 5.689668,3.999014 1.63323,1.680139 3.18722,3.48792 5.176187,4.726595 1.345975,0.838237 2.888597,1.39702 4.473327,1.451071 1.58473,0.05405 3.20963,-0.423087 4.416916,-1.451071 1.213735,-1.033474 1.924531,-2.51952 2.791981,-3.856961 0.433725,-0.668721 0.917711,-1.313008 1.517575,-1.837859 0.599865,-0.52485 1.324435,-0.927335 2.111175,-1.05518 0.72773,-0.118256 1.485804,0.0042 2.160202,0.302174 0.674398,0.297931 1.266752,0.766417 1.7503,1.322975 0.967095,1.113116 1.488119,2.543386 1.851694,3.972411 0.473452,1.860891 0.73957,3.839451 1.810975,5.432927 0.988062,1.469523 2.606838,2.465961 4.339328,2.83235 1.73249,0.366389 3.564739,0.128789 5.209453,-0.527472 1.75178,-0.698982 3.290578,-1.850916 4.665896,-3.141578 1.375317,-1.290662 2.604517,-2.726913 3.895079,-4.102324 0.954092,-1.01682 1.969517,-2.020696 3.228691,-2.619608 0.629587,-0.299456 1.315594,-0.491764 2.012492,-0.511446 0.696897,-0.01968 1.404832,0.138321 2.002719,0.496907 0.618856,0.371162 1.094815,0.93589 1.537067,1.506115 0.442253,0.570226 0.869283,1.163221 1.426353,1.621935 0.69467,0.572025 1.57123,0.908754 2.46684,0.996336 0.89561,0.08758 1.80818,-0.06858 2.64296,-0.404642 1.66955,-0.672116 2.98718,-2.031434 3.94507,-3.55511 0.59048,-0.939261 1.07068,-1.96136 1.82152,-2.77813 0.37543,-0.408385 0.81896,-0.761691 1.3271,-0.984213 0.50814,-0.222522 1.08413,-0.308655 1.62577,-0.188875 0.46109,0.101968 0.8832,0.349242 1.22832,0.671573 0.34512,0.322331 0.61625,0.717813 0.83247,1.137637 0.43245,0.839648 0.6486,1.771126 0.97854,2.656089 0.16497,0.442482 0.35992,0.876222 0.61952,1.270696 0.25961,0.394474 0.58622,0.749825 0.98281,1.006188 0.39659,0.256364 0.86592,0.410079 1.33793,0.395566 0.47202,-0.01451 0.9439,-0.205495 1.26432,-0.552385 0.31061,-0.336262 0.46088,-0.786536 0.59554,-1.224045 0.13467,-0.437509 0.26872,-0.889786 0.55689,-1.245465 0.25339,-0.312758 0.61367,-0.52974 0.99908,-0.645887 0.3854,-0.116147 0.79539,-0.135497 1.19602,-0.09651 0.80126,0.07798 1.56045,0.381952 2.33964,0.584345 0.38959,0.101196 0.78792,0.177492 1.19035,0.186157 0.40243,0.0087 0.81043,-0.05221 1.17821,-0.215802 0.36779,-0.163589 0.69358,-0.434395 0.88825,-0.786715 0.19467,-0.352319 0.24897,-0.787734 0.11089,-1.165835 -0.0685,-0.187623 -0.18243,-0.35849 -0.32926,-0.493903"
+         id="path1"
+         inkscape:path-effect="#path-effect1"
+         inkscape:original-d="m 24.201219,73.097561 5.926829,-9.548781 c 1.97561,-3.182926 5.926831,-2.798781 8.890244,-4.280487 2.963415,-1.481709 7.298779,5.762194 10.865855,8.725609 3.567073,2.963415 5.871951,0 8.890243,0 3.018293,0 4.280487,-4.500001 6.420731,-6.75 2.140244,-2.25 3.951219,3.786585 5.762196,5.59756 1.810975,1.810977 1.097561,3.567073 1.810975,5.432927 0.713415,1.865855 6.365854,1.536587 9.548781,2.304878 3.182927,0.768292 5.817074,-4.884147 8.560975,-7.243902 2.743901,-2.359755 4.77439,-1.646341 7.243902,-2.634147 2.46951,-0.987803 1.92073,2.030489 2.96342,3.12805 1.04268,1.09756 6.03658,-1.97561 9.05487,-2.963416 3.0183,-0.987803 3.18293,-2.524389 4.77439,-3.951218 91.61238,-82.13488 -88.305651,91.519036 7.24391,6.585364 0.4939,-0.439023 0.54877,-1.426829 1.15243,-2.46951 0.60366,-1.042683 4.71952,-1.756099 7.90244,-2.140245 3.18293,-0.384146 -0.21951,-0.329269 -0.32926,-0.493903"
+         sodipodi:nodetypes="cssssssssssssssssc" />
+      <path
+         style="fill:none;stroke:#ff0000;stroke-width:0.264583px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+         d="m 23.542683,79.847561 c 2.131772,-0.956112 3.911219,-2.676244 4.939024,-4.774391 0.384778,-0.78548 0.668599,-1.62274 1.128617,-2.366659 0.230009,-0.37196 0.504666,-0.719651 0.839347,-1.001158 0.334682,-0.281508 0.731703,-0.495383 1.160084,-0.583404 0.489876,-0.100657 1.005294,-0.03329 1.47425,0.140464 0.468956,0.173755 0.894455,0.450234 1.281223,0.767284 0.773536,0.634101 1.401656,1.431903 2.183551,2.055667 0.964107,0.769126 2.126262,1.245698 3.292684,1.646344 1.255186,0.431135 2.547331,0.78835 3.871457,0.878121 1.324127,0.08977 2.689398,-0.100174 3.866349,-0.71349 0.930444,-0.48486 1.708145,-1.211481 2.555837,-1.829733 0.423845,-0.309126 0.869072,-0.593349 1.350629,-0.801451 0.481557,-0.208103 1.001901,-0.338738 1.526459,-0.332228 0.823807,0.01022 1.618322,0.360478 2.268225,0.866826 0.649903,0.506347 1.168036,1.162236 1.627633,1.846 0.459596,0.683763 0.867245,1.401701 1.337188,2.078396 0.469943,0.676694 1.009265,1.317966 1.681588,1.794143 1.14063,0.807859 2.630537,1.082887 3.997303,0.790273 1.366766,-0.292614 2.597374,-1.135623 3.411234,-2.271979 0.503513,-0.703032 0.849373,-1.503713 1.225005,-2.28261 0.375632,-0.778897 0.793914,-1.554835 1.409141,-2.162515 0.827388,-0.817238 1.975602,-1.275208 3.135901,-1.353657 1.1603,-0.07845 2.329127,0.206698 3.373532,0.718232 2.088811,1.023067 3.633861,2.879819 5.014957,4.751281 0.79219,1.073462 1.572869,2.190503 2.652675,2.974022 0.539903,0.39176 1.152152,0.693707 1.805963,0.826001 0.653812,0.132295 1.350675,0.08865 1.962093,-0.178073 0.50547,-0.220502 0.938109,-0.584669 1.301643,-0.999355 0.363534,-0.414686 0.662845,-0.880871 0.956794,-1.347471 0.293949,-0.4666 0.585125,-0.937156 0.934743,-1.36364 0.349618,-0.426484 0.762157,-0.810482 1.251942,-1.063924 0.660277,-0.341664 1.437478,-0.428391 2.170557,-0.304718 0.733079,0.123673 1.423215,0.449581 2.026338,0.884256 1.206247,0.869349 2.050874,2.139037 2.882373,3.37168 0.779828,1.156047 1.583178,2.317502 2.634588,3.233531 1.05141,0.916029 2.39209,1.57506 3.78615,1.54086 1.03155,-0.02531 2.02593,-0.426764 2.89401,-0.9846 0.86807,-0.557835 1.6253,-1.26905 2.37428,-1.978813 1.72716,-1.636723 3.51431,-3.335493 5.76219,-4.115856 0.91943,-0.319184 1.88688,-0.472799 2.82819,-0.720106 0.94131,-0.247307 1.88219,-0.603468 2.60474,-1.255503 0.94066,-0.848852 1.40358,-2.092926 1.81097,-3.292682 0.13092,-0.385564 0.26088,-0.774809 0.46357,-1.127963 0.20269,-0.353154 0.48602,-0.672275 0.85351,-0.847646 0.24814,-0.118418 0.52745,-0.16713 0.80199,-0.152015 0.27453,0.01511 0.54416,0.09301 0.79028,0.215573 0.49224,0.245119 0.88221,0.661776 1.18102,1.123404 0.59761,0.923258 0.86394,2.036827 1.50719,2.928891 0.48888,0.677986 1.18786,1.202217 1.97561,1.481707"
+         id="path2"
+         inkscape:path-effect="#path-effect2"
+         inkscape:original-d="m 23.542683,79.847561 c 0.170509,-1.508541 1.500813,-6.699085 4.939024,-4.774391 0.109756,0.05488 1.207318,-2.634146 3.128048,-3.951221 1.920732,-1.317072 3.292684,1.975612 4.939024,2.963415 1.646344,0.987806 2.250001,1.097561 3.292684,1.646344 1.042683,0.54878 5.048779,0.05488 7.737806,0.164631 2.689024,0.109758 3.786584,-1.810975 5.432925,-2.963412 1.646343,-1.152441 4.609756,4.17073 6.914634,6.585365 2.304878,2.414635 4.82927,-0.878049 7.408537,-1.481706 2.579269,-0.60366 1.70122,-2.908538 2.634146,-4.445125 0.932927,-1.536583 7.737806,2.689027 11.52439,4.115856 3.786585,1.426829 4.280488,2.414632 6.420731,3.62195 2.140244,1.207318 2.963416,-3.182927 4.445122,-4.77439 1.481709,-1.591464 4.82927,2.634146 7.079268,3.951218 2.249998,1.317075 4.170738,3.182927 6.420738,4.774391 2.24999,1.591463 3.51219,-1.97561 5.26829,-2.963413 1.75609,-0.987806 3.89634,-2.853658 5.76219,-4.115856 1.86586,-1.262194 3.56708,-1.317072 5.43293,-1.975609 1.86585,-0.658535 1.81097,-1.810976 1.81097,-3.292682 0,-1.481707 0.27439,-1.591463 1.31708,-1.975609 1.04268,-0.384148 2.96341,2.798779 4.28048,4.115853 1.31708,1.317072 1.20732,0.932927 1.97561,1.481707"
+         transform="matrix(1,0,0,-1,-0.16463414,147.35878)"
+         sodipodi:nodetypes="cssssssssssssssssssssc" />
+      <text
+         xml:space="preserve"
+         style="font-size:4.09153px;line-height:0.15;font-family:'Comic Neue';-inkscape-font-specification:'Comic Neue';text-align:center;text-anchor:middle;stroke-width:0.264582"
+         x="144.13371"
+         y="57.731602"
+         id="text2"><tspan
+           sodipodi:role="line"
+           id="tspan2"
+           style="stroke-width:0.264582"
+           x="144.13371"
+           y="57.731602">Controller</tspan></text>
+      <text
+         xml:space="preserve"
+         style="font-size:4.09153px;line-height:0.15;font-family:'Comic Neue';-inkscape-font-specification:'Comic Neue';text-align:center;text-anchor:middle;stroke-width:0.264582"
+         x="31.299517"
+         y="28.562956"
+         id="text2-1"><tspan
+           sodipodi:role="line"
+           id="tspan2-4"
+           style="stroke-width:0.264582"
+           x="31.299517"
+           y="28.562956">Plant Model</tspan></text>
+      <rect
+         style="fill:none;stroke:#000000;stroke-width:0.499999;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:54;stroke-dasharray:none;stroke-opacity:1;paint-order:markers stroke fill"
+         id="rect2"
+         width="38.689022"
+         height="26.670729"
+         x="134.67073"
+         y="24.695122" />
+      <path
+         style="fill:none;stroke:#000000;stroke-width:0.264583px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+         d="m 144.21951,41.817073 v 4.115853 h 12.5122 V 35.067073 h -12.5122 v 2.634147"
+         id="path6" />
+      <path
+         style="fill:none;stroke:#000000;stroke-width:0.264583px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+         d="m 157.55488,38.030488 v 3.786585 h 4.11585 v 2.963415"
+         id="path7" />
+      <path
+         style="fill:none;stroke:#000000;stroke-width:0.264583px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+         d="m 164.30488,44.121951 v 3.621952 h -5.7622 v -4.115855"
+         id="path8" />
+      <path
+         style="fill:none;stroke:#000000;stroke-width:0.264583px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+         d="m 138.78658,37.865854 v 4.115853 h 8.23171 v -4.445122"
+         id="path9" />
+      <text
+         xml:space="preserve"
+         style="font-size:4.09153px;line-height:0.15;font-family:'Comic Neue';-inkscape-font-specification:'Comic Neue';text-align:center;text-anchor:middle;stroke-width:0.264582"
+         x="144.34712"
+         y="29.409296"
+         id="text2-16"><tspan
+           sodipodi:role="line"
+           id="tspan2-8"
+           style="stroke-width:0.264582"
+           x="144.34712"
+           y="29.409296">P&amp;ID</tspan></text>
+      <g
+         id="g9"
+         transform="translate(-3.7909657)">
+        <rect
+           style="fill:none;stroke:#000000;stroke-width:0.499999;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:54;stroke-dasharray:none;stroke-opacity:1;paint-order:markers stroke fill"
+           id="rect9"
+           width="9.6310978"
+           height="3.1280489"
+           x="153.3685"
+           y="59.762196" />
+        <text
+           xml:space="preserve"
+           style="font-size:2.69216px;line-height:0.15;font-family:'Comic Neue';-inkscape-font-specification:'Comic Neue';text-align:center;text-anchor:middle;stroke-width:0.264582"
+           x="146.36942"
+           y="62.15295"
+           id="text9"><tspan
+             sodipodi:role="line"
+             id="tspan9"
+             style="stroke-width:0.264582"
+             x="146.36942"
+             y="62.15295">param. #1</tspan></text>
+      </g>
+      <g
+         id="g10"
+         transform="translate(-3.28648)">
+        <rect
+           style="fill:none;stroke:#000000;stroke-width:0.499999;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:54;stroke-dasharray:none;stroke-opacity:1;paint-order:markers stroke fill"
+           id="rect9-8"
+           width="9.6310978"
+           height="3.1280489"
+           x="152.86401"
+           y="64.731956" />
+        <text
+           xml:space="preserve"
+           style="font-size:2.69216px;line-height:0.15;font-family:'Comic Neue';-inkscape-font-specification:'Comic Neue';text-align:center;text-anchor:middle;stroke-width:0.264582"
+           x="145.86493"
+           y="67.122711"
+           id="text9-9"><tspan
+             sodipodi:role="line"
+             id="tspan9-2"
+             style="stroke-width:0.264582"
+             x="145.86493"
+             y="67.122711">param. #2</tspan></text>
+      </g>
+      <g
+         id="g11"
+         transform="translate(-3.421688)">
+        <rect
+           style="fill:none;stroke:#000000;stroke-width:0.499999;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:54;stroke-dasharray:none;stroke-opacity:1;paint-order:markers stroke fill"
+           id="rect9-3"
+           width="9.6310978"
+           height="3.1280489"
+           x="152.99922"
+           y="69.312294" />
+        <text
+           xml:space="preserve"
+           style="font-size:2.69216px;line-height:0.15;font-family:'Comic Neue';-inkscape-font-specification:'Comic Neue';text-align:center;text-anchor:middle;stroke-width:0.264582"
+           x="146.00014"
+           y="71.703049"
+           id="text9-1"><tspan
+             sodipodi:role="line"
+             id="tspan9-23"
+             style="stroke-width:0.264582"
+             x="146.00014"
+             y="71.703049">param. #3</tspan></text>
+      </g>
+      <g
+         id="g12"
+         transform="translate(-2.9572103)">
+        <rect
+           style="fill:none;stroke:#000000;stroke-width:0.499999;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:54;stroke-dasharray:none;stroke-opacity:1;paint-order:markers stroke fill"
+           id="rect9-38"
+           width="9.6310978"
+           height="3.1280489"
+           x="152.53474"
+           y="73.910156" />
+        <text
+           xml:space="preserve"
+           style="font-size:2.69216px;line-height:0.15;font-family:'Comic Neue';-inkscape-font-specification:'Comic Neue';text-align:center;text-anchor:middle;stroke-width:0.264582"
+           x="145.53566"
+           y="76.300911"
+           id="text9-7"><tspan
+             sodipodi:role="line"
+             id="tspan9-4"
+             style="stroke-width:0.264582"
+             x="145.53566"
+             y="76.300911">param. # 4</tspan></text>
+      </g>
+      <g
+         id="g13"
+         transform="translate(-2.9455373)">
+        <rect
+           style="fill:none;stroke:#000000;stroke-width:0.499999;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:54;stroke-dasharray:none;stroke-opacity:1;paint-order:markers stroke fill"
+           id="rect9-31"
+           width="9.6310978"
+           height="3.1280489"
+           x="152.52307"
+           y="78.672661" />
+        <text
+           xml:space="preserve"
+           style="font-size:2.69216px;line-height:0.15;font-family:'Comic Neue';-inkscape-font-specification:'Comic Neue';text-align:center;text-anchor:middle;stroke-width:0.264582"
+           x="145.52399"
+           y="81.063416"
+           id="text9-98"><tspan
+             sodipodi:role="line"
+             id="tspan9-6"
+             style="stroke-width:0.264582"
+             x="145.52399"
+             y="81.063416">param. #5</tspan></text>
+      </g>
+      <g
+         id="g9-6"
+         transform="translate(-118.76398,-28.26174)">
+        <rect
+           style="fill:none;stroke:#000000;stroke-width:0.499999;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:54;stroke-dasharray:none;stroke-opacity:1;paint-order:markers stroke fill"
+           id="rect9-0"
+           width="12.018292"
+           height="3.1280489"
+           x="154.42682"
+           y="59.762196" />
+        <text
+           xml:space="preserve"
+           style="font-size:2.69216px;line-height:0.15;font-family:'Comic Neue';-inkscape-font-specification:'Comic Neue';text-align:center;text-anchor:middle;stroke-width:0.264582"
+           x="146.36942"
+           y="62.15295"
+           id="text9-2"><tspan
+             sodipodi:role="line"
+             id="tspan9-48"
+             style="stroke-width:0.264582"
+             x="146.36942"
+             y="62.15295">param. #1</tspan></text>
+      </g>
+      <g
+         id="g10-6"
+         transform="translate(-118.25949,-28.26174)">
+        <rect
+           style="fill:none;stroke:#000000;stroke-width:0.499999;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:54;stroke-dasharray:none;stroke-opacity:1;paint-order:markers stroke fill"
+           id="rect9-8-5"
+           width="12.018292"
+           height="3.1280489"
+           x="153.92233"
+           y="64.731956" />
+        <text
+           xml:space="preserve"
+           style="font-size:2.69216px;line-height:0.15;font-family:'Comic Neue';-inkscape-font-specification:'Comic Neue';text-align:center;text-anchor:middle;stroke-width:0.264582"
+           x="145.86493"
+           y="67.122711"
+           id="text9-9-0"><tspan
+             sodipodi:role="line"
+             id="tspan9-2-9"
+             style="stroke-width:0.264582"
+             x="145.86493"
+             y="67.122711">param. #2</tspan></text>
+      </g>
+      <g
+         id="g11-0"
+         transform="translate(-118.3947,-28.26174)">
+        <rect
+           style="fill:none;stroke:#000000;stroke-width:0.499999;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:54;stroke-dasharray:none;stroke-opacity:1;paint-order:markers stroke fill"
+           id="rect9-3-0"
+           width="12.018292"
+           height="3.1280489"
+           x="154.05754"
+           y="69.312294" />
+        <text
+           xml:space="preserve"
+           style="font-size:2.69216px;line-height:0.15;font-family:'Comic Neue';-inkscape-font-specification:'Comic Neue';text-align:center;text-anchor:middle;stroke-width:0.264582"
+           x="146.00014"
+           y="71.703049"
+           id="text9-1-6"><tspan
+             sodipodi:role="line"
+             id="tspan9-23-1"
+             style="stroke-width:0.264582"
+             x="146.00014"
+             y="71.703049">param. #3</tspan></text>
+      </g>
+      <g
+         id="g12-3"
+         transform="translate(-117.93022,-28.26174)">
+        <rect
+           style="fill:none;stroke:#000000;stroke-width:0.499999;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:54;stroke-dasharray:none;stroke-opacity:1;paint-order:markers stroke fill"
+           id="rect9-38-8"
+           width="12.018292"
+           height="3.1280489"
+           x="153.59306"
+           y="73.910156" />
+        <text
+           xml:space="preserve"
+           style="font-size:2.69216px;line-height:0.15;font-family:'Comic Neue';-inkscape-font-specification:'Comic Neue';text-align:center;text-anchor:middle;stroke-width:0.264582"
+           x="145.53566"
+           y="76.300911"
+           id="text9-7-9"><tspan
+             sodipodi:role="line"
+             id="tspan9-4-3"
+             style="stroke-width:0.264582"
+             x="145.53566"
+             y="76.300911">param. # 4</tspan></text>
+      </g>
+      <g
+         id="g13-4"
+         transform="translate(-117.91855,-28.26174)">
+        <rect
+           style="fill:none;stroke:#000000;stroke-width:0.499999;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:54;stroke-dasharray:none;stroke-opacity:1;paint-order:markers stroke fill"
+           id="rect9-31-4"
+           width="12.018292"
+           height="3.1280489"
+           x="182.22774"
+           y="59.410465" />
+        <text
+           xml:space="preserve"
+           style="font-size:2.69216px;line-height:0.15;font-family:'Comic Neue';-inkscape-font-specification:'Comic Neue';text-align:center;text-anchor:middle;stroke-width:0.264582"
+           x="174.17033"
+           y="61.80122"
+           id="text9-98-6"><tspan
+             sodipodi:role="line"
+             id="tspan9-6-0"
+             style="stroke-width:0.264582"
+             x="174.17033"
+             y="61.80122">param. #5</tspan></text>
+        <g
+           id="g14"
+           transform="translate(0,8.4666671)">
+          <rect
+             style="fill:none;stroke:#000000;stroke-width:0.499999;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:54;stroke-dasharray:none;stroke-opacity:1;paint-order:markers stroke fill"
+             id="rect13"
+             width="10.707064"
+             height="2.304878"
+             x="235.10515"
+             y="56.652679" />
+          <text
+             xml:space="preserve"
+             style="font-size:1.8875px;line-height:0.15;font-family:'Comic Neue';-inkscape-font-specification:'Comic Neue';text-align:center;text-anchor:middle;stroke-width:0.264583"
+             x="234.23473"
+             y="59.967167"
+             id="text14"
+             transform="scale(1.0264474,0.97423405)"><tspan
+               sodipodi:role="line"
+               id="tspan14"
+               style="stroke-width:0.264583"
+               x="234.23473"
+               y="59.967167">Button #1</tspan></text>
+        </g>
+        <g
+           id="g15"
+           transform="translate(0,11.641668)">
+          <rect
+             style="fill:none;stroke:#000000;stroke-width:0.499999;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:54;stroke-dasharray:none;stroke-opacity:1;paint-order:markers stroke fill"
+             id="rect14"
+             width="10.707064"
+             height="2.304878"
+             x="235.10515"
+             y="56.652679" />
+          <text
+             xml:space="preserve"
+             style="font-size:1.8875px;line-height:0.15;font-family:'Comic Neue';-inkscape-font-specification:'Comic Neue';text-align:center;text-anchor:middle;stroke-width:0.264583"
+             x="234.23473"
+             y="59.967167"
+             id="text15"
+             transform="scale(1.0264474,0.97423405)"><tspan
+               sodipodi:role="line"
+               id="tspan15"
+               style="stroke-width:0.264583"
+               x="234.23473"
+               y="59.967167">Button #2</tspan></text>
+        </g>
+        <g
+           id="g16"
+           transform="translate(0,14.81667)">
+          <rect
+             style="fill:none;stroke:#000000;stroke-width:0.499999;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:54;stroke-dasharray:none;stroke-opacity:1;paint-order:markers stroke fill"
+             id="rect15"
+             width="10.707064"
+             height="2.304878"
+             x="235.10515"
+             y="56.652679" />
+          <text
+             xml:space="preserve"
+             style="font-size:1.8875px;line-height:0.15;font-family:'Comic Neue';-inkscape-font-specification:'Comic Neue';text-align:center;text-anchor:middle;stroke-width:0.264583"
+             x="234.23473"
+             y="59.967167"
+             id="text16"
+             transform="scale(1.0264474,0.97423405)"><tspan
+               sodipodi:role="line"
+               id="tspan16"
+               style="stroke-width:0.264583"
+               x="234.23473"
+               y="59.967167">Button #3</tspan></text>
+        </g>
+        <g
+           id="g17"
+           transform="translate(0,17.991672)">
+          <rect
+             style="fill:none;stroke:#000000;stroke-width:0.499999;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:54;stroke-dasharray:none;stroke-opacity:1;paint-order:markers stroke fill"
+             id="rect16"
+             width="10.707064"
+             height="2.304878"
+             x="235.10515"
+             y="56.652679" />
+          <text
+             xml:space="preserve"
+             style="font-size:1.8875px;line-height:0.15;font-family:'Comic Neue';-inkscape-font-specification:'Comic Neue';text-align:center;text-anchor:middle;stroke-width:0.264583"
+             x="234.23473"
+             y="59.967167"
+             id="text17"
+             transform="scale(1.0264474,0.97423405)"><tspan
+               sodipodi:role="line"
+               id="tspan17"
+               style="stroke-width:0.264583"
+               x="234.23473"
+               y="59.967167">Button #4</tspan></text>
+        </g>
+        <g
+           id="g14-4"
+           transform="translate(43.924223,31.713736)">
+          <rect
+             style="fill:none;stroke:#000000;stroke-width:0.499999;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:54;stroke-dasharray:none;stroke-opacity:1;paint-order:markers stroke fill"
+             id="rect13-9"
+             width="10.707064"
+             height="2.304878"
+             x="235.10515"
+             y="56.652679" />
+          <text
+             xml:space="preserve"
+             style="font-size:1.8875px;line-height:0.15;font-family:'Comic Neue';-inkscape-font-specification:'Comic Neue';text-align:center;text-anchor:middle;stroke-width:0.264583"
+             x="234.23473"
+             y="59.967167"
+             id="text14-6"
+             transform="scale(1.0264474,0.97423405)"><tspan
+               sodipodi:role="line"
+               id="tspan14-3"
+               style="stroke-width:0.264583"
+               x="234.23473"
+               y="59.967167">Button #1</tspan></text>
+        </g>
+        <g
+           id="g15-7"
+           transform="translate(43.924223,34.888736)">
+          <rect
+             style="fill:none;stroke:#000000;stroke-width:0.499999;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:54;stroke-dasharray:none;stroke-opacity:1;paint-order:markers stroke fill"
+             id="rect14-8"
+             width="10.707064"
+             height="2.304878"
+             x="235.10515"
+             y="56.652679" />
+          <text
+             xml:space="preserve"
+             style="font-size:1.8875px;line-height:0.15;font-family:'Comic Neue';-inkscape-font-specification:'Comic Neue';text-align:center;text-anchor:middle;stroke-width:0.264583"
+             x="234.23473"
+             y="59.967167"
+             id="text15-8"
+             transform="scale(1.0264474,0.97423405)"><tspan
+               sodipodi:role="line"
+               id="tspan15-2"
+               style="stroke-width:0.264583"
+               x="234.23473"
+               y="59.967167">Button #2</tspan></text>
+        </g>
+        <g
+           id="g16-9"
+           transform="translate(43.924223,38.063736)">
+          <rect
+             style="fill:none;stroke:#000000;stroke-width:0.499999;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:54;stroke-dasharray:none;stroke-opacity:1;paint-order:markers stroke fill"
+             id="rect15-1"
+             width="10.707064"
+             height="2.304878"
+             x="235.10515"
+             y="56.652679" />
+          <text
+             xml:space="preserve"
+             style="font-size:1.8875px;line-height:0.15;font-family:'Comic Neue';-inkscape-font-specification:'Comic Neue';text-align:center;text-anchor:middle;stroke-width:0.264583"
+             x="234.23473"
+             y="59.967167"
+             id="text16-3"
+             transform="scale(1.0264474,0.97423405)"><tspan
+               sodipodi:role="line"
+               id="tspan16-5"
+               style="stroke-width:0.264583"
+               x="234.23473"
+               y="59.967167">Button #3</tspan></text>
+        </g>
+        <g
+           id="g17-9"
+           transform="translate(43.924223,41.238736)">
+          <rect
+             style="fill:none;stroke:#000000;stroke-width:0.499999;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:54;stroke-dasharray:none;stroke-opacity:1;paint-order:markers stroke fill"
+             id="rect16-8"
+             width="10.707064"
+             height="2.304878"
+             x="235.10515"
+             y="56.652679" />
+          <text
+             xml:space="preserve"
+             style="font-size:1.8875px;line-height:0.15;font-family:'Comic Neue';-inkscape-font-specification:'Comic Neue';text-align:center;text-anchor:middle;stroke-width:0.264583"
+             x="234.23473"
+             y="59.967167"
+             id="text17-4"
+             transform="scale(1.0264474,0.97423405)"><tspan
+               sodipodi:role="line"
+               id="tspan17-0"
+               style="stroke-width:0.264583"
+               x="234.23473"
+               y="59.967167">Button #4</tspan></text>
+        </g>
+        <g
+           id="g19"
+           transform="matrix(0.36178889,0,0,0.32868314,193.02239,32.886455)"
+           style="stroke-width:2.8999">
+          <rect
+             style="fill:none;stroke:#000000;stroke-width:1.44995;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:54;stroke-dasharray:none;stroke-opacity:1;paint-order:markers stroke fill"
+             id="rect17"
+             width="30.457317"
+             height="7.2439022"
+             x="236.12587"
+             y="152.23125" />
+          <rect
+             style="fill:none;stroke:#000000;stroke-width:1.44995;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:54;stroke-dasharray:none;stroke-opacity:1;paint-order:markers stroke fill"
+             id="rect18"
+             width="6.2560978"
+             height="7.2439022"
+             x="260.32709"
+             y="152.23125" />
+          <path
+             style="fill:#000000;fill-opacity:1;stroke:#000000;stroke-width:0.767266px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+             d="m 261.11499,154.70076 2.34014,3.29268 2.76352,-3.29268 z"
+             id="path19"
+             sodipodi:nodetypes="cccc" />
+          <text
+             xml:space="preserve"
+             style="font-size:8.74808px;line-height:0.15;font-family:'Comic Neue';-inkscape-font-specification:'Comic Neue';text-align:center;text-anchor:middle;stroke-width:0.767266"
+             x="248.07021"
+             y="158.72903"
+             id="text19"><tspan
+               sodipodi:role="line"
+               id="tspan19"
+               style="stroke-width:0.767266"
+               x="248.07021"
+               y="158.72903">Select</tspan></text>
+        </g>
+        <g
+           id="g20"
+           transform="matrix(0.36178889,0,0,0.32868314,149.55898,4.6399103)"
+           style="stroke-width:2.8999">
+          <rect
+             style="fill:none;stroke:#000000;stroke-width:1.44995;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:54;stroke-dasharray:none;stroke-opacity:1;paint-order:markers stroke fill"
+             id="rect19"
+             width="30.457317"
+             height="7.2439022"
+             x="236.12587"
+             y="152.23125" />
+          <rect
+             style="fill:none;stroke:#000000;stroke-width:1.44995;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:54;stroke-dasharray:none;stroke-opacity:1;paint-order:markers stroke fill"
+             id="rect20"
+             width="6.2560978"
+             height="7.2439022"
+             x="260.32709"
+             y="152.23125" />
+          <path
+             style="fill:#000000;fill-opacity:1;stroke:#000000;stroke-width:0.767266px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+             d="m 261.11499,154.70076 2.34014,3.29268 2.76352,-3.29268 z"
+             id="path20"
+             sodipodi:nodetypes="cccc" />
+          <text
+             xml:space="preserve"
+             style="font-size:8.74808px;line-height:0.15;font-family:'Comic Neue';-inkscape-font-specification:'Comic Neue';text-align:center;text-anchor:middle;stroke-width:0.767266"
+             x="248.07021"
+             y="158.72903"
+             id="text20"><tspan
+               sodipodi:role="line"
+               id="tspan20"
+               style="stroke-width:0.767266"
+               x="248.07021"
+               y="158.72903">Select</tspan></text>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

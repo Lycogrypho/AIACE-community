@@ -1,0 +1,9 @@
+{
+  "name": "aiace-ui-testing",
+  "version": "0.0.0",
+  "private": true,
+  "description": "jsdom only: the DOM that scalajs-env-jsdom-nodejs gives the page's render tests (AIACE F_0045, `sbt uiTest`). Not part of AIACE's runtime - the server and its JAR carry no JavaScript dependency - and `sbt test` does not need it. Run `npm install`, then `sbt uiTest`.",
+  "devDependencies": {
+    "jsdom": "31.0.1"
+  }
+}

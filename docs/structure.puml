@@ -1,0 +1,97 @@
+@startuml structure
+' AIACE's structure (AIACE D_0065, METHODOLOGY 13.1): the sbt projects, their packages and the dependencies the design
+' allows. docs/src/images/structure.svg is rendered from it: java -jar plantuml.jar -tsvg -Playout=smetana (PlantUML
+' 1.2024.8, no Graphviz needed), on JDK 25. The controller library `controllers` cannot see `demo` - the controller
+' seam (AIACE Q8) is a classpath boundary, and guards' checkImportSeam still holds a controller (the kinds' packages, and
+' the Common, identify and tune they share) to contract, its own packages, expression, Leonardo, ujson and the standard
+' library; expression (AIACE F_0033) reaches Leonardo and the standard library only.
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+package "shared (JVM + Scala.js)" {
+  package "contract (descriptors, values, Mode, Station, Event, EventKind, ParameterSchema)" as sharedContract
+  package "protocol (ClientCommand, StreamMessage, RunState)" as protocol
+}
+
+package "controllers (JVM: the controller library)" {
+  package "contract (ControllerKind / Controller, StepInput / StepOutput, Job)" as ctlContract
+  package "expression (Expressions: parse, names, compile, reserved)" as expression
+  package "controller (Common: shared parameter specs and readers)" as common
+  package "controller.identify (Learner, Identification, Relearn, StepResponse)" as identify
+  package "controller.tune (ArxLoop, Score, Search, Tunable, TestSequence)" as tune
+  package "controller.pid (PidKind, Experiments, Structures, PidHybrid, PidAutotune)" as pid
+  package "controller.trivial (HoldKind, FollowKind)" as trivial
+  package "controller.configuration (ConfigurationFile, Entry, ParameterSet, KindProvider, Configure)" as configuration
+}
+
+
+package "runtime (JVM, JDK only)" {
+  package "runtime (Clock, Hardening, Jdbc, JobQueue, SampleRow)" as runtime
+}
+
+
+package "demo (JVM: the demonstration server, the runnable JAR)" {
+  package "plantmodel (PlantModelKind / PlantModel, EquationKind, EquationModel: uf-test)" as plantmodel
+  package "simulation (Simulation, Runner, Scenario, Export)" as simulation
+  package "persistence (RunStore, Recorder)" as persistence
+  package "app (Controllers, DemoKind, Scenarios, ScenarioLibrary, Tuning)" as app
+  package "(root) ServerMain" as main
+  package "http (Session, Api: SSE + POST, scenario upload and library)" as http
+}
+
+
+package "web (Scala.js)" {
+  package "ui (PageState, Chart, Commands, Compare, Diagram: the live P&ID, Page)" as ui
+}
+
+
+package "guards (JVM, not aggregated)" as guards
+
+node "Leonardo (core)" as leonardo
+
+protocol --> sharedContract
+ctlContract --> sharedContract
+expression --> leonardo
+pid --> ctlContract : the seam
+trivial --> ctlContract : the seam
+pid --> identify
+pid --> tune
+pid --> leonardo
+tune --> identify
+tune --> ctlContract
+pid --> common
+trivial --> common
+identify --> common
+tune --> common
+common --> ctlContract
+identify --> ctlContract
+identify --> leonardo
+tune --> leonardo
+pid --> configuration : KindProvider
+trivial --> configuration : KindProvider
+configuration --> expression
+configuration --> ctlContract
+plantmodel --> ctlContract
+plantmodel --> leonardo
+plantmodel --> expression
+simulation --> plantmodel
+simulation --> runtime
+simulation --> leonardo
+persistence --> simulation
+persistence --> runtime
+app --> plantmodel
+app --> configuration
+app --> pid
+app --> simulation
+http --> app
+http --> tune
+http --> runtime
+http --> simulation
+http --> persistence
+http --> protocol
+main --> http
+main --> persistence
+ui --> protocol
+ui ..> http : SSE / POST
+guards ..> common : checks the sources and the seam
+@enduml

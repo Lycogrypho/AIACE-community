@@ -1,0 +1,66 @@
+{
+  "format": 1,
+  "id": "uf-test",
+  "name": "Ultrafiltration pilot (UF_Test)",
+  "diagram": "uf-test.svg",
+  "parameters": [
+    { "name": "a",        "unit": "bar",             "default": 3.0,     "min": 0.5,  "max": 10,   "description": "Pump shut-off pressure at 100 % speed" },
+    { "name": "b",        "unit": "bar/(m3/h)^2",    "default": 0.0333,  "min": 0.001, "max": 1,   "description": "Pump curve droop" },
+    { "name": "k_ch",     "unit": "bar/(m3/h)^2",    "default": 0.01875, "min": 0.001, "max": 1,   "description": "Feed channel pressure drop" },
+    { "name": "Kv1",      "unit": "m3/h/bar^0.5",    "default": 7,       "min": 0.1,  "max": 50,   "description": "Retentate valve FCV1 flow coefficient, fully open" },
+    { "name": "Kv2",      "unit": "m3/h/bar^0.5",    "default": 2,       "min": 0.1,  "max": 50,   "description": "Permeate valve FCV2 flow coefficient, fully open" },
+    { "name": "LpA",      "unit": "m3/(h*bar)",      "default": 1.0,     "min": 0.1,  "max": 10,   "description": "Membrane area times clean-water permeability" },
+    { "name": "k_t",      "unit": "1/s",             "default": 1.4e-5,  "min": 0,    "max": 0.01, "description": "Fouling growth with time" },
+    { "name": "k_v",      "unit": "1/m3",            "default": 0.55,    "min": 0,    "max": 100,  "description": "Fouling growth with filtered volume" },
+    { "name": "accel",    "unit": "",                "default": 1,       "min": 0,    "max": 1000, "description": "Fouling acceleration, a demo knob: 1 is honest physics" },
+    { "name": "dP_break", "unit": "bar",             "default": 2.0,     "min": 0.5,  "max": 4,    "description": "PT1 - PT2 above which the membrane breaks" },
+    { "name": "damage",   "unit": "",                "default": 1,       "min": 1,    "max": 100,  "description": "Permeability factor of the membrane; the break alarm sets it to 5" },
+    { "name": "eps",      "unit": "bar",             "default": 1e-4,    "min": 1e-8, "max": 0.1,  "description": "Regularisation of the pump's and valves' square roots near zero pressure (numerical)" },
+    { "name": "tau_v1",   "unit": "s",               "default": 0.05,    "min": 0.05, "max": 120,  "description": "Retentate valve FCV1's response: the time constant of its opening behind its position (wear, AIACE F_0084)" },
+    { "name": "tau_v2",   "unit": "s",               "default": 0.05,    "min": 0.05, "max": 120,  "description": "Permeate valve FCV2's response: the time constant of its opening behind its position (wear, AIACE F_0084)" },
+    { "name": "tau_p",    "unit": "s",               "default": 2,       "min": 0.05, "max": 60,   "description": "Pump P1's response: the time constant of its speed behind its command - the drive's ramp and the impeller's inertia" },
+    { "name": "tau_ft",   "unit": "s",               "default": 1,       "min": 0.05, "max": 30,   "description": "Flow transmitters' damping: the time constant of FT1 and FT2 behind the true flows" },
+    { "name": "tau_pt",   "unit": "s",               "default": 0.5,     "min": 0.05, "max": 30,   "description": "Pressure transmitters' damping: the time constant of PT1 and PT2 behind the true pressures" }
+  ],
+  "mvs": [
+    { "name": "P1",   "unit": "%", "range": [0, 100], "initial": 60,  "rate": 10 },
+    { "name": "FCV1", "unit": "%", "range": [0, 100], "initial": 100, "rate": 5 },
+    { "name": "FCV2", "unit": "%", "range": [0, 100], "initial": 0,   "rate": 5 }
+  ],
+  "states": [
+    { "name": "F",     "unit": "",     "initial": 0,      "derivative": "accel * (k_t + k_v * Q_m / 3600)" },
+    { "name": "V1",    "unit": "%",    "initial": 100,    "derivative": "(FCV1 - V1) / tau_v1" },
+    { "name": "V2",    "unit": "%",    "initial": 0,      "derivative": "(FCV2 - V2) / tau_v2" },
+    { "name": "N",     "unit": "%",    "initial": 60,     "derivative": "(P1 - N) / tau_p" },
+    { "name": "FT1_t", "unit": "m3/h", "initial": 3.861,  "derivative": "(Q_f - FT1_t) / tau_ft" },
+    { "name": "FT2_t", "unit": "m3/h", "initial": 0,      "derivative": "(Q_v2 - FT2_t) / tau_ft" },
+    { "name": "PT1_t", "unit": "bar",  "initial": 0.3042, "derivative": "(P1p - PT1_t) / tau_pt" },
+    { "name": "PT2_t", "unit": "bar",  "initial": 0.3042, "derivative": "(P2p - PT2_t) / tau_pt" }
+  ],
+  "unknowns": [
+    { "name": "P1p", "unit": "bar", "initial": 0.3, "residual": "Q_f - Q_r - Q_m" },
+    { "name": "P2p", "unit": "bar", "initial": 0.3, "residual": "Q_m - Q_v2" }
+  ],
+  "algebra": [
+    { "name": "H",    "expr": "a * (N/100)^2 - P1p" },
+    { "name": "Q_f",  "expr": "H / ((abs(H) + eps) * (b + k_ch))^0.5" },
+    { "name": "Q_r",  "expr": "Kv1 * (maximum(0, V1)/100) * P1p / (abs(P1p) + eps)^0.5" },
+    { "name": "Q_m",  "expr": "LpA * damage * (P1p - P2p) / (1 + F)" },
+    { "name": "Q_v2", "expr": "Kv2 * (maximum(0, V2)/100) * P2p / (abs(P2p) + eps)^0.5" }
+  ],
+  "pvs": [
+    { "name": "FT1", "unit": "m3/h", "range": [0, 8], "expr": "FT1_t" },
+    { "name": "FT2", "unit": "m3/h", "range": [0, 2], "expr": "FT2_t" },
+    { "name": "PT1", "unit": "bar",  "range": [0, 4], "expr": "PT1_t" },
+    { "name": "PT2", "unit": "bar",  "range": [0, 4], "expr": "PT2_t" }
+  ],
+  "alarms": [
+    { "name": "membrane_break", "condition": "P1p - P2p > dP_break", "latch": true,
+      "effects": [ { "parameter": "damage", "value": 5 } ] }
+  ],
+  "phases": [
+    { "name": "Start",   "mv": { "P1": 60, "FCV1": 100, "FCV2": 0 }, "controller": false },
+    { "name": "Process", "controller": true }
+  ],
+  "integration": { "method": "RK4", "substeps": 20 }
+}
