@@ -9,7 +9,17 @@ ThisBuild / organization     := "it.grypho"
 ThisBuild / organizationName := "Grypho"
 ThisBuild / homepage             := Some(url("https://github.com/Lycogrypho/AIACE-community"))
 ThisBuild / scmInfo              := Some(ScmInfo(url("https://github.com/Lycogrypho/AIACE-community"),
-                                      "scm:git:https://github.com/Lycogrypho/AIACE-community.git"))
+                                      "scm:git:https://github.com/Lycogrypho/AIACE-community.git",
+                                      Some("scm:git:git@github.com:Lycogrypho/AIACE-community.git")))
+// Maven Central refuses an artifact without a name, a description, a URL, licences, SCM or developers (D_0043, as
+// Leonardo's build): the descriptions are each project's, the licences `openLicence`'s.
+ThisBuild / developers           := List(Developer("Lycogrypho", "Cosimo Attanasi", "c.attanasi@grypho.it",
+                                                   url("https://github.com/Lycogrypho")))
+// Within 1.x a minor release keeps binary compatibility: it reaches the POM, so a consumer's build can tell.
+ThisBuild / versionScheme        := Some("early-semver")
+// Published to the Central Portal, where `it.grypho` is verified, by sbt-ci-release (project/plugins.sbt) through sbt's
+// own Central support, and nothing here sets the host: the retired sbt-sonatype plugin's `sonatypeCredentialHost` line
+// would stop the build loading (Leonardo's build.sbt). The version is sbt-dynver's, from the `v*` tag release.yml runs on.
 // `licenses` is per project (AIACE D_0204): `openLicence` below, never at ThisBuild.
 // The newest 3.9 patch on 2026-11-10. A library built with 3.x is consumable only from 3.x and later
 // (AIACE Q10), so this is also the floor of a future controller library's consumers - SIGMA is on 3.9.0.
@@ -77,6 +87,7 @@ lazy val shared = crossProject(JVMPlatform, JSPlatform)
     commonSettings,
     openLicence,
     name                := "aiace-shared",
+    description         := "AIACE's descriptors, values, protocol messages and their codecs, for server and browser",
     libraryDependencies += "com.lihaoyi" %%% "upickle" % UpickleVersion
   )
   .jvmSettings(scalacOptions ++= jdkFloorOptions)
@@ -94,6 +105,7 @@ lazy val controllers = project
     commonSettings,
     openLicence,
     name                := "aiace-controllers",
+    description         := "AIACE's controller library: the controller contract, the multivariable PID, identification and autotuning",
     scalacOptions      ++= jdkFloorOptions,
     libraryDependencies += "it.grypho" %% "leonardo" % LeonardoVersion
   )
@@ -125,6 +137,7 @@ lazy val runtime = project
     commonSettings,
     openLicence,
     name                := "aiace-runtime",
+    description         := "What an AIACE server needs beside its domain: the clock, HTTP hardening, the job queue, JDBC plumbing",
     scalacOptions      ++= jdkFloorOptions,
     libraryDependencies ++= Seq(
       "org.xerial"  % "sqlite-jdbc" % SqliteVersion  % Test,
@@ -177,6 +190,7 @@ lazy val demo = project
     commonSettings,
     openLicence,
     name                := "aiace-demo",
+    description         := "AIACE's demonstration server: a simulated plant model and its PID controller, in a browser",
     scalacOptions      ++= jdkFloorOptions,
     libraryDependencies ++= Seq(
       "org.xerial"       % "sqlite-jdbc" % SqliteVersion,
@@ -221,6 +235,7 @@ lazy val web = project
     commonSettings,
     openLicence,
     name                            := "aiace-web",
+    description                     := "AIACE's browser client: renders a run and sends commands, never computing the simulation",
     scalaJSUseMainModuleInitializer := true,
     libraryDependencies ++= Seq(
       "com.raquo"    %%% "laminar"     % LaminarVersion,

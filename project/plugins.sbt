@@ -1,6 +1,10 @@
 // Versions as SIGMA and Leonardo (AIACE DesignNotes Q7), so the three builds share one proven plugin set.
 addSbtPlugin("org.jetbrains.scala" % "sbt-ide-settings"         % "1.1.4")   // idePackagePrefix
-addSbtPlugin("com.github.sbt"     % "sbt-dynver"               % "5.1.1")   // version from git tags
+addSbtPlugin("com.github.sbt"     % "sbt-dynver"               % "5.2.0")   // version from git tags, Leonardo's
+// Publishing to Maven Central (D_0043), as Leonardo publishes: one plugin, which brings sbt-dynver and sbt-pgp and reads its
+// whole configuration from four environment variables (release.yml), so no credential is ever written here. Since 1.11
+// it uploads through sbt's own Central Portal support, so no `sonatype*` key exists in this build.
+addSbtPlugin("com.github.sbt"     % "sbt-ci-release"           % "1.12.1")
 addSbtPlugin("org.scala-js"       % "sbt-scalajs"              % "1.22.0")
 addSbtPlugin("org.portable-scala" % "sbt-scalajs-crossproject" % "1.4.0")
 addSbtPlugin("com.eed3si9n"       % "sbt-assembly"             % "2.5.0")   // the runnable JAR (AIACE D_0040), SIGMA's version
@@ -22,5 +26,9 @@ dependencyOverrides ++= Seq(
   "com.fasterxml.jackson.core"     % "jackson-databind"        % "2.21.10",
   "com.fasterxml.jackson.datatype" % "jackson-datatype-jsr310" % "2.21.10",
   "com.google.guava"               % "guava"                   % "33.7.2-jre",
-  "org.apache.commons"             % "commons-lang3"           % "3.18.0"
+  "org.apache.commons"             % "commons-lang3"           % "3.18.0",
+  // sbt-pgp 2.3.2 (from sbt-ci-release 1.12.1) resolves BouncyCastle 1.78.1, which carries advisories; 1.87 has none
+  // (Leonardo F_0253). Build-time only, in release.yml's publish job. Drop it once sbt-pgp depends on BC 1.84 or later.
+  "org.bouncycastle"               % "bcpg-jdk18on"            % "1.87",
+  "org.bouncycastle"               % "bcprov-jdk18on"          % "1.87"
 )

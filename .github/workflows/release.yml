@@ -1,0 +1,57 @@
+# Release (D_0043, as Leonardo's): publishes every open artifact to Maven Central on a `v*` tag. Releasing is
+# `git tag v1.0.0 && git push origin v1.0.0` and nothing else: sbt-dynver reads the version from the tag, so the tag and
+# the artifacts cannot disagree. The four secrets live in the repository's settings, never in it;
+# check-release-secrets.yml checks them without publishing.
+name: Release
+
+on:
+  push:
+    # No `branches:` beside it: with both, a push to the branch would release too (Leonardo's lesson).
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      # Actions pinned by commit, as ci.yml's.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Both load-bearing: sbt-dynver reads `git describe`, and a shallow clone without tags gives a version
+          # unrelated to the tag that started the run.
+          fetch-depth: 0
+          fetch-tags: true
+          persist-credentials: false
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: sbt
+
+      - uses: sbt/setup-sbt@67d461eba2c4753196c230e02da850757ba4775e # v1.5.14
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install jsdom for the page's render tests
+        run: npm ci --ignore-scripts
+
+      # Before publishing: a release to Central cannot be withdrawn or replaced, only superseded.
+      - name: Tests and guards
+        run: sbt -batch testAll checks
+
+      - name: Publish to Maven Central
+        run: sbt -batch ci-release
+        env:
+          # PGP_SECRET: base64 of the armored private key; PGP_PASSPHRASE: its passphrase (not empty).
+          # SONATYPE_USERNAME / SONATYPE_PASSWORD: the Central Portal user token pair, not the portal login.
+          PGP_SECRET: ${{ secrets.PGP_SECRET }}
+          PGP_PASSPHRASE: ${{ secrets.PGP_PASSPHRASE }}
+          SONATYPE_USERNAME: ${{ secrets.SONATYPE_USERNAME }}
+          SONATYPE_PASSWORD: ${{ secrets.SONATYPE_PASSWORD }}
