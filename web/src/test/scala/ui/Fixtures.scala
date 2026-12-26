@@ -31,5 +31,5 @@ object Fixtures:
       Values.of("P1" -> 65, "FCV2" -> 25), Values.of("FT2" -> 0.5, "PT1" -> 1.0), Values.of("FT2" -> 0.52, "PT1" -> 1.0),
       Values.of("FT2" -> 0.6), Map("membrane_break" -> alarm), None, Values.of("P1" -> 80, "FCV2" -> 90), Vector.empty)
 
-  def message(cycles: Vector[CycleSample], events: Vector[Event] = Vector.empty, skipped: Long = 0): StreamMessage =
-    StreamMessage(cycles, events, running = true, Some(SpeedSetting.PerSecond(10)), 0, skipped, None)
+  def message(cycles: Vector[CycleSample], events: Vector[Event] = Vector.empty, skipped: Long = 0, epoch: Long = 0): StreamMessage =
+    StreamMessage(cycles, events, running = true, Some(SpeedSetting.PerSecond(10)), 0, skipped, None, epoch)

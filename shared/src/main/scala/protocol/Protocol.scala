@@ -101,9 +101,11 @@ final case class CycleSample(cycle: Long, time: Double, commanded: Values, appli
  *  @param overruns cycles that took longer than the period, since the run's start
  *  @param skipped  cycles run since the last message but not carried in it (the database has them all)
  *  @param failure  why the run stopped, if a step was refused
+ *  @param epoch    the run the message belongs to, as [[RunState.epoch]] (F_0020)
  */
 final case class StreamMessage(cycles: Vector[CycleSample], events: Vector[Event], running: Boolean,
-                               speed: Option[SpeedSetting], overruns: Long, skipped: Long, failure: Option[String])
+                               speed: Option[SpeedSetting], overruns: Long, skipped: Long, failure: Option[String],
+                               epoch: Long = 0L)
   derives ReadWriter
 
 /** Everything the page needs to draw itself, from `/api/state` (AIACE Q24: also after a reload).
@@ -144,6 +146,9 @@ final case class StreamMessage(cycles: Vector[CycleSample], events: Vector[Event
  *  @param manualMvs        the MVs in manual, sorted (AIACE F_0032)
  *  @param library          the operator's library of scenarios, by name, each checked against the run (AIACE F_0153)
  *  @param plantModels      the plant models a reset may run, in the providers' order (AIACE F_0201)
+ *  @param epoch            the run: larger for each run that replaces another - a Reset, an import, a restarted server -
+ *                          so the page starts its chart again on a new run and drops what still arrives of an old one
+ *                          (F_0020); a run's cycle cannot tell, since an import starts at any cycle
  */
 final case class RunState(plantModel: String, plantModelName: String, diagram: Option[String],
                           mvs: Vector[VariableDescriptor], pvs: Vector[VariableDescriptor], cvs: Vector[CvDescriptor],
@@ -156,7 +161,7 @@ final case class RunState(plantModel: String, plantModelName: String, diagram: O
                           controllerParameters: ParameterValues, scenarios: Vector[String], adaptation: Boolean = true,
                           excitation: Boolean = true, manualMvs: Vector[String] = Vector.empty,
                           library: Vector[LibraryScenario] = Vector.empty,
-                          plantModels: Vector[String] = Vector.empty) derives ReadWriter:
+                          plantModels: Vector[String] = Vector.empty, epoch: Long = 0L) derives ReadWriter:
   /** Whether an MV takes the operator's value: every MV in Manual, those in manual in Auto (AIACE F_0032).
    *
    *  @param mv the MV's name

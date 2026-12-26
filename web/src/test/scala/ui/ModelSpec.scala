@@ -78,17 +78,37 @@ class ModelSpec extends AnyFlatSpec:
     assert(many.events.size == PageState.Events)
   }
 
+  private def epoch(r: protocol.RunState, e: Long) = r.copy(epoch = e)
+
   it should "clear the window when a reset starts the run again" in {
-    val s = PageState.empty.withRun(runState(cycle = 50)).fold(message(Vector(cycle(50), cycle(51))))
-    assert(s.withRun(runState(cycle = 0)).window.isEmpty)
-    assert(s.withRun(runState(cycle = 52)).window.size == 2)
-    assert(s.withRun(runState(cycle = 51)).window.size == 2, "a state older than the stream is no reset")
+    val s = PageState.empty.withRun(epoch(runState(cycle = 50), 1)).fold(message(Vector(cycle(50), cycle(51)), epoch = 1))
+    assert(s.withRun(epoch(runState(cycle = 0), 2)).window.isEmpty)
+    assert(s.withRun(epoch(runState(cycle = 52), 1)).window.size == 2)
+    assert(s.withRun(epoch(runState(cycle = 51), 1)).window.size == 2, "a state older than the stream is no reset")
   }
 
   it should "count the cycles not drawn again from a reset (AIACE F_0074: 29 million, counted across resets)" in {
-    val s = PageState.empty.withRun(runState(cycle = 50)).fold(message(Vector(cycle(50), cycle(51)), skipped = 7))
-    assert(s.withRun(runState(cycle = 0)).skipped == 0)
-    assert(s.withRun(runState(cycle = 52)).skipped == 7, "the same run keeps its count")
+    val s = PageState.empty.withRun(epoch(runState(cycle = 50), 1)).fold(message(Vector(cycle(50), cycle(51)), skipped = 7, epoch = 1))
+    assert(s.withRun(epoch(runState(cycle = 0), 2)).skipped == 0)
+    assert(s.withRun(epoch(runState(cycle = 52), 1)).skipped == 7, "the same run keeps its count")
+  }
+
+  it should "start the window again for each new run, and drop what the stream still carries of the old one (F_0020)" in {
+    val old = PageState.empty.withRun(epoch(runState(cycle = 400), 1))
+      .fold(message((400L until 1000L).map(cycle(_)).toVector, epoch = 1))
+    // An import at cycle 500: a new run, though its cycle lies inside the window.
+    val imported = old.withRun(epoch(runState(cycle = 500), 2))
+    assert(imported.window.isEmpty && imported.skipped == 0, imported.window.headOption)
+    // The inbox still held a message of the old run.
+    val stale = imported.fold(message(Vector(cycle(1000)), epoch = 1))
+    assert(stale.window.isEmpty, stale.window.map(_.cycle))
+    val next = stale.fold(message(Vector(cycle(500), cycle(501)), epoch = 2))
+    assert(next.window.map(_.cycle) == Vector(500L, 501L))
+    // A Reset from another tab, seen first on the stream: the window starts again from its cycles.
+    val reset = next.fold(message(Vector(cycle(0)), skipped = 4, epoch = 3))
+    assert(reset.window.map(_.cycle) == Vector(0L) && reset.skipped == 4, (reset.window.map(_.cycle), reset.skipped))
+    // A state fetched before that Reset and answered after it changes nothing.
+    assert(reset.withRun(epoch(runState(cycle = 502), 2)) == reset)
   }
 
   it should "name the raised alarms of the latest cycle" in {

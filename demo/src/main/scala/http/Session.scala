@@ -35,6 +35,12 @@ final class Session private (clock: Clock, store: Option[RunStore], library: Opt
   private val lock               = Object()
   @volatile private var recorder = Option.empty[Recorder]
   @volatile private var lastRun  = Option.empty[Long]
+  // The run's epoch (F_0020): the clock's milliseconds at the start, so a restarted server's runs come after its last;
+  // one more, at least, for each run that replaces another. Changed under the lock only.
+  @volatile private var epoch    = System.currentTimeMillis()
+
+  /** A new run's epoch, after the one replaced. */
+  private def nextEpoch(): Unit = epoch = math.max(epoch + 1, System.currentTimeMillis())
 
   private val listener = Runner.Listener(
     c => { cycles.add(c); recorder.foreach(_.cycle(c)); recordModel(c); autotuneAfter(c); monitorAfter(c) },
@@ -238,6 +244,7 @@ final class Session private (clock: Clock, store: Option[RunStore], library: Opt
       events.clear()
       failure = None
       current = Some(next)
+      nextEpoch()
       monitor.set(Monitor())
       said.foreach(note)
       // A reset is a new run: recording, if on, goes on into a new run row.
@@ -262,7 +269,7 @@ final class Session private (clock: Clock, store: Option[RunStore], library: Opt
              recorder.isDefined, lastRun, store.map(_.describe),
              app.Controllers.offered().map(p => KindChoice(p.id, p.label)),
              sim.controllerSchema, sim.controllerParameters, app.Scenarios.ids, sim.adaptation, sim.excitation,
-             sim.manualMvs.toVector.sorted, libraryState(sim), plantModels.ids)
+             sim.manualMvs.toVector.sorted, libraryState(sim), plantModels.ids, epoch)
   }
 
   private def lib: Either[String, app.ScenarioLibrary] =
@@ -330,6 +337,7 @@ final class Session private (clock: Clock, store: Option[RunStore], library: Opt
       val runner = Runner(sim, clock, listener)
       runner.start()
       current = Some(Run(sim.kind.id, sim.kind, runner))
+      nextEpoch()
       monitor.set(Monitor())
       events.add(Event.of(EventSource.User, EventKind.Import,
         s"run imported at cycle ${sim.cycle}: paused, recording off, no scenario resumed", ujson.Null))
@@ -436,12 +444,14 @@ final class Session private (clock: Clock, store: Option[RunStore], library: Opt
    *  @param maxCycles the most cycles a message carries
    */
   def drain(maxCycles: Int): StreamMessage =
+    // Read before the queues: a run that replaces another starts paused, so what they hold is the epoch's read here.
+    val e    = epoch
     val all  = Iterator.continually(Option(cycles.poll())).takeWhile(_.isDefined).flatten.toVector
     val evs  = Iterator.continually(Option(events.poll())).takeWhile(_.isDefined).flatten.toVector
     val kept = all.takeRight(maxCycles)
     val r    = current
     StreamMessage(kept.map(Session.sample), evs, r.exists(_.runner.speed != Speed.Paused), r.flatMap(x => setting(x.runner.speed)),
-                  r.map(_.runner.overruns).getOrElse(0L), (all.size - kept.size).toLong, failure)
+                  r.map(_.runner.overruns).getOrElse(0L), (all.size - kept.size).toLong, failure, e)
 
   /** Stops the run's thread, ends a recording, and closes the database. */
   def close(): Unit = lock.synchronized {

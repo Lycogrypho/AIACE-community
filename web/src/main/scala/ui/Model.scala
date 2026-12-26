@@ -53,10 +53,11 @@ final case class CvReading(value: Option[Double], error: Option[Double], limit: 
  *  @param error   the reason for the last refused command, with the area that sent it
  *  @param view    the chart's view
  *  @param offline whether the event stream has lost the server, which it retries (AIACE F_0145)
+ *  @param epoch   the run the window belongs to, [[protocol.RunState.epoch]] (F_0020)
  */
 final case class PageState(run: Option[RunState], window: Vector[CycleSample], events: Vector[Event], running: Boolean,
                            skipped: Long, failure: Option[String], error: Option[Notice], view: ChartView,
-                           offline: Boolean = false):
+                           offline: Boolean = false, epoch: Long = 0L):
 
   /** Autotuning as its last event tells it: running, or how it ended (AIACE F_0069). */
   def autotuning: Option[String] =
@@ -89,25 +90,29 @@ final case class PageState(run: Option[RunState], window: Vector[CycleSample], e
   /** Whether the controller has a model, as its latest status says; unknown before a cycle has run. */
   def modelReady: Option[Boolean] = window.lastOption.flatMap(_.status).map(_.ready)
 
-  /** With a new state from the server. A reset starts the window and the count of cycles not drawn again: its cycle
-   *  is back to 0, or below the window's first. A state merely older than the stream (fetched while cycles kept
-   *  arriving) is not one.
+  /** With a new state from the server. A new run - a later epoch: a Reset, an import, a restarted server - starts the
+   *  window and the count of cycles not drawn again (F_0020: an import's cycle may lie anywhere in the window). A state of
+   *  an earlier epoch, fetched before the run was replaced and answered after, changes nothing.
    *
    *  @param r the state
    */
   def withRun(r: RunState): PageState =
-    val restarted = window.headOption.exists(_.cycle > r.cycle) || (r.cycle == 0 && window.nonEmpty)
-    if restarted then copy(run = Some(r), running = r.running, window = Vector.empty, skipped = 0L)
+    if r.epoch < epoch then this
+    else if r.epoch > epoch then copy(run = Some(r), running = r.running, window = Vector.empty, skipped = 0L, epoch = r.epoch)
     else copy(run = Some(r), running = r.running)
 
-  /** With one stream message folded in.
+  /** With one stream message folded in: a later epoch's starts the window again, an earlier epoch's - still in the
+   *  inbox when the run was replaced - is dropped whole (F_0020).
    *
    *  @param m the message
    */
   def fold(m: StreamMessage): PageState =
-    copy(window = (window ++ m.cycles).takeRight(PageState.Window),
-         events = (events ++ m.events ++ m.cycles.flatMap(_.events)).takeRight(PageState.Events),
-         running = m.running, skipped = skipped + m.skipped, failure = m.failure)
+    if m.epoch < epoch then this
+    else
+      val (kept, before) = if m.epoch > epoch then (Vector.empty, 0L) else (window, skipped)
+      copy(window = (kept ++ m.cycles).takeRight(PageState.Window),
+           events = (events ++ m.events ++ m.cycles.flatMap(_.events)).takeRight(PageState.Events),
+           running = m.running, skipped = before + m.skipped, failure = m.failure, epoch = m.epoch)
 
   /** The alarms raised at the latest cycle, by name. */
   def raisedAlarms: Vector[String] =

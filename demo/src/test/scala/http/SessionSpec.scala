@@ -45,6 +45,20 @@ class SessionSpec extends AnyFlatSpec:
     finally s.close()
   }
 
+  it should "start a new epoch, told by the state and the stream, as an import does (F_0020)" in {
+    val s = changed()
+    try
+      val before = state(s).epoch
+      assert(s.drain(10).epoch == before)
+      ok(s, ClientCommand.Reset("uf-test", 1.0, 0L, Some("pid")))
+      val reset = state(s).epoch
+      assert(reset > before && s.drain(10).epoch == reset, (before, reset))
+      val doc = s.exportDocument.fold(e => fail(e), identity)
+      assert(s.importDocument(doc).isRight)
+      assert(state(s).epoch > reset && s.drain(10).epoch == state(s).epoch)
+    finally s.close()
+  }
+
   it should "start the PID's run from the defaults where it is not asked to keep (AIACE F_0203)" in {
     val s = changed()
     try
