@@ -106,10 +106,12 @@ final case class PhaseDef(name: String, mv: Map[String, Double] = Map.empty, con
 /** How the states are integrated over one cycle.
  *
  *  @param method   `RK4`, the one method this version runs
- *  @param substeps steps per cycle
+ *  @param substeps steps per cycle, at least
+ *  @param maxStep  the longest step, in seconds, if any (F_0019): a longer cycle takes more steps, as RK4 holds stable
+ *                  only while a step is within about 2.8 times the fastest time constant
  */
 @allowUnknownKeys(false)
-final case class IntegrationDef(method: String, substeps: Int) derives ReadWriter
+final case class IntegrationDef(method: String, substeps: Int, maxStep: Option[Double] = None) derives ReadWriter
 
 /** A whole plant model document.
  *

@@ -12,7 +12,7 @@ See also: [Quickstart](getting-started.md) - [The plant model](plant-model.md) -
 |---|---|
 | **Run** + `cycles/s or max` | runs at that many cycles per wall-clock second, or `max` as fast as they compute |
 | **Pause** / **Step** | stops between cycles / runs exactly one |
-| **Ts**, **seed** | the sample time (s) and the noise seed of the *next* run - applied by Reset |
+| **Ts**, **seed** | the sample time (0.001 .. 3600 s) and the noise seed of the *next* run - applied by Reset |
 | controller selector | a controller kind (**PID** in this build) or *no controller* for the next run; "press Reset to apply" while it differs from the run's |
 | **Reset...** | a new run of the plant model with Ts, seed and the chosen controller, from cycle 0, paused. A dialog first offers **Export the current run first** and what to **keep** of this run - setpoints, operator MVs, controller parameters (same controller only), plant model parameters, the identified model (same controller and Ts: the controller is restored with its model and history), all ticked until unticked and remembered; each kept value is checked against the new run and refused there, in the event log, if it no longer fits |
 | `scenario...` + **Play** | plays a shipped script, or one of the library (`<name> (library)`, after the shipped ones), from the next cycle - its cycles count from there - and names it beside Play until it ends (`scenario-ended`: at its stop, which pauses the run, or replaced by another); live commands stay possible. A library scenario that does not fit the run is greyed, its reasons in its tooltip |

@@ -39,6 +39,21 @@ class UfTestSpec extends AnyFlatSpec:
     assert(kind.pvs.forall(p => p.range.contains(p.initial)))
   }
 
+  it should "follow a valve move at a long sample time as at 1 s, finite (F_0019)" in {
+    val nominal = Values.of("P1" -> 68.199, "FCV1" -> 66.667, "FCV2" -> 100.0)
+    val moved   = Values.of("P1" -> 68.199, "FCV1" -> 40.0, "FCV2" -> 100.0)
+    // 240 s of plant time: 120 at the nominal point, then 120 with FCV1 closed to 40 %.
+    def run(ts: Double): PlantStep =
+      val n     = (120 / ts).toInt
+      val steps = Vector.fill(n)(nominal) ++ Vector.fill(n)(moved)
+      steps.tail.foldLeft(model().step(steps.head, ts).fold(f => fail(s"Ts $ts: $f"), identity)) { (s, mv) =>
+        s.next.step(mv, ts).fold(f => fail(s"Ts $ts: $f"), identity)
+      }
+    val (fast, slow) = (run(1.0), run(5.0))
+    val close = Vector("FT1", "FT2", "PT1", "PT2").forall(n => near(slow.pv.get(n), fast.pv.get(n).getOrElse(Double.NaN), 0.01))
+    assert(close, (fast.pv, slow.pv))
+  }
+
   "The Start phase" should "settle at PT1 = 0.304 bar, FT1 = 3.86 m3/h, no permeate and PT2 = PT1 (AIACE Q15)" in {
     val s = settle(model(), Values.of("P1" -> 60.0, "FCV1" -> 100.0, "FCV2" -> 0.0), 120)
     assert(near(s.pv.get("PT1"), 0.3042, 0.01), s.pv)

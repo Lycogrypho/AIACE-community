@@ -43,7 +43,9 @@ and a `learnBand` (`[lo, hi]` inside its range: where Learn may move it); uf-tes
 ## Equations
 
 Eight states are integrated over each sample time `Ts` with a fourth-order Runge-Kutta method, 20 sub-steps per
-cycle: the fouling, the two valve openings, the pump's speed and the four transmitters' outputs. The two pressures
+cycle, and more when a sub-step would be longer than 0.05 s (`"integration": { "method": "RK4", "substeps": 20,
+"maxStep": 0.05 }`): the fastest time constants are 0.05 s, and the method holds stable only while a step is within
+about 2.8 of them. The states are the fouling, the two valve openings, the pump's speed and the four transmitters' outputs. The two pressures
 are **algebraic unknowns**: at every evaluation they are solved so that the flows balance at both nodes, with
 Leonardo's `nsolve`, starting from the last solution. Written as they are in the definition - Leonardo's grammar has no
 `sqrt` (a square root is `^0.5`) and calls the scalar maximum `maximum`:

@@ -62,5 +62,5 @@
     { "name": "Start",   "mv": { "P1": 60, "FCV1": 100, "FCV2": 0 }, "controller": false },
     { "name": "Process", "controller": true }
   ],
-  "integration": { "method": "RK4", "substeps": 20 }
+  "integration": { "method": "RK4", "substeps": 20, "maxStep": 0.05 }
 }

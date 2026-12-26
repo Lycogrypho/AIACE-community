@@ -16,6 +16,14 @@ import it.grypho.scala.leonardo.probability.{DistKind, _Distribution, drawSample
 final case class Settings(ts: Double = 1.0, measurementNoise: Double = 0.0, actuatorNoise: Double = 0.0, seed: Long = 0L,
                           rates: Map[String, Double] = Map.empty)
 
+/** The bounds a run's settings keep, defined once (F_0019): a run starts, is Reset and is imported within the same ones, so
+ *  every run exported imports again. */
+object Settings:
+  /** The sample time, s: the PID's `ts` range. */
+  val TsRange: ValueRange = ValueRange(0.001, 3600)
+  /** A rate limit, in the MV's units per second. */
+  val RateRange: ValueRange = ValueRange(1e-9, 1e9)
+
 /** Something the user or a scenario does to a run, applied between cycles (AIACE Q21, AIACE Q24). */
 enum Command:
   /** Auto or Manual (AIACE Q12). */
@@ -399,12 +407,14 @@ object Simulation:
             controllerParameters: ParameterValues = ParameterValues.empty,
             controllerId: Option[String] = None): Either[SimulationFailure, Simulation] =
     val bad = Vector(
-      Option.when(!(settings.ts > 0 && settings.ts.isFinite))(s"Ts ${settings.ts}: not a positive number"),
+      Option.when(!(settings.ts.isFinite && Settings.TsRange.contains(settings.ts)))(
+        s"Ts ${settings.ts}: outside [${Settings.TsRange.lo}, ${Settings.TsRange.hi}] s"),
       Vector(settings.measurementNoise, settings.actuatorNoise).find(l => !(l.isFinite && 0 <= l && l <= MaxNoise))
         .map(l => s"noise level $l: outside [0, $MaxNoise]")
     ).flatten ++ settings.rates.toVector.sortBy(_._1).collect {
       case (n, _) if !kind.mvs.exists(_.name == n) => s"rate for $n: no such MV"
-      case (n, r) if !(r > 0 && r.isFinite)        => s"rate for $n: $r is not a positive number"
+      case (n, r) if !(r.isFinite && Settings.RateRange.contains(r)) =>
+        s"rate for $n: $r outside [${Settings.RateRange.lo}, ${Settings.RateRange.hi}]"
     }
     val plantValues = kind.parameters.validate(plantParameters)
     if bad.nonEmpty then Left(SimulationFailure.Invalid(bad.mkString("; ")))

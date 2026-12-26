@@ -29,6 +29,18 @@ class UnknownsSpec extends AnyFlatSpec:
     kind(json).instantiate(ParameterValues.empty).fold(f => fail(f.toString), identity)
   private def step(m: PlantModel, u: Double) = m.step(Values(Map("u" -> u)), 1.0)
 
+  "A plant model's integration" should "step no longer than its maxStep, and refuse a cycle of too many steps (F_0019)" in {
+    def integrated(i: String) = toy.replace(""""integration": { "method": "RK4", "substeps": 20 }""", s""""integration": $i""")
+    val bounded = model(integrated("""{ "method": "RK4", "substeps": 1, "maxStep": 0.5 }"""))
+    val s = bounded.step(Values(Map("u" -> 4.0)), 10.0).fold(f => fail(f.toString), identity)
+    // x from 0 towards p = 2 with a time constant of 1 s; one step of 10 s would multiply its error by about 291.
+    assert(math.abs(s.pv.get("X").getOrElse(Double.NaN) - 2 * (1 - math.exp(-10))) < 1e-3, s.pv)
+    val tooMany = model(integrated("""{ "method": "RK4", "substeps": 1, "maxStep": 1e-6 }""")).step(Values(Map("u" -> 4.0)), 2.0)
+    assert(tooMany == Left(StepFailure.InvalidTimeStep(2.0)), tooMany)
+    val refused = EquationKind.load(integrated("""{ "method": "RK4", "substeps": 1, "maxStep": 0 }"""))
+    assert(refused.left.exists(_.exists { case Integration(d) => d.contains("maxStep"); case _ => false }), refused)
+  }
+
   "A plant model's unknowns" should "be solved at the start, so a PV's initial value is the root's" in {
     val pvs = kind().pvs.map(v => v.name -> v.initial).toMap
     assert(math.abs(pvs("P") - 2) < 1e-9 && math.abs(pvs("Q") - 2) < 1e-9, pvs)

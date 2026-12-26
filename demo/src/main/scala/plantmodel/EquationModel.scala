@@ -27,7 +27,8 @@ final case class EquationModel(kind: EquationKind, states: Vector[Double], param
                case Some(v)                => Right(us :+ v))
            }
       (ua, qa) = (u.toArray, parameters.toArray)
-      (y, z)  <- equations.rk4(states.toArray, ua, qa, unknowns.toArray, dt, kind.substeps).left.map(StepFailure.NotSolved(_))
+      steps   <- kind.steps(dt).toRight(StepFailure.InvalidTimeStep(dt))
+      (y, z)  <- equations.rk4(states.toArray, ua, qa, unknowns.toArray, dt, steps).left.map(StepFailure.NotSolved(_))
       _      <- equations.states.zip(y).collectFirst { case (n, v) if !v.isFinite => n }.toLeft(()).left.map(StepFailure.NotFinite(_))
       x      <- equations.vector(y, ua, qa, z).left.map(StepFailure.NotSolved(_))
       solved  = equations.unknownsOf(x)

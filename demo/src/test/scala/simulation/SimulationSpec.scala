@@ -25,6 +25,15 @@ class SimulationSpec extends AnyFlatSpec:
     assert(cs.map(c => (c.cycle, c.time)) == Vector((0L, 0.5), (1L, 1.0), (2L, 1.5), (3L, 2.0)))
   }
 
+  it should "refuse a sample time or a rate outside the bounds a run's import keeps (F_0019)" in {
+    def start(settings: Settings) = Simulation.start(kind, plant(), None, settings)
+    assert(start(Settings(ts = Settings.TsRange.hi)).isRight)
+    assert(start(Settings(ts = Settings.TsRange.lo)).isRight)
+    val refused = Vector(Settings(ts = 2e6), Settings(ts = Settings.TsRange.lo / 2), Settings(rates = Map("FCV2" -> 2e9)))
+      .map(s => s -> start(s).left.toOption)
+    assert(refused.forall(_._2.isDefined), refused)
+  }
+
   "The actuators" should "ramp towards the commanded MV at its rate limit, and hold there" in {
     val s = command(command(simulation(), Process), SetManualMv("FCV2", 100))
     val (_, cs) = runCycles(s, 25)

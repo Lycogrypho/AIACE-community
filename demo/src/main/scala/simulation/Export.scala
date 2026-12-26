@@ -178,7 +178,7 @@ object Export:
     }
 
     val s       = obj(doc.get("simulation"), "simulation")
-    val ts      = within("simulation.ts", num(s.get("ts"), "simulation.ts"), ValueRange(1e-6, 1e6))
+    val ts      = within("simulation.ts", num(s.get("ts"), "simulation.ts"), Settings.TsRange)
     val noise   = obj(s.get("noise"), "simulation.noise")
     val level   = ValueRange(0, Simulation.MaxNoise)
     val meas    = within("simulation.noise.measurement", num(noise.get("measurement"), "simulation.noise.measurement"), level)
@@ -201,7 +201,7 @@ object Export:
     val excitation = permission("excitation")
     if station.contains(Station.Auto) && (controller.isEmpty ||
         phase.flatMap(p => kind.phases.find(_.name == p)).exists(!_.controllerActive)) then found += NoController("Auto")
-    val rates   = named(obj(s.get("rates"), "simulation.rates"), "simulation.rates", mvRanges.map((n, _) => n -> ValueRange(1e-9, 1e9)))
+    val rates   = named(obj(s.get("rates"), "simulation.rates"), "simulation.rates", mvRanges.map((n, _) => n -> Settings.RateRange))
     // Every MV in each, as in plant_model.actuators: a missing one would read its initial value (AIACE F_0093).
     def complete(o: LinkedHashMap[String, ujson.Value], where: String) =
       kind.mvs.filterNot(d => o.contains(d.name)).foreach(d => found += Malformed(s"no $where.${d.name}"))

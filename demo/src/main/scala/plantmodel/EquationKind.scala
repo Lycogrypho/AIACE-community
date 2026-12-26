@@ -184,8 +184,19 @@ final class EquationKind private (val id: String, val name: String, val paramete
                                   private[plantmodel] val equations: Equations,
                                   private[plantmodel] val initialStates: Vector[Double],
                                   private[plantmodel] val initialUnknowns: Vector[Double],
-                                  private[plantmodel] val substeps: Int)
+                                  private[plantmodel] val substeps: Int,
+                                  private[plantmodel] val maxStep: Option[Double])
   extends PlantModelKind:
+
+  /** The steps of a cycle of `dt` seconds (F_0019): the document's substeps, or more when they would be longer than its
+   *  `maxStep`; none when that is more than [[EquationKind.MaxSteps]].
+   *
+   *  @param dt the cycle, in seconds
+   *  @return the steps, or none
+   */
+  private[plantmodel] def steps(dt: Double): Option[Int] =
+    val needed = maxStep.fold(1.0)(h => math.ceil(dt / h))
+    Option.when(needed <= EquationKind.MaxSteps)(math.max(substeps, needed.toInt))
 
   private def parameterVector(values: ParameterValues): Vector[Double] =
     equations.parameters.map(n => values.real(n).getOrElse(Double.NaN))
@@ -222,6 +233,11 @@ object EquationKind:
   /** The one document format this version reads. */
   private val Format = 1
 
+  /** The shortest `maxStep` a document may give, s. */
+  val LeastStep: Double = 1e-6
+  /** The most steps one cycle may take (F_0019): past it the cycle is refused, not run for minutes. */
+  val MaxSteps: Int = 1000000
+
   /** A plant model kind from its JSON document, or every fault found in it (AIACE Q20: refused as a whole).
    *
    *  @param json the document
@@ -246,7 +262,9 @@ object EquationKind:
     val integration =
       Vector(Option.when(d.integration.method != "RK4")(Integration(s"method ${d.integration.method}: only RK4 runs")),
              Option.when(d.integration.substeps < 1 || d.integration.substeps > 10000)(
-               Integration(s"substeps ${d.integration.substeps}: 1 to 10000"))).flatten
+               Integration(s"substeps ${d.integration.substeps}: 1 to 10000")),
+             d.integration.maxStep.filterNot(h => h.isFinite && h >= EquationKind.LeastStep).map(h =>
+               Integration(s"maxStep $h: at least ${EquationKind.LeastStep} s"))).flatten
 
     val specs  = d.parameters.map(p => ParameterSpec(p.name, p.unit, ParameterKind.Real(p.min, p.max), ParameterValue.Real(p.default), p.description))
     val schema = ParameterSchema.checked(specs)
@@ -333,4 +351,4 @@ object EquationKind:
           else
             val phases = d.phases.map(ph => PhaseDescriptor(ph.name, Values(ph.mv), ph.controller))
             Right(EquationKind(d.id, d.name, schema, mvs, pvs, phases, d.diagram, equations, d.states.map(_.initial),
-                               equations.unknownsOf(x0).toVector, d.integration.substeps))
+                               equations.unknownsOf(x0).toVector, d.integration.substeps, d.integration.maxStep))
