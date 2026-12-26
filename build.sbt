@@ -312,7 +312,9 @@ lazy val root = project
   .in(file("."))
   .aggregate(shared.jvm, shared.js, controllers, runtime, demo, web)
   .settings(
-    name             := "AIACE",
+    // Not "AIACE", the commercial product's name (D_0045): the IDE's root module and the Central Portal's deployment
+    // (`sonaDeploymentName`) are named after it; the IDE's project name is `.idea/.name`. Nothing is published under it.
+    name             := "aiace-community",
     publish / skip   := true,
     checkSourceRules := (guards / Compile / run).toTask(" source-rules").value,
     checkImportSeam  := (guards / Compile / run).toTask(" import-seam").value,
