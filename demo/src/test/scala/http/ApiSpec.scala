@@ -14,6 +14,11 @@ import scala.jdk.CollectionConverters.*
 
 class ApiSpec extends AnyFlatSpec with ServedApi:
 
+  "The API suites' client" should "wait for a connection as long as for an answer (F_0041, AIACE F_0257)" in {
+    val bound = client.connectTimeout().orElse(Duration.ZERO)
+    assert(client.connectTimeout().isEmpty || bound.compareTo(Patience) >= 0, bound)
+  }
+
   "An uploaded scenario" should "be saved into the library under its file's name when asked to (AIACE F_0153)" in {
     val dir = java.nio.file.Files.createTempDirectory("aiace-library")
     val lib = app.ScenarioLibrary(dir.resolve(app.ScenarioLibrary.Directory))

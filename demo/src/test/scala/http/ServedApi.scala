@@ -15,9 +15,15 @@ import java.time.Duration
 trait ServedApi extends BeforeAndAfterAll:
   this: Suite =>
 
+  // Only a bound on a hang: a request answers in milliseconds, but the first to a cold server timed out at 5 s once,
+  // with the autotuning suites saturating the CPU in parallel (2026-11-15). The connection waits as long (F_0041, AIACE
+  // F_0257): a connect timer starved on a saturated CPU fires after the connection is made, reported as "request timed
+  // out". Declared above `client`: a trait's vals initialise in order.
+  protected val Patience = Duration.ofSeconds(30)
+
   protected val session = Session.open("uf-test").fold(e => fail(e), identity)
   protected val api     = Api(session, "127.0.0.1", 0)
-  protected val client  = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build()
+  protected val client  = HttpClient.newBuilder().connectTimeout(Patience).build()
 
   override def beforeAll(): Unit = api.start()
   override def afterAll(): Unit =
@@ -25,10 +31,6 @@ trait ServedApi extends BeforeAndAfterAll:
     session.close()
 
   protected def uri(path: String) = URI.create(s"http://127.0.0.1:${api.boundPort}$path")
-
-  // Only a bound on a hang: a request answers in milliseconds, but the first to a cold server timed out at 5 s once,
-  // with the autotuning suites saturating the CPU in parallel (2026-11-15).
-  protected val Patience = Duration.ofSeconds(30)
 
   protected def get(path: String, headers: (String, String)*) =
     val b = HttpRequest.newBuilder(uri(path)).timeout(Patience).GET()
