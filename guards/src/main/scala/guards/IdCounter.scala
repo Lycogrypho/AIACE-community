@@ -8,13 +8,17 @@ import java.nio.file.{Files, Path}
  *
  *  An ID is issued when an entry is written, so the issued IDs are the **headings** of ToDo.md and Done.md
  *  (`### P3.1 - F_nnnn - ...`, `## F_nnnn - ...`, `nnnn` four digits); the IDs the prose cites, another
- *  project's among them, are never read. Local only: the three documents are working documents,
- *  not tracked (METHODOLOGY 1), so no CI can run it.
+ *  project's among them, are never read. A heading's parts are separated by a hyphen, an en dash or an
+ *  em dash (the METHODOLOGY 3 and 5 templates write the em dash), and its ID may be followed by the
+ *  origin it cites in parentheses (`F_nnnn (AIACE F_nnnn)`), which is never read either. Local only:
+ *  the three documents are working documents, not tracked (METHODOLOGY 1), so no CI can run it.
  */
 object IdCounter:
 
   private val Counter = """Next free ID:\s*\*\*(\d{4})\*\*""".r.unanchored
-  private val Heading = """(?m)^#{2,3}\s+(?:P\d+\.\d+\s+-\s+)?([FDRL]_\d{4})\s+-""".r
+  // A hyphen, an en dash (U+2013) or an em dash (U+2014): escaped for the regex engine, so the source stays ASCII.
+  private val Dash    = """[-\u2013\u2014]"""
+  private val Heading = s"""(?m)^#{2,3}\\s+(?:P\\d+\\.\\d+\\s+$Dash\\s+)?([FDRL]_\\d{4})(?:\\s+\\([^)\\n]*\\))?\\s+$Dash""".r
 
   /** The counter written in CLAUDE.md.
    *
