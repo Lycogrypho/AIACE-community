@@ -1,5 +1,5 @@
-AIACE is licensed under the GNU General Public License, version 3 only
-(GPL-3.0-only).
+AIACE Community, the open part of AIACE, is licensed under the
+GNU General Public License, version 3 only (GPL-3.0-only).
 Copyright 2026 Cosimo Attanasi.
 
   aiace-shared           descriptors, values and the protocol (JVM and Scala.js)

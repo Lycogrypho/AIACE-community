@@ -1,7 +1,7 @@
 AIACE - Advanced Industrial Automation Control Engine
 Copyright 2026 Cosimo Attanasi
 
-AIACE's own code is licensed as LICENSE lists. The runnable aiace.jar is the
+AIACE Community's own code is licensed as LICENSE lists. The runnable aiace.jar is the
 demonstration - the plant model, its simulation, the page and the PID
 controller - and is licensed under the GNU General Public License, version 3
 only (its text is COPYING).

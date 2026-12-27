@@ -1,25 +1,29 @@
-# AIACE — Advanced Industrial Automation Control Engine
+# AIACE Community
 
 [![CI](https://github.com/Lycogrypho/AIACE-community/actions/workflows/ci.yml/badge.svg)](https://github.com/Lycogrypho/AIACE-community/actions/workflows/ci.yml)
 
-AIACE is a demonstrator of advanced process control: a **multivariable PID that learns a model of a process it cannot
-see, pairs and tunes its loops on that model, and re-learns as the process drifts**, run against a simulated plant in
-the browser. The first plant model is an ultrafiltration pilot skid: a pump, two valves and one membrane module, with
-fouling that slowly closes the membrane.
+AIACE Community is the open-source community companion of AIACE (Advanced Industrial Automation Control Engine), a
+commercial product for advanced process control. It is a demonstrator of advanced process control: a **multivariable
+PID that learns a model of a process it cannot see, pairs and tunes its loops on that model, and re-learns as the
+process drifts**, run against a simulated plant in the browser, together with the open libraries it is built from. The
+first plant model is an ultrafiltration pilot skid: a pump, two valves and one membrane module, with fouling that
+slowly closes the membrane. [AIACE Community and AIACE](#aiace-community-and-aiace) lists what only the commercial
+AIACE has.
 
 > **Status: in development.** The build, its tests, the repository guards, the contract between simulation, plant
 > model and controller, the first plant model, the simulation loop and its scenarios, the server, the browser page and
 > the multivariable PID (Learn, Control, Hybrid, autotuning) exist and run from one JAR. No release is published yet.
 > This README says what exists and what is planned, and keeps the two apart.
 
-Aiace is also the Italian version of Αἴας, the Greek hero with an axe who fought against Troy.
+The program calls itself AIACE. Aiace is also the Italian version of Αἴας, the Greek hero with an axe who fought
+against Troy.
 
 **Where it fits.** Identifying a process, pairing loops and tuning them is usually left to the engineer, with tools
-apart from the controller. AIACE shows the whole loop on one screen: excite the process, identify a model, tune the
-loops on that model, control, and re-learn when the model goes stale. Every controller is kept free of the server, the
-user interface and the plant model, so the controllers can become a library of their own. The mathematics comes from
-**[Leonardo](https://github.com/Lycogrypho/Leonardo)**, a Scala 3 library for symbolic and numeric mathematics by the
-same author (see [How Leonardo is used](#how-leonardo-is-used)).
+apart from the controller. AIACE Community shows the whole loop on one screen: excite the process, identify a model,
+tune the loops on that model, control, and re-learn when the model goes stale. Every controller is kept free of the
+server, the user interface and the plant model, so the controllers can become a library of their own. The mathematics
+comes from **[Leonardo](https://github.com/Lycogrypho/Leonardo)**, a Scala 3 library for symbolic and numeric
+mathematics by the same author (see [How Leonardo is used](#how-leonardo-is-used)).
 
 ## A first look
 
@@ -87,10 +91,41 @@ Every characteristic below is built and tested.
 - **Architecture**: a JVM server (plant model, controller, simulation loop, persistence) and a Scala.js client, single
   user on localhost, server-sent events one way and HTTP POST the other.
 
+## AIACE Community and AIACE
+
+AIACE Community is the open part of AIACE, under the GPL. The commercial AIACE adds controllers and an application
+that runs them against real plants. Both use the same controller contract: the open Scala interface between a
+controller, a plant model and the simulation.
+
+| Feature | AIACE Community | AIACE (commercial) |
+|---|---|---|
+| Multivariable PID: Learn, Control, Hybrid, autotuning | Yes | Yes |
+| Model predictive controller (MPC) | No | Yes |
+| Fuzzy controller | No | Yes |
+| The Advanced Controller Application: controllers against real PLCs | No | Yes |
+| Controller library and controller contract | Yes | Yes |
+| Simulated ultrafiltration pilot, scenarios, recording, export and import | Yes | Yes |
+| Browser demonstration as one runnable JAR | With the PID | With the PID, the MPC and the fuzzy controller |
+| Licence | GPL-3.0-only | Commercial |
+
+Only in the commercial AIACE:
+
+- **A model predictive controller (MPC).** It learns a model of a process it cannot see, tunes itself on that model
+  and re-learns when the model goes stale, with the same Learn / Control / Hybrid modes and the same Auto / Manual
+  station as the PID. It has three designs: a state observer with a Kalman filter (the default), no observer, and a
+  grey-box design that fits a structure of the process you describe as a document of expressions.
+- **A fuzzy controller**: Mamdani or Sugeno rule bases written as JSON documents. It needs no model.
+- **The Advanced Controller Application** runs AIACE's controllers against real PLCs over OPC UA or Modbus TCP. It is
+  configured from the PLC and has its own browser page, served over HTTPS with an administrator sign-in. It runs as a
+  JAR, as a service or in a container.
+- **The demonstration with the MPC and the fuzzy controller included**, as one runnable JAR.
+
+For a commercial licence of AIACE, see [www.grypho.it](https://www.grypho.it).
+
 ## Installation
 
-AIACE runs as one JAR. It needs a **Java 25** runtime (`java -version`). No release is published yet, so build the JAR
-from source (next section) with `sbt dist`, then:
+AIACE Community's demonstration runs as one JAR. It needs a **Java 25** runtime (`java -version`). No release is
+published yet, so build the JAR from source (next section) with `sbt dist`, then:
 
 ```
 java -Xmx256m -jar demo/target/aiace.jar
@@ -114,7 +149,7 @@ here: the image trusts every peer that reaches it. On another port, add the imag
 e.g. `-p 127.0.0.1:9090:8080 ... --listen any --trusted-network --no-browser --db-file /data/aiace.sqlite
 --public-port 9090`. Recordings go to `/data` in the container; `-v aiace-recordings:/data` keeps them.
 
-**Without Java**: `sbt distImage` builds, for the operating system it runs on, a folder with AIACE's own Java runtime
+**Without Java**: `sbt distImage` builds, for the operating system it runs on, a folder with its own Java runtime
 and a launcher: `demo/target/image/AIACE/`, zipped as `demo/target/aiace-<os>-<arch>.zip`. Unzip it anywhere and run
 the launcher (`AIACE\AIACE.exe` on Windows, `AIACE/bin/AIACE` on Linux) with the same options; nothing else needs
 installing. An image built on one operating system runs only on that one.
@@ -122,7 +157,7 @@ installing. An image built on one operating system runs only on that one.
 ## Building from source
 
 Requirements: **JDK 25** (`JAVA_HOME`; the floor of Leonardo 3.9.1), sbt 1.13, and Node.js for the Scala.js tests.
-Every library, Leonardo 3.9.1 included, comes from Maven Central. Then, in AIACE:
+Every library, Leonardo 3.9.1 included, comes from Maven Central. Then, in the repository's folder:
 
 ```
 sbt test            # every project, JVM and Scala.js
@@ -186,8 +221,8 @@ downloads the whole state of the run as a JSON document; **Import** loads one ba
 reason named, if any part does not fit) and the run continues from that cycle, paused.
 
 The projects are `shared` (cross-built for the JVM and Scala.js: variable descriptors, values, protocol),
-`controllers` (the controller library: the PID, the trivial kinds, their contract, identification and tuning, the
-configuration reader, the expression compiler), `runtime` (what an AIACE server needs beside its domain: the clock,
+`controllers` (the controller library: the PID, the trivial kinds, the controller contract, identification and
+tuning, the configuration reader, the expression compiler), `runtime` (what a server needs beside its domain: the clock,
 the HTTP hardening, JDBC access, the job queue, the recorded sample), `demo` (the demonstration server: plant models,
 simulation, recording, the page's server), `web` (the page, Scala.js) and `web-render` (the page's render tests).
 `guards` holds the repository checks, among them the rule that a controller reaches nothing but the contract, its own
@@ -196,10 +231,10 @@ cannot see `demo`.
 
 ## How Leonardo is used
 
-AIACE writes no control-theory mathematics of its own: that belongs to Leonardo, and AIACE keeps the application -
-what the plant is, when to excite it, what a good tuning means, when a model is stale.
+AIACE Community writes no control-theory mathematics of its own: that belongs to Leonardo, and AIACE Community keeps
+the application - what the plant is, when to excite it, what a good tuning means, when a model is stale.
 
-| AIACE part        | Leonardo                                                                                                                      |
+| Part              | Leonardo                                                                                                                      |
 | ----------------- | ----------------------------------------------------------------------------------------------------------------------------- |
 | Plant model       | each equation parsed by `Parser.parse` and compiled once by `compile` over one vector of states, inputs and parameters; integrated by AIACE's Runge-Kutta step |
 | Noise             | `drawSamples` over a standard normal: Leonardo's stateless SplitMix64, one stream per run, the cycle as the offset |
@@ -215,15 +250,16 @@ the PID loops a PLC runs itself.
 
 ## Licence
 
-AIACE is licensed under the **[GNU General Public License, version 3 only](COPYING)** (GPL-3.0-only); [`LICENSE`](LICENSE)
-lists its projects. Copyright 2026 Cosimo Attanasi. The libraries the runnable JAR bundles keep their own licences:
+AIACE Community is licensed under the **[GNU General Public License, version 3 only](COPYING)** (GPL-3.0-only);
+[`LICENSE`](LICENSE) lists its projects. Copyright 2026 Cosimo Attanasi. The commercial AIACE has its own licence: see
+[www.grypho.it](https://www.grypho.it). The libraries the runnable JAR bundles keep their own licences:
 see [`NOTICE`](NOTICE), and [`LICENSE-APACHE`](LICENSE-APACHE) for the Apache License 2.0 that many of them are under.
 
 ## Credits
 
 - **[Leonardo](https://github.com/Lycogrypho/Leonardo)** - every piece of control-theory and numerical mathematics
-  AIACE runs: identification, the PID's tuning and structures, the optimisers, the noise.
-- **SIGMA**, the author's industrial-automation code generator - the model for AIACE's libraries, build conventions
+  AIACE Community runs: identification, the PID's tuning and structures, the optimisers, the noise.
+- **SIGMA**, the author's industrial-automation code generator - the model for these libraries, build conventions
   and repository guards.
 - The libraries the JAR bundles, each with its licence and notice in [`NOTICE`](NOTICE): the Scala 3 runtime,
   Scala.js, upickle, Laminar, sqlite-jdbc, H2 and plotly.js; ScalaTest for the tests.
