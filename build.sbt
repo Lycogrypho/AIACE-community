@@ -19,7 +19,9 @@ ThisBuild / developers           := List(Developer("Lycogrypho", "Cosimo Attanas
 ThisBuild / versionScheme        := Some("early-semver")
 // Published to the Central Portal, where `it.grypho` is verified, by sbt-ci-release (project/plugins.sbt) through sbt's
 // own Central support, and nothing here sets the host: the retired sbt-sonatype plugin's `sonatypeCredentialHost` line
-// would stop the build loading (Leonardo's build.sbt). The version is sbt-dynver's, from the `v*` tag release.yml runs on.
+// would stop the build loading (Leonardo's build.sbt). The version is sbt-dynver's, from the tag release.yml runs on.
+// Release tags are bare, `1.0.0` (D_0048): by default sbt-dynver reads only `v*` tags and would ignore them.
+ThisBuild / dynverVTagPrefix := false
 // `licenses` is per project (AIACE D_0204): `openLicence` below, never at ThisBuild.
 // The newest 3.9 patch on 2026-11-10. A library built with 3.x is consumable only from 3.x and later
 // (AIACE Q10), so this is also the floor of a future controller library's consumers - SIGMA is on 3.9.0.

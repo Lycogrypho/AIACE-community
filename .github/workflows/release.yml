@@ -1,13 +1,16 @@
-# Release (D_0043, as Leonardo's): publishes every open artifact to Maven Central on a `v*` tag. Releasing is
-# `git tag v1.0.0 && git push origin v1.0.0` and nothing else: sbt-dynver reads the version from the tag, so the tag and
-# the artifacts cannot disagree. The four secrets live in the repository's settings, never in it;
-# check-release-secrets.yml checks them without publishing.
+# Release (D_0043, D_0048, as Leonardo's): on a version tag, publishes every open artifact to Maven Central, then creates
+# the GitHub Release, with the tag's section of CHANGELOG.md as its notes and the runnable aiace.jar attached. Releasing
+# is `git tag 1.0.0 && git push origin 1.0.0` and nothing else: sbt-dynver reads the version from the tag, so the tag
+# and the artifacts cannot disagree. Write the CHANGELOG section before tagging: it is read as the tagged commit has it.
+# The four secrets live in the repository's settings, never in it; check-release-secrets.yml checks them without
+# publishing.
 name: Release
 
 on:
   push:
+    # Bare tags, never `v1.0.0` (`dynverVTagPrefix` in build.sbt).
     # No `branches:` beside it: with both, a push to the branch would release too (Leonardo's lesson).
-    tags: ['v*']
+    tags: ['[0-9]+.[0-9]+.[0-9]+']
 
 permissions:
   contents: read
@@ -55,3 +58,60 @@ jobs:
           PGP_PASSPHRASE: ${{ secrets.PGP_PASSPHRASE }}
           SONATYPE_USERNAME: ${{ secrets.SONATYPE_USERNAME }}
           SONATYPE_PASSWORD: ${{ secrets.SONATYPE_PASSWORD }}
+
+  # A job of its own: this one may write to the repository and never sees a signing secret, `publish` holds the secrets
+  # and cannot write. `needs` holds the Release back until Central has taken the artifacts.
+  github-release:
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The JAR states its version, so sbt-dynver needs the tags here too.
+          fetch-depth: 0
+          fetch-tags: true
+          # The build below runs in this checkout and must not find a token that can write; `gh` has it from its step.
+          persist-credentials: false
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: sbt
+
+      - uses: sbt/setup-sbt@67d461eba2c4753196c230e02da850757ba4775e # v1.5.14
+
+      # `gh`, which the runner has, rather than one more third-party action.
+      - name: Create the GitHub Release from the tag's CHANGELOG section
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          # From the heading `## <version>`, alone or followed by a space, to the next `## ` heading.
+          notes=$(awk -v want="## $VERSION" '
+            !grab && ($0 == want || index($0, want " ") == 1) { grab = 1; next }
+            grab && /^## /                                    { exit }
+            grab                                              { print }
+          ' CHANGELOG.md)
+          if [ -z "$(printf '%s' "$notes" | tr -d '[:space:]')" ]; then
+            # Central has the artifacts by now and cannot give them back, so a missing section does not stop the Release.
+            echo "::warning::no CHANGELOG.md section for $VERSION; using generated notes"
+            gh release create "$VERSION" --title "$VERSION" --verify-tag --generate-notes
+          else
+            printf '%s\n' "$notes" | gh release create "$VERSION" --title "$VERSION" --verify-tag --notes-file -
+          fi
+
+      # After the Release exists, so a failed build cannot leave a published version without one. No token in this step.
+      - name: Build the runnable JAR and test it
+        run: sbt -batch dist "demo/testOnly it.grypho.scala.aiace.AssemblySpec"
+
+      # `--clobber`: a re-run of this job's failed upload replaces the file.
+      - name: Attach the JAR
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ github.ref_name }}
+        run: gh release upload "$VERSION" demo/target/aiace.jar --clobber

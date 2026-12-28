@@ -12,8 +12,8 @@ AIACE has.
 
 > **Status: in development.** The build, its tests, the repository guards, the contract between simulation, plant
 > model and controller, the first plant model, the simulation loop and its scenarios, the server, the browser page and
-> the multivariable PID (Learn, Control, Hybrid, autotuning) exist and run from one JAR. No release is published yet.
-> This README says what exists and what is planned, and keeps the two apart.
+> the multivariable PID (Learn, Control, Hybrid, autotuning) exist and run from one JAR. This README says what exists
+> and what is planned, and keeps the two apart.
 
 The program calls itself AIACE-demo. Aiace is also the Italian version of Αἴας, the Greek hero who fought against
 Troy.
@@ -124,11 +124,12 @@ For a commercial licence of AIACE, see [www.grypho.it](https://www.grypho.it).
 
 ## Installation
 
-AIACE Community's demonstration runs as one JAR. It needs a **Java 25** runtime (`java -version`). No release is
-published yet, so build the JAR from source (next section) with `sbt dist`, then:
+AIACE Community's demonstration runs as one JAR. It needs a **Java 25** runtime (`java -version`). Download `aiace.jar`
+from the [releases](https://github.com/Lycogrypho/AIACE-community/releases), or build it from source (next section) with
+`sbt dist`, as `demo/target/aiace.jar`. The [changelog](CHANGELOG.md) says what each release holds. Then:
 
 ```
-java -Xmx256m -jar demo/target/aiace.jar
+java -Xmx256m -jar aiace.jar
 ```
 
 ```
@@ -139,8 +140,7 @@ It serves the page on loopback and opens it in the default browser. Options: `--
 address printed is the real one), `--no-browser`, `--db sqlite|h2` and `--db-file path` (runs are recorded into
 `aiace.sqlite` in the working directory by default). Stop it with Ctrl+C. The JAR carries `LICENSE`, `COPYING`,
 `LICENSE-APACHE` and `NOTICE`, the inventory of what it bundles. On Java 25 it prints one warning about
-`sun.misc.Unsafe` (from the Scala runtime); `java --sun-misc-unsafe-memory-access=allow -jar demo/target/aiace.jar`
-silences it.
+`sun.misc.Unsafe` (from the Scala runtime); `java --sun-misc-unsafe-memory-access=allow -jar aiace.jar` silences it.
 
 **In Docker**: `sbt demoImage` builds the container image without Docker, as `demo/target/aiace-demo-image.tar`;
 `docker load -i demo/target/aiace-demo-image.tar`, then `docker run --rm -p 127.0.0.1:8080:8080
