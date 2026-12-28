@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/src/images/Banner.svg" alt="AIACE: a Greek warrior with shield and spear between the letters" width="660"/></p>
+<p align="center"><img src="docs/src/images/Banner.svg" alt="AIACE: a Greek warrior with shield and spear between the letters" width="600"/></p>
 
 # AIACE Community
 
@@ -9,8 +9,7 @@ commercial product for advanced process control. It is a demonstrator of advance
 PID that learns a model of a process it cannot see, pairs and tunes its loops on that model, and re-learns as the
 process drifts**, run against a simulated plant in the browser, together with the open libraries it is built from. The
 first plant model is an ultrafiltration pilot skid: a pump, two valves and one membrane module, with fouling that
-slowly closes the membrane. [AIACE Community and AIACE](#aiace-community-and-aiace) lists what only the commercial
-AIACE has.
+slowly closes the membrane. [AIACE Community and AIACE](#aiace-community-and-aiace) lists what only the commercial AIACE has.
 
 > **Status: in development.** The build, its tests, the repository guards, the contract between simulation, plant
 > model and controller, the first plant model, the simulation loop and its scenarios, the server, the browser page and
@@ -23,9 +22,8 @@ Troy.
 **Where it fits.** Identifying a process, pairing loops and tuning them is usually left to the engineer, with tools
 apart from the controller. AIACE Community shows the whole loop on one screen: excite the process, identify a model,
 tune the loops on that model, control, and re-learn when the model goes stale. Every controller is kept free of the
-server, the user interface and the plant model, so the controllers can become a library of their own. The mathematics
-comes from **[Leonardo](https://github.com/Lycogrypho/Leonardo)**, a Scala 3 library for symbolic and numeric
-mathematics by the same author (see [How Leonardo is used](#how-leonardo-is-used)).
+server, the user interface and the plant model, so the controllers become a library of their own. The mathematics
+comes from **[Leonardo](https://github.com/Lycogrypho/Leonardo)**, a Scala 3 library for symbolic and numeric mathematics by the same author (see [How Leonardo is used](#how-leonardo-is-used)).
 
 ## A first look
 
@@ -36,7 +34,7 @@ through it). The server starts:
 AIACE-demo - Advanced Industrial Automation Control Engine: serving http://127.0.0.1:8080/, recording into Sqlite aiace.sqlite
 ```
 
-In **Learn** the PID moves the process for 600 cycles, identifies a model of a plant it cannot see, and reads each
+In **Learn** mode the PID moves the process for 600 cycles, identifies a model of a plant it cannot see, and reads each
 loop's pair off it:
 
 ```
@@ -52,16 +50,17 @@ Controller: autotuning: at most 300 closed-loop simulations of 'tuning-test' on 
 Controller: no tuning better than the one in force found (31 evaluations): J 1.416644804656839
 ```
 
-In **Control**, a step of FT2's setpoint from 0.5 to 0.6 m3/h: FCV2 opens fully within three cycles, and the pump's
+In **Control** mode, a step of FT2's setpoint from 0.5 to 0.6 m3/h: FCV2 opens fully within three cycles, and the pump's
 valve-position loop takes over the load. FT2 reaches 0.599 after 53 cycles and holds 0.6000 by the 100th, while FT1
 stays within 0.004 of its 4.000 m3/h: three MVs for two setpoints.
 
-| | Before the step | 100 cycles after it |
-|---|---|---|
-| FT2 | 0.5000 m3/h | 0.6000 m3/h |
-| FT1 | 4.000 m3/h | 4.000 m3/h |
-| P1 / FCV1 / FCV2 | 69.6 / 63.4 / 85.3 % | 73.1 / 55.3 / 85.7 % |
-| PT1 - PT2 | 0.535 bar | 0.649 bar (limit 1.8) |
+
+|                  | Before the step      | 100 cycles after it   |
+| ---------------- | -------------------- | --------------------- |
+| FT2              | 0.5000 m3/h          | 0.6000 m3/h           |
+| FT1              | 4.000 m3/h           | 4.000 m3/h            |
+| P1 / FCV1 / FCV2 | 69.6 / 63.4 / 85.3 % | 73.1 / 55.3 / 85.7 %  |
+| PT1 - PT2        | 0.535 bar            | 0.649 bar (limit 1.8) |
 
 ## Main characteristics
 
@@ -88,8 +87,7 @@ Every characteristic below is built and tested.
   from one seed.
 - **It declines rather than guesses**: a controller without a model refuses to control; every failure has a named
   fallback shown in the page; an autotuning result is labelled "best found", never "optimal".
-- **Everything is recorded and portable**: runs to SQLite or H2 in plain, documented tables with a CSV export, and two
-  recorded runs compared on one chart; the whole state of a run to a JSON document that can be imported again.
+- **Everything is recorded and portable**: runs are stored into SQLite or H2 in plain, documented tables with a CSV export. It is possible to save the whole state of a run to a JSON document that can be imported again, and two recorded runs can be compared on one chart;
 - **Architecture**: a JVM server (plant model, controller, simulation loop, persistence) and a Scala.js client, single
   user on localhost, server-sent events one way and HTTP POST the other.
 
@@ -99,16 +97,17 @@ AIACE Community is the open part of AIACE, under the GPL. The commercial AIACE a
 that runs them against real plants. Both use the same controller contract: the open Scala interface between a
 controller, a plant model and the simulation.
 
-| Feature | AIACE Community | AIACE (commercial) |
-|---|---|---|
-| Multivariable PID: Learn, Control, Hybrid, autotuning | Yes | Yes |
-| Model predictive controller (MPC) | No | Yes |
-| Fuzzy controller | No | Yes |
-| The Advanced Controller Application: controllers against real PLCs | No | Yes |
-| Controller library and controller contract | Yes | Yes |
-| Simulated ultrafiltration pilot, scenarios, recording, export and import | Yes | Yes |
-| Browser demonstration as one runnable JAR | With the PID | With the PID, the MPC and the fuzzy controller |
-| Licence | GPL-3.0-only | Commercial |
+
+| Feature                                                                  | AIACE Community | AIACE (commercial)                             |
+| ------------------------------------------------------------------------ | --------------- | ---------------------------------------------- |
+| Multivariable PID: Learn, Control, Hybrid, autotuning                    | Yes             | Yes                                            |
+| Model predictive controller (MPC)                                        | No              | Yes                                            |
+| Fuzzy controller                                                         | No              | Yes                                            |
+| The Advanced Controller Application: controllers against real PLCs       | No              | Yes                                            |
+| Controller library and controller contract                               | Yes             | Yes                                            |
+| Simulated ultrafiltration pilot, scenarios, recording, export and import | Yes             | Yes                                            |
+| Browser demonstration as one runnable JAR                                | With the PID    | With the PID, the MPC and the fuzzy controller |
+| Licence                                                                  | GPL-3.0-only    | Commercial                                     |
 
 Only in the commercial AIACE:
 
@@ -145,11 +144,9 @@ address printed is the real one), `--no-browser`, `--db sqlite|h2` and `--db-fil
 `sun.misc.Unsafe` (from the Scala runtime); `java --sun-misc-unsafe-memory-access=allow -jar aiace.jar` silences it.
 
 **In Docker**: `sbt demoImage` builds the container image without Docker, as `demo/target/aiace-demo-image.tar`;
-`docker load -i demo/target/aiace-demo-image.tar`, then `docker run --rm -p 127.0.0.1:8080:8080
-ghcr.io/lycogrypho/aiace:local` serves the page at `http://localhost:8080/`. Publish it on the host's loopback, as
+`docker load -i demo/target/aiace-demo-image.tar`, then `docker run --rm -p 127.0.0.1:8080:8080 ghcr.io/lycogrypho/aiace:local` serves the page at `http://localhost:8080/`. Publish it on the host's loopback, as
 here: the image trusts every peer that reaches it. On another port, add the image's arguments with `--public-port`,
-e.g. `-p 127.0.0.1:9090:8080 ... --listen any --trusted-network --no-browser --db-file /data/aiace.sqlite
---public-port 9090`. Recordings go to `/data` in the container; `-v aiace-recordings:/data` keeps them.
+e.g. `-p 127.0.0.1:9090:8080 ... --listen any --trusted-network --no-browser --db-file /data/aiace.sqlite --public-port 9090`. Recordings go to `/data` in the container; `-v aiace-recordings:/data` keeps them.
 
 **Without Java**: `sbt distImage` builds, for the operating system it runs on, a folder with its own Java runtime
 and a launcher: `demo/target/image/AIACE-demo/`, zipped as `demo/target/aiace-<os>-<arch>.zip`. Unzip it anywhere and
@@ -233,22 +230,25 @@ cannot see `demo`.
 
 ## How Leonardo is used
 
-AIACE Community writes no control-theory mathematics of its own: that belongs to Leonardo, and AIACE Community keeps
-the application - what the plant is, when to excite it, what a good tuning means, when a model is stale.
+AIACE Community keeps the application - what the plant is, when to excite it, what a good tuning means, when a model is stale, but writes no control-theory mathematics of its own: that belongs to Leonardo.
 
-| Part              | Leonardo                                                                                                                      |
-| ----------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| Plant model       | each equation parsed by `Parser.parse` and compiled once by `compile` over one vector of states, inputs and parameters; integrated by AIACE's Runge-Kutta step |
-| Noise             | `drawSamples` over a standard normal: Leonardo's stateless SplitMix64, one stream per run, the cycle as the offset |
-| Learn             | `prbsSequence` for the excitation, `arxOrderSelection` for the orders and the model, `arxPredictionError` for its quality |
-| PID               | `pid`, `pidStep` and `pidTrack` for the loops (velocity form, tracking the MVs applied); `fopdtFit` for each pair's model, `rga` and `niederlinski` for the pairing, `tunePid` for the rules; `relayStep` and `relayAnalyze` for the relay and the closed-loop experiment; `staticDecoupler` and `mimoPi` for the coupled structures |
-| Autotuning        | `minimizeDerivativeFree` (pattern search, explicitly uncertified), or `bayesianMinimize` (Bayesian optimisation, uncertified too); `drawSamples` for the test case's noise, the same for every candidate |
-| Hybrid            | `arxPredictionError` as the re-learn trigger and the new model's judge |
+
+| Part        | Leonardo                                                                                                                                                                                                                                                                                                                             |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Plant model | each equation parsed by`Parser.parse` and compiled once by `compile` over one vector of states, inputs and parameters; integrated by AIACE's Runge-Kutta step                                                                                                                                                                        |
+| Noise       | `drawSamples` over a standard normal: Leonardo's stateless SplitMix64, one stream per run, the cycle as the offset                                                                                                                                                                                                                   |
+| Learn       | `prbsSequence` for the excitation, `arxOrderSelection` for the orders and the model, `arxPredictionError` for its quality                                                                                                                                                                                                            |
+| PID         | `pid`, `pidStep` and `pidTrack` for the loops (velocity form, tracking the MVs applied); `fopdtFit` for each pair's model, `rga` and `niederlinski` for the pairing, `tunePid` for the rules; `relayStep` and `relayAnalyze` for the relay and the closed-loop experiment; `staticDecoupler` and `mimoPi` for the coupled structures |
+| Autotuning  | `minimizeDerivativeFree` (pattern search, explicitly uncertified), or `bayesianMinimize` (Bayesian optimisation, uncertified too); `drawSamples` for the test case's noise, the same for every candidate                                                                                                                             |
+| Hybrid      | `arxPredictionError` as the re-learn trigger and the new model's judge                                                                                                                                                                                                                                                               |
 
 ## Planned features
 
-Candidates, not commitments: plant model evolutions (finite tanks, temperature, disturbances, other pumps); tuning
-the PID loops a PLC runs itself.
+Candidates, not commitments:
+
+- plant model evolutions (finite tanks, temperature, disturbances, other pumps);
+- tuning the PID loops a PLC runs itself.
+- other kind of demo-plants (roll-to-roll, biochem-treatment, HVAC)
 
 ## Licence
 
