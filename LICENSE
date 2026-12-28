@@ -13,8 +13,9 @@ Copyright 2026 Cosimo Attanasi.
   aiace-web              the demonstration's page (Scala.js)
   aiace-web-render       the page's render tests (never published)
 
-The terms are in COPYING. The repository's tooling (guards, the build) is never
-published.
+The terms are in COPYING. The documentation with its diagrams and screenshots
+(docs/) and the examples (examples/) are under the same licence. The repository's
+tooling (guards, the build) is never published.
 
 Each published JAR carries, under META-INF/, the licence files. The libraries a
 runnable JAR bundles keep their own licences: its NOTICE lists them, and

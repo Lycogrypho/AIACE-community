@@ -16,8 +16,8 @@
     { "name": "dP_break", "unit": "bar",             "default": 2.0,     "min": 0.5,  "max": 4,    "description": "PT1 - PT2 above which the membrane breaks" },
     { "name": "damage",   "unit": "",                "default": 1,       "min": 1,    "max": 100,  "description": "Permeability factor of the membrane; the break alarm sets it to 5" },
     { "name": "eps",      "unit": "bar",             "default": 1e-4,    "min": 1e-8, "max": 0.1,  "description": "Regularisation of the pump's and valves' square roots near zero pressure (numerical)" },
-    { "name": "tau_v1",   "unit": "s",               "default": 0.05,    "min": 0.05, "max": 120,  "description": "Retentate valve FCV1's response: the time constant of its opening behind its position (wear, AIACE F_0084)" },
-    { "name": "tau_v2",   "unit": "s",               "default": 0.05,    "min": 0.05, "max": 120,  "description": "Permeate valve FCV2's response: the time constant of its opening behind its position (wear, AIACE F_0084)" },
+    { "name": "tau_v1",   "unit": "s",               "default": 0.05,    "min": 0.05, "max": 120,  "description": "Retentate valve FCV1's response: the time constant of its opening behind its position (wear)" },
+    { "name": "tau_v2",   "unit": "s",               "default": 0.05,    "min": 0.05, "max": 120,  "description": "Permeate valve FCV2's response: the time constant of its opening behind its position (wear)" },
     { "name": "tau_p",    "unit": "s",               "default": 2,       "min": 0.05, "max": 60,   "description": "Pump P1's response: the time constant of its speed behind its command - the drive's ramp and the impeller's inertia" },
     { "name": "tau_ft",   "unit": "s",               "default": 1,       "min": 0.05, "max": 30,   "description": "Flow transmitters' damping: the time constant of FT1 and FT2 behind the true flows" },
     { "name": "tau_pt",   "unit": "s",               "default": 0.5,     "min": 0.05, "max": 30,   "description": "Pressure transmitters' damping: the time constant of PT1 and PT2 behind the true pressures" }

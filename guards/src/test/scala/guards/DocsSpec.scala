@@ -78,3 +78,21 @@ class DocsSpec extends AnyFlatSpec:
     val unlinked = pages.filterNot(p => readme.exists(_.endsWith(s"docs/src/$p")))
     assert(unlinked.isEmpty, unlinked)
   }
+
+  /** Every file under `dir` with one of the text formats a user receives, but `buildUi`'s copy of the page. */
+  private def shipped(dir: String): Vector[Path] =
+    scala.util.Using.resource(Files.walk(root.resolve(dir)))(_.iterator.asScala.toVector)
+      .filterNot(_.iterator.asScala.exists(_.toString == "aiace-ui"))
+      .filter(p => Vector(".md", ".json", ".svg", ".css", ".html").exists(p.getFileName.toString.endsWith))
+
+  "What a user reads or a JAR carries" should "cite no entry of the working documents (D_0038)" in {
+    val internal = """\b[A-Z]_\d{4}\b|\bAIACE [A-Z]\d+\b|METHODOLOGY|DesignNotes""".r
+    val files = Vector("README.md", "CHANGELOG.md", "NOTICE", "LICENSE", "package.json").map(root.resolve) ++
+      Vector("docs/src", "web/static", "shared/src/main", "controllers/src/main", "runtime/src/main", "demo/src/main").flatMap(shipped)
+    val cited = for
+      file      <- files
+      (line, i) <- text(file).linesIterator.zipWithIndex
+      id        <- internal.findFirstIn(line)
+    yield s"${root.relativize(file)}:${i + 1} $id"
+    assert(files.exists(_.endsWith("uf-test.json")) && cited.isEmpty, cited)
+  }

@@ -11,7 +11,7 @@ only (its text is COPYING).
 THIRD-PARTY SOFTWARE
 
 The self-contained image (the AIACE-demo folder and aiace-<os>-<arch>.zip, built by
-`sbt distImage`, AIACE D_0042) also carries a Java runtime in its runtime folder:
+`sbt distImage`) also carries a Java runtime in its runtime folder:
 Eclipse Temurin OpenJDK 25.0.3, the modules aiace.jar needs, linked by jlink.
 OpenJDK is licensed under the GNU General Public License version 2 with the
 Classpath Exception; its licence and the notices of what it contains are in
@@ -21,7 +21,7 @@ The runnable JAR (aiace.jar, built by `sbt dist`) bundles the libraries below.
 Those marked (browser) are compiled by Scala.js into the page it serves,
 aiace-ui/main.js. Each licence is the one its artifact's Maven POM declares;
 each copyright line is the one in the project's own licence file (both read
-2026-11-12, AIACE D_0040). The Apache License 2.0 is reproduced in LICENSE-APACHE.
+2026-11-12). The Apache License 2.0 is reproduced in LICENSE-APACHE.
 
 Apache License 2.0
 
@@ -35,7 +35,7 @@ Apache License 2.0
       Copyright (c) 2013-2018 EPFL
       Scala.js includes software developed at EPFL (https://lamp.epfl.ch/ and
       https://scala.epfl.ch/).
-  scala-parser-combinators 2.5.0
+  scala-parser-combinators 2.5.0            Copyright EPFL and Lightbend, Inc. dba Akka
   sqlite-jdbc 3.54.1.0, whose NOTICE reads: "This product includes the
       following softwares developed by David Crawshaw. See LICENSE.zentus
       file." That licence, reproduced as its terms require:
