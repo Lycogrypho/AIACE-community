@@ -15,11 +15,18 @@ import scala.scalajs.js.annotation.JSGlobal
 import scala.util.{Failure, Success, Try}
 import scala.util.control.NonFatal
 
-/** Plotly, which the page loads from the vendored file; the one call the client makes. */
+/** Plotly, which the page loads from the vendored file; the calls the client makes. */
 @js.native
 @JSGlobal("Plotly")
 private object Plotly extends js.Object:
   def react(root: dom.Element, data: js.Any, layout: js.Any, config: js.Any): js.Any = js.native
+  val Plots: Plots = js.native
+
+/** Plotly's functions on a drawn plot. */
+@js.native
+private trait Plots extends js.Object:
+  /** Redraws a plot to its box's size; fails for an element without a displayed plot. */
+  def resize(root: dom.Element): js.Any = js.native
 
 /** How the page reaches the server: `fetch` in the browser, a stub in the render tests, which run
  *  in jsdom with no server. Each call answers the status and the body.
@@ -211,6 +218,16 @@ object Page:
       Plotly.react(root, data, js.JSON.parse(figure.layout.render()), config)
       true
     ).getOrElse(false)
+
+  /** Redraws the chart whenever its box changes size. Plotly's `responsive` follows the window alone, but the box also
+   *  shrinks when the events or a refusal under it, or a second line of the top bar, take room: the chart then covered
+   *  the first events. Where the browser has no observer, the chart follows the window only.
+   *
+   *  @param box the chart's element
+   */
+  private def fit(box: dom.Element): Unit =
+    if js.typeOf(js.Dynamic.global.ResizeObserver) != "undefined" then
+      dom.ResizeObserver((_, _) => if box.classList.contains("js-plotly-plot") then Plotly.Plots.resize(box)).observe(box)
 
   private def latest(s: PageState, f: CycleSample => Values, name: String): String =
     s.window.lastOption.flatMap(c => f(c).get(name)).fold("-")(Chart.render)
@@ -587,7 +604,7 @@ object Page:
       div(cls := "row",
         ChartView.values.toSeq.map(v => button(if v == ChartView.Overlay then "Overlay" else "Small multiples",
           cls <-- signal.map(s => onOff(s.view == v)), onClick --> (_ => state.update(_.copy(view = v)))))),
-      div(idAttr := "chart", cls := "chart"),
+      div(idAttr := "chart", cls := "chart", onMountCallback(ctx => fit(ctx.thisNode.ref))),
       notice(Area.Run),
       ul(cls := "events", children <-- signal.map(_.events.takeRight(8).reverse.map(e => li(s"${e.source}: ${e.message}")))))
 

@@ -82,6 +82,31 @@ class PageSpec extends AsyncFlatSpec:
     }
   }
 
+  // jsdom has neither a layout nor Plotly: the observer and the library are stubs, and the test says when the box changes.
+  it should "redraw the chart to its box when the box changes size, once there is a chart in it" in {
+    val resized  = ArrayBuffer.empty[js.Any]
+    var changed  = Vector.empty[() => Unit]
+    // A `this` function, which `new` accepts.
+    val observer: js.ThisFunction1[js.Any, js.Function0[Unit], js.Object] = (_, callback) =>
+      val observe: js.Function1[js.Any, Unit] = _ => changed = changed :+ (() => callback())
+      js.Dynamic.literal(observe = observe, disconnect = (() => ()): js.Function0[Unit])
+    val resize: js.Function1[js.Any, Unit] = root => { resized += root; () }
+    val window = dom.window.asInstanceOf[js.Dynamic]
+    window.ResizeObserver = observer
+    window.Plotly = js.Dynamic.literal(Plots = js.Dynamic.literal(resize = resize))
+    val (root, _) = mount(runState())
+    later {
+      val chart = root.querySelector("#chart")
+      changed.foreach(_())
+      val before = resized.size
+      chart.classList.add("js-plotly-plot")
+      changed.foreach(_())
+      js.special.delete(window, "ResizeObserver")
+      js.special.delete(window, "Plotly")
+      assert(before == 0 && resized.toVector == Vector(chart), s"$before resized before a chart was drawn, ${resized.size} in all")
+    }
+  }
+
   it should "draw no P&ID for a plant model without a diagram, and a picture for one that has it" in {
     val (bare, _) = mount(runState().copy(diagram = None))
     later(assert(all(bare, ".pid").isEmpty, "a P&ID drawn without a diagram")).flatMap { _ =>
