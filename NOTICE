@@ -10,7 +10,7 @@ only (its text is COPYING).
 
 THIRD-PARTY SOFTWARE
 
-The self-contained image (the AIACE folder and aiace-<os>-<arch>.zip, built by
+The self-contained image (the AIACE-demo folder and aiace-<os>-<arch>.zip, built by
 `sbt distImage`, AIACE D_0042) also carries a Java runtime in its runtime folder:
 Eclipse Temurin OpenJDK 25.0.3, the modules aiace.jar needs, linked by jlink.
 OpenJDK is licensed under the GNU General Public License version 2 with the

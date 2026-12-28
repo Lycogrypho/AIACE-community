@@ -186,7 +186,7 @@ def imageSettings(spec: Images.Spec, description: String): Seq[Setting[_]] = Seq
  *  loopback), trusting the peers its forwarding brings (AIACE F_0217), its recordings in `/data`, a volume if the user
  *  mounts one. */
 lazy val demoImageSpec = Images.Spec(
-  name = "ghcr.io/lycogrypho/aiace", title = "AIACE", mainClass = "it.grypho.scala.aiace.ServerMain",
+  name = "ghcr.io/lycogrypho/aiace", title = "AIACE-demo", mainClass = "it.grypho.scala.aiace.ServerMain",
   args = Seq("--listen", "any", "--trusted-network", "--no-browser", "--db-file", "/data/aiace.sqlite"), ports = Seq(8080),
   env = Map.empty, data = Some("/data"))
 
@@ -397,7 +397,7 @@ lazy val root = project
               "--compress", "zip-6", "--output", runtime.getAbsolutePath))
       // jpackage takes 1-3 numeric components only: dynver's `0.0.0+12-...` becomes `0.0.0`.
       val appVersion = """^\d+(\.\d+){0,2}""".r.findFirstIn(version.value).getOrElse("0.0.0")
-      run(Seq(tool("jpackage"), "--type", "app-image", "--name", "AIACE", "--vendor", "Grypho",
+      run(Seq(tool("jpackage"), "--type", "app-image", "--name", "AIACE-demo", "--vendor", "Grypho",
               "--app-version", appVersion, "--input", input.getAbsolutePath, "--main-jar", jar.getName,
               "--main-class", "it.grypho.scala.aiace.ServerMain", "--runtime-image", runtime.getAbsolutePath,
               "--java-options", "--enable-native-access=ALL-UNNAMED",
@@ -409,7 +409,7 @@ lazy val root = project
           // A console launcher: the server prints its address and stops with Ctrl+C; a windowless one could only
           // be stopped from the task manager.
           (if (windows) Seq("--win-console") else Seq.empty))
-      val app = out / (if (mac) "AIACE.app" else "AIACE")
+      val app = out / (if (mac) "AIACE-demo.app" else "AIACE-demo")
       Seq("LICENSE", "COPYING", "LICENSE-APACHE", "NOTICE").foreach(n => IO.copyFile(baseDirectory.value / n, app / n))
       val os  = if (windows) "windows" else if (mac) "macos" else "linux"
       val zip = (demo / target).value / s"aiace-$os-${sys.props("os.arch")}.zip"

@@ -15,8 +15,8 @@ AIACE has.
 > the multivariable PID (Learn, Control, Hybrid, autotuning) exist and run from one JAR. No release is published yet.
 > This README says what exists and what is planned, and keeps the two apart.
 
-The program calls itself AIACE. Aiace is also the Italian version of Αἴας, the Greek hero with an axe who fought
-against Troy.
+The program calls itself AIACE-demo. Aiace is also the Italian version of Αἴας, the Greek hero who fought against
+Troy.
 
 **Where it fits.** Identifying a process, pairing loops and tuning them is usually left to the engineer, with tools
 apart from the controller. AIACE Community shows the whole loop on one screen: excite the process, identify a model,
@@ -31,7 +31,7 @@ Copied from a run of the JAR on 2026-12-25, seed 0, no noise (the [Quickstart](d
 through it). The server starts:
 
 ```
-AIACE - Advanced Industrial Automation Control Engine: serving http://127.0.0.1:8080/, recording into Sqlite aiace.sqlite
+AIACE-demo - Advanced Industrial Automation Control Engine: serving http://127.0.0.1:8080/, recording into Sqlite aiace.sqlite
 ```
 
 In **Learn** the PID moves the process for 600 cycles, identifies a model of a plant it cannot see, and reads each
@@ -132,7 +132,7 @@ java -Xmx256m -jar demo/target/aiace.jar
 ```
 
 ```
-AIACE - Advanced Industrial Automation Control Engine: serving http://127.0.0.1:8080/, recording into Sqlite aiace.sqlite
+AIACE-demo - Advanced Industrial Automation Control Engine: serving http://127.0.0.1:8080/, recording into Sqlite aiace.sqlite
 ```
 
 It serves the page on loopback and opens it in the default browser. Options: `--port n` (`0` for any free port; the
@@ -150,9 +150,9 @@ e.g. `-p 127.0.0.1:9090:8080 ... --listen any --trusted-network --no-browser --d
 --public-port 9090`. Recordings go to `/data` in the container; `-v aiace-recordings:/data` keeps them.
 
 **Without Java**: `sbt distImage` builds, for the operating system it runs on, a folder with its own Java runtime
-and a launcher: `demo/target/image/AIACE/`, zipped as `demo/target/aiace-<os>-<arch>.zip`. Unzip it anywhere and run
-the launcher (`AIACE\AIACE.exe` on Windows, `AIACE/bin/AIACE` on Linux) with the same options; nothing else needs
-installing. An image built on one operating system runs only on that one.
+and a launcher: `demo/target/image/AIACE-demo/`, zipped as `demo/target/aiace-<os>-<arch>.zip`. Unzip it anywhere and
+run the launcher (`AIACE-demo\AIACE-demo.exe` on Windows, `AIACE-demo/bin/AIACE-demo` on Linux) with the same options;
+nothing else needs installing. An image built on one operating system runs only on that one.
 
 ## Building from source
 
@@ -177,7 +177,7 @@ sbt demo/run
 ```
 
 ```
-AIACE - Advanced Industrial Automation Control Engine: serving http://127.0.0.1:8080/
+AIACE-demo - Advanced Industrial Automation Control Engine: serving http://127.0.0.1:8080/
 ```
 
 ## Documentation

@@ -124,7 +124,7 @@ java -Xmx256m -jar demo/target/aiace.jar [--port n] [--listen local|any] [--trus
 
 `-Xmx256m` (a JVM option, before `-jar`) caps the server's heap: without it the JVM sizes the heap to the machine
 (about 730 MiB of memory on the one measured, for under 20 MiB of live data). The self-contained image's launcher
-(`AIACE.exe`) sets it itself and takes the same options. From the sources, `sbt demo/run` does
+(`AIACE-demo.exe`) sets it itself and takes the same options. From the sources, `sbt demo/run` does
 the same after `sbt buildUi`.
 
 At most 8 pages follow one server's run at once; a ninth is refused (503) until one is closed.

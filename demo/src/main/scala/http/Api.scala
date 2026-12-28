@@ -305,8 +305,8 @@ object Api:
   private def noSniff(exchange: HttpExchange): Unit = Hardening.secure(exchange)
 
   private val NoUiPage =
-    """<!doctype html><html><head><meta charset="utf-8"><title>AIACE</title></head>
-      |<body><h1>AIACE</h1><p>The server runs; the user interface is not built yet (AIACE F_0023).
+    s"""<!doctype html><html><head><meta charset="utf-8"><title>${Aiace.name}</title></head>
+      |<body><h1>${Aiace.name}</h1><p>The server runs; the user interface is not built yet.
       |<a href="/api/state">/api/state</a> shows the run.</p></body></html>""".stripMargin
 
   /** Whether a request may reach the data: its `Host` is this server's loopback name and port - or the port the host

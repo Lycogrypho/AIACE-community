@@ -6,6 +6,6 @@ import org.scalatest.flatspec.AnyFlatSpec
 class SharedSpec extends AnyFlatSpec:
 
   "The shared project" should "name the application on the JVM and in Scala.js alike" in {
-    assert(Aiace.name == "AIACE")
+    assert(Aiace.name == "AIACE-demo")
     assert(Aiace.title == "Advanced Industrial Automation Control Engine")
   }

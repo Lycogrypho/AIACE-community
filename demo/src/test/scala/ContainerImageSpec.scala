@@ -47,8 +47,9 @@ class ContainerImageSpec extends AnyFlatSpec:
     val Vector(libs, app, data) = own: @unchecked
     val missing = Seq("sqlite-jdbc", "h2-", "leonardo").filterNot(n => jars(libs).exists(_.contains(n)))
     assert(missing.isEmpty, missing)
-    val licence = image.config("config")("Labels").obj.get("org.opencontainers.image.licenses").map(_.str)
-    assert(licence.contains("GPL-3.0-only"), licence)
+    val labels = image.config("config")("Labels").obj
+    assert(labels.get("org.opencontainers.image.licenses").map(_.str).contains("GPL-3.0-only"), labels)
+    assert(labels.get("org.opencontainers.image.title").map(_.str).contains(Aiace.name), labels)
     assert(jars(app).exists(_.startsWith("app/lib/aiace-demo")), jars(app))
     assert(data.exists(e => e.name.stripSuffix("/") == "data" && e.uid == 1000), data.map(_.name))
   }

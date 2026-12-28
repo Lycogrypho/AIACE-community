@@ -24,10 +24,11 @@ class ImageSpec extends AnyFlatSpec:
   private val image: Path =
     Seq(Paths.get("demo", "target", "image"), Paths.get("target", "image")).find(Files.exists(_))
       .getOrElse(Paths.get("demo", "target", "image"))
-  private val app      = image.resolve(if mac then "AIACE.app" else "AIACE")
+  private val app      = image.resolve(if mac then s"${Aiace.name}.app" else Aiace.name)
   private val launcher =
-    if windows then app.resolve("AIACE.exe") else if mac then app.resolve("Contents").resolve("MacOS").resolve("AIACE")
-    else app.resolve("bin").resolve("AIACE")
+    if windows then app.resolve(s"${Aiace.name}.exe")
+    else if mac then app.resolve("Contents").resolve("MacOS").resolve(Aiace.name)
+    else app.resolve("bin").resolve(Aiace.name)
 
   private def built(): Unit =
     assume(Files.exists(launcher), s"$launcher not found: run sbt distImage first")
@@ -49,7 +50,7 @@ class ImageSpec extends AnyFlatSpec:
 
   it should "cap the server's heap in its launcher (AIACE F_0074)" in {
     built()
-    val cfg = files.find(_.getFileName.toString == "AIACE.cfg").map(p => String(Files.readAllBytes(p), StandardCharsets.UTF_8))
+    val cfg = files.find(_.getFileName.toString == s"${Aiace.name}.cfg").map(p => String(Files.readAllBytes(p), StandardCharsets.UTF_8))
     assert(cfg.exists(_.linesIterator.contains("java-options=-Xmx256m")), cfg)
   }
 

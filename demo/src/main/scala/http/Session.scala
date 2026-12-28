@@ -457,7 +457,7 @@ final class Session private (clock: Clock, store: Option[RunStore], library: Opt
     tuner.shutdownNow()
     current.foreach(_.runner.stop())
     current = None
-    stopRecording().left.foreach(why => System.err.println(s"AIACE: the recording did not end cleanly: $why"))
+    stopRecording().left.foreach(why => System.err.println(s"${Aiace.name}: the recording did not end cleanly: $why"))
     store.foreach(_.close())
   }
 

@@ -17,15 +17,15 @@ java -Xmx256m -jar demo/target/aiace.jar
 ```
 
 ```
-AIACE - Advanced Industrial Automation Control Engine: serving http://127.0.0.1:8080/, recording into Sqlite aiace.sqlite
+AIACE-demo - Advanced Industrial Automation Control Engine: serving http://127.0.0.1:8080/, recording into Sqlite aiace.sqlite
 ```
 
 `-Xmx256m` caps the server's memory; without it the JVM sizes its heap to the machine. The page opens in your
 browser. If it does not, open the address yourself.
 
 No Java on the machine that will run it? `sbt distImage` builds a folder with its own runtime: run
-`demo/target/image/AIACE/AIACE.exe` instead. An image runs on the operating system that built it (here Windows). With
-Docker, `sbt demoImage` builds a container image: `docker load -i demo/target/aiace-demo-image.tar`, then
+`demo/target/image/AIACE-demo/AIACE-demo.exe` instead. An image runs on the operating system that built it (here
+Windows). With Docker, `sbt demoImage` builds a container image: `docker load -i demo/target/aiace-demo-image.tar`, then
 `docker run --rm -p 127.0.0.1:8080:8080 ghcr.io/lycogrypho/aiace:local`, and open `http://localhost:8080/`. Publish
 the port on the host's loopback, as here: the image lets every peer that reaches the port drive the run. Another host
 port needs `--public-port` (see the [command line](cheatsheet.md#command-line)).
