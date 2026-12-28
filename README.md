@@ -256,6 +256,7 @@ AIACE Community is licensed under the **[GNU General Public License, version 3 o
 [`LICENSE`](LICENSE) lists its projects. Copyright 2026 Cosimo Attanasi. The commercial AIACE has its own licence: see
 [www.grypho.it](https://www.grypho.it). The libraries the runnable JAR bundles keep their own licences:
 see [`NOTICE`](NOTICE), and [`LICENSE-APACHE`](LICENSE-APACHE) for the Apache License 2.0 that many of them are under.
+The name AIACE and its logos are not covered by the GPL: all rights reserved.
 
 ## Credits
 

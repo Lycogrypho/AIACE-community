@@ -17,6 +17,10 @@ The terms are in COPYING. The documentation with its diagrams and screenshots
 (docs/) and the examples (examples/) are under the same licence. The repository's
 tooling (guards, the build) is never published.
 
+The name AIACE and the AIACE logos and banner (the files Logo* and Banner* in
+docs/src/images/) are not covered by the GPL, wherever they appear: all rights
+reserved.
+
 Each published JAR carries, under META-INF/, the licence files. The libraries a
 runnable JAR bundles keep their own licences: its NOTICE lists them, and
 LICENSE-APACHE is the Apache License 2.0 that many of them are under.
