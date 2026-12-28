@@ -11,6 +11,8 @@ import java.time.Duration
 
 /** A suite with the API served on a session of `uf-test`, at an ephemeral port, and a client for it (AIACE F_0202: the
  *  API's suites share it).
+ *
+ *  Published in aiace-demo's tests JAR (classifier `tests`): its public signatures stay within a major version.
  */
 trait ServedApi extends BeforeAndAfterAll:
   this: Suite =>

@@ -7,6 +7,8 @@ import scala.util.{Try, Using}
 
 /** What the distribution suites (`AssemblySpec`, `ImageSpec`) share: whether an artifact in `target` is the build
  *  of the code under test, and how a started server's output is read.
+ *
+ *  Published in aiace-demo's tests JAR (classifier `tests`): its public signatures stay within a major version.
  */
 object Artifacts:
 

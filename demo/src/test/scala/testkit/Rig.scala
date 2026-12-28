@@ -14,6 +14,8 @@ import simulation.{Command, Cycle, Fixtures, Settings, Simulation}
  *  around the nominal Process point by a PRBS per MV, then `arxMimo` on the recorded pairs. Open: it names no kind,
  *  so the open and the pro suites share it. Tests may drive the real plant model; the import seam guards main code
  *  only (AIACE Q33).
+ *
+ *  Published in aiace-demo's tests JAR (classifier `tests`): its public signatures stay within a major version.
  */
 object Rig:
 

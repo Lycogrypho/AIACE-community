@@ -6,6 +6,8 @@ import java.nio.charset.StandardCharsets
 
 /** A tar entry as a test reads it.
  *
+ *  Published in aiace-runtime's tests JAR (classifier `tests`): its public signatures stay within a major version.
+ *
  *  @param name  its path, without a leading slash
  *  @param uid   its owner's user id
  *  @param mode  its permission bits
@@ -14,7 +16,10 @@ import java.nio.charset.StandardCharsets
 final case class TarEntry(name: String, uid: Int, mode: Int, bytes: Array[Byte])
 
 /** The entries of a tar stream - ustar headers, as Jib writes them (AIACE F_0177): enough for the images' tests, which the
- *  JDK cannot read otherwise. */
+ *  JDK cannot read otherwise.
+ *
+ *  Published in aiace-runtime's tests JAR (classifier `tests`): its public signatures stay within a major version.
+ */
 object Tar:
 
   private def text(h: Array[Byte], from: Int, size: Int): String =

@@ -6,7 +6,10 @@ import plantmodel.{PlantModel, PlantModelFailure, PlantModels, PlantStep, StepFa
 import runtime.Clock
 
 /** A controller for the loop's tests: proposes fixed MVs and remembers every input it was given; `modelled` is what it
- *  answers to `hasModel` (AIACE F_0152). */
+ *  answers to `hasModel` (AIACE F_0152).
+ *
+ *  Published in aiace-demo's tests JAR (classifier `tests`): its public signatures stay within a major version.
+ */
 final case class FixedController(proposal: Values, seen: Vector[StepInput] = Vector.empty, mode: Mode = Mode.Control,
                                  modelled: Boolean = false) extends Controller:
   override def hasModel: Boolean = modelled
@@ -16,20 +19,29 @@ final case class FixedController(proposal: Values, seen: Vector[StepInput] = Vec
      StepOutput(proposal, ControllerStatus("controlling", None, "", ready = true), Vector.empty, None))
   def snapshot: ujson.Value = ujson.Null
 
-/** A plant model whose every step is refused. */
+/** A plant model whose every step is refused.
+ *
+ *  Published in aiace-demo's tests JAR (classifier `tests`): its public signatures stay within a major version.
+ */
 object RefusingPlant extends PlantModel:
   def step(applied: Values, dt: Double): Either[StepFailure, PlantStep] = Left(StepFailure.NotFinite("x"))
   def withParameters(values: ParameterValues): Either[PlantModelFailure, PlantModel] = Right(this)
   def snapshot: ujson.Value = ujson.Null
 
-/** A plant model whose every step throws, as a bug would (AIACE F_0051). */
+/** A plant model whose every step throws, as a bug would (AIACE F_0051).
+ *
+ *  Published in aiace-demo's tests JAR (classifier `tests`): its public signatures stay within a major version.
+ */
 object ThrowingPlant extends PlantModel:
   def step(applied: Values, dt: Double): Either[StepFailure, PlantStep] = throw IllegalArgumentException("a bug")
   def withParameters(values: ParameterValues): Either[PlantModelFailure, PlantModel] = Right(this)
   def snapshot: ujson.Value = ujson.Null
 
 /** A plant model whose first step blocks, deaf to interruption, until `release` opens: a cycle longer than a runner's
- *  stop waits for (AIACE F_0126). `entered` opens when it blocks. */
+ *  stop waits for (AIACE F_0126). `entered` opens when it blocks.
+ *
+ *  Published in aiace-demo's tests JAR (classifier `tests`): its public signatures stay within a major version.
+ */
 final class BlockingPlant(inner: PlantModel, entered: java.util.concurrent.CountDownLatch,
                           release: java.util.concurrent.CountDownLatch) extends PlantModel:
   def step(applied: Values, dt: Double): Either[StepFailure, PlantStep] =
@@ -45,7 +57,10 @@ final class BlockingPlant(inner: PlantModel, entered: java.util.concurrent.Count
   def snapshot: ujson.Value = inner.snapshot
 
 /** A clock whose time moves only when slept on, or by `cost` per reading (a cycle's computation); `onSleep` runs after
- *  each sleep, as another thread acting meanwhile would. */
+ *  each sleep, as another thread acting meanwhile would.
+ *
+ *  Published in aiace-demo's tests JAR (classifier `tests`): its public signatures stay within a major version.
+ */
 final class FakeClock(var now: Long = 0L, var cost: Long = 0L) extends Clock:
   var onSleep: () => Unit = () => ()
   var sleeps              = 0
@@ -58,7 +73,10 @@ final class FakeClock(var now: Long = 0L, var cost: Long = 0L) extends Clock:
     sleeps += 1
     onSleep()
 
-/** The loop's shared fixtures: `uf-test` and simulations of it. */
+/** The loop's shared fixtures: `uf-test` and simulations of it.
+ *
+ *  Published in aiace-demo's tests JAR (classifier `tests`): its public signatures stay within a major version.
+ */
 object Fixtures:
 
   val kind = PlantModels.load("uf-test").fold(f => throw IllegalStateException(f.mkString), identity)

@@ -6,6 +6,8 @@ import protocol.{ClientCommand, RunState}
 
 /** What the session's suites share (AIACE F_0202): a command that
  *  must be taken, the state read, and a session with a scenario library of its own.
+ *
+ *  Published in aiace-demo's tests JAR (classifier `tests`): its public signatures stay within a major version.
  */
 object SessionFixtures:
 

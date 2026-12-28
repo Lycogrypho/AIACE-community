@@ -78,6 +78,13 @@ lazy val openLicence: Seq[Setting[_]] = Seq(
   Compile / packageBin / mappings ++= licenceFiles((LocalRootProject / baseDirectory).value, "LICENSE", "COPYING")
 )
 
+/** The project's tests JAR published beside it (classifier `tests`), its licence inside, for the tests of a build on top
+ *  of this one (D_0042). `checkTestsJars` names the helpers it must hold. */
+lazy val testsJar: Seq[Setting[_]] = Seq(
+  Test / publishArtifact := true,
+  Test / packageBin / mappings ++= licenceFiles((LocalRootProject / baseDirectory).value, "LICENSE", "COPYING")
+)
+
 
 /** Descriptors, values, protocol messages and their codecs: one definition for server and browser (AIACE Q2). */
 lazy val shared = crossProject(JVMPlatform, JSPlatform)
@@ -136,6 +143,7 @@ lazy val runtime = project
   .settings(
     commonSettings,
     openLicence,
+    testsJar,
     name                := "aiace-runtime",
     description         := "What an AIACE server needs beside its domain: the clock, HTTP hardening, the job queue, JDBC plumbing",
     scalacOptions      ++= jdkFloorOptions,
@@ -189,6 +197,7 @@ lazy val demo = project
   .settings(
     commonSettings,
     openLicence,
+    testsJar,
     name                := "aiace-demo",
     description         := "AIACE's demonstration server: a simulated plant model and its PID controller, in a browser",
     scalacOptions      ++= jdkFloorOptions,
@@ -304,6 +313,7 @@ lazy val checkImportSeam  = taskKey[Unit]("Fail when a controller, the contract 
 lazy val checkScaladoc    = taskKey[Unit]("Fail on any Scaladoc warning (METHODOLOGY 12.6); runs every project's doc first")
 lazy val checkIdCounter   = taskKey[Unit]("Fail when CLAUDE.md's next free ID is not above every issued one (local only)")
 lazy val checkDefinitions = taskKey[Unit]("Fail when a shipped plant model or scenario does not load, or is not the built-in list's")
+lazy val checkTestsJars   = taskKey[Unit]("Fail when runtime's or demo's tests JAR is not published, or lacks a helper or the licence")
 
 // The projects checkScaladoc documents: the aggregate's and the guards'.
 lazy val docProjects = ScopeFilter(inAggregates(LocalRootProject, includeRoot = false) || inProjects(guards))
@@ -410,11 +420,30 @@ lazy val root = project
     },
     // Local only: it reads the untracked working documents (CLAUDE.md, ToDo.md, Done.md).
     checkIdCounter := (guards / Compile / run).toTask(" id-counter").value,
+    // What another build's tests compile against (D_0042), so a helper renamed or moved fails here, not there.
+    checkTestsJars := {
+      def faults(project: String, published: Seq[Artifact], jar: File, classes: Seq[String]): Seq[String] = {
+        val zip     = new java.util.zip.ZipFile(jar)
+        val entries = try zip.stream.toArray.map(_.toString).toSet finally zip.close()
+        val needed  = classes.map(c => s"it/grypho/scala/aiace/$c.class") ++ Seq("META-INF/LICENSE", "META-INF/COPYING")
+        (if (published.exists(_.classifier.contains("tests"))) Nil else Seq(s"$project's tests JAR is not published")) ++
+          needed.filterNot(entries).map(n => s"$project's tests JAR lacks $n")
+      }
+      val found =
+        faults("runtime", (runtime / artifacts).value, (runtime / Test / packageBin).value,
+               Seq("runtime/Tar", "runtime/TarEntry", "runtime/ImageTar")) ++
+        faults("demo", (demo / artifacts).value, (demo / Test / packageBin).value,
+               Seq("Artifacts", "controller/configuration/EntryFixtures", "http/ServedApi", "http/SessionFixtures",
+                   "simulation/BlockingPlant", "simulation/FakeClock", "simulation/FixedController",
+                   "simulation/Fixtures", "simulation/RefusingPlant", "simulation/ThrowingPlant", "testkit/Rig"))
+      if (found.nonEmpty) sys.error(found.mkString("checkTestsJars:\n  ", "\n  ", ""))
+      streams.value.log.success("checkTestsJars: runtime's and demo's tests JARs are published, with their helpers and licence")
+    }
   )
 
 // Every tracked-sources guard after the guards' own tests: what CI will run (AIACE D_0041), with one definition.
 // checkIdCounter is not in it: CI has no working documents to read.
-addCommandAlias("checks", "; guards/test; checkSourceRules; checkImportSeam; checkDefinitions; checkScaladoc")
+addCommandAlias("checks", "; guards/test; checkSourceRules; checkImportSeam; checkDefinitions; checkScaladoc; checkTestsJars")
 
 // The demonstration's runnable JAR, demo/target/aiace.jar, with the page linked into it first (AIACE D_0040, AIACE D_0205).
 addCommandAlias("dist", "; buildUi; demo/assembly")

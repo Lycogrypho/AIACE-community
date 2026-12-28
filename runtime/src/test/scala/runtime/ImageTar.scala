@@ -8,6 +8,8 @@ import scala.util.Using
 
 /** A container image as the tar Jib writes for this machine (AIACE F_0177): its manifest, its configuration, its layers.
  *
+ *  Published in aiace-runtime's tests JAR (classifier `tests`): its public signatures stay within a major version.
+ *
  *  @param tar the image's tar
  */
 final class ImageTar(tar: Path):
