@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/src/images/Banner.svg" alt="AIACE: a Greek warrior with shield and spear between the letters" width="660"/></p>
+
 # AIACE Community
 
 [![CI](https://github.com/Lycogrypho/AIACE-community/actions/workflows/ci.yml/badge.svg)](https://github.com/Lycogrypho/AIACE-community/actions/workflows/ci.yml)
@@ -263,4 +265,5 @@ see [`NOTICE`](NOTICE), and [`LICENSE-APACHE`](LICENSE-APACHE) for the Apache Li
   and repository guards.
 - The libraries the JAR bundles, each with its licence and notice in [`NOTICE`](NOTICE): the Scala 3 runtime,
   Scala.js, upickle, Laminar, sqlite-jdbc, H2 and plotly.js; ScalaTest for the tests.
-- There is no logo or banner yet.
+- The banner and the logos in [`docs/src/images`](docs/src/images) are the author's; their lettering is Manfred Klein's
+  font Sigismundo di Fanti, converted to outlines.
