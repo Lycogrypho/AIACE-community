@@ -70,6 +70,28 @@ class RecorderSpec extends AnyFlatSpec:
     s.close()
   }
 
+  it should "wait at its stop for a slow database that goes on writing (F_0046)" in {
+    val s = store()
+    // Writes of 50 ms each, 70 of them: together past the stop's wait, each a sixtieth of it. They reach no disk: on a
+    // loaded machine one SQLite commit took more than a second.
+    val events = java.util.concurrent.atomic.AtomicInteger()
+    val ended  = java.util.concurrent.atomic.AtomicBoolean()
+    val slow   = new RunStore:
+      export s.{append as _, event as _, endRun as _, *}
+      def append(run: Long, samples: Vector[runtime.SampleRow]): Either[StoreFailure, Unit] = Right(())
+      def event(run: Long, cycle: Long, e: Event): Either[StoreFailure, Unit] =
+        Thread.sleep(50)
+        events.incrementAndGet()
+        Right(())
+      def endRun(run: Long): Either[StoreFailure, Unit] = Right(ended.set(true))
+    val rec = Recorder(slow, flushMillis = 60000, stopWait = 3000)
+    rec.start(Fixtures.simulation()).fold(f => fail(f.toString), identity)
+    (1 to 70).foreach(i => rec.event(Event(EventSource.User, "mv", "x", ujson.Null), i.toLong))
+    val stopped = rec.stop()
+    val (written, closed) = (events.get, ended.get)
+    assert(stopped == Right(()) && written == 70 && closed, (stopped, written, closed))
+    s.close()
+  }
   it should "never throw at the run's thread while it is being stopped (AIACE F_0094)" in {
     // The race of AIACE F_0094: the writer shut down while the run still handed it cycles and events. Stopped from the test's
     // thread while another feeds it, repeatedly; any throwable on the feeding thread fails the test.

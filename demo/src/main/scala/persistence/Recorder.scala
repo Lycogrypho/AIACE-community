@@ -20,7 +20,8 @@ import scala.util.Try
  *  @param batchCycles cycles per transaction, at most
  *  @param flushMillis the longest a cycle waits to be written
  *  @param maxBacklog  the most cycles queued and not yet taken to be written (a batch being written is not queued)
- *  @param stopWait    how long `stop` waits for the last writes, and then for the writer, in milliseconds
+ *  @param stopWait    the longest `stop` waits without a queued write finishing, in milliseconds: a slow database that goes
+ *                     on writing is waited for to the end, one that is stuck is not (F_0046)
  */
 final class Recorder(store: RunStore, batchCycles: Int = 100, flushMillis: Long = 1000, maxBacklog: Int = 20000,
                      stopWait: Long = 10000):
@@ -35,6 +36,8 @@ final class Recorder(store: RunStore, batchCycles: Int = 100, flushMillis: Long 
   private var dropped           = 0L
   @volatile private var current = Option.empty[(Long, Vector[(String, String)])]
   @volatile private var failure = Option.empty[StoreFailure]
+  // The writer's finished tasks: only its thread changes it, `stop` reads it.
+  @volatile private var written = 0L
 
   /** The run being recorded, if any. */
   def run: Option[Long] = current.map(_._1)
@@ -57,7 +60,7 @@ final class Recorder(store: RunStore, batchCycles: Int = 100, flushMillis: Long 
     store.startRun(meta, variables).map { id =>
       val run = (id, variables.map(v => (v.name, v.kind)))
       current = Some(run)
-      writer.scheduleAtFixedRate(() => flush(Some(run)), flushMillis, flushMillis, TimeUnit.MILLISECONDS)
+      writer.scheduleAtFixedRate(counted(flush(Some(run))), flushMillis, flushMillis, TimeUnit.MILLISECONDS)
       id
     }
 
@@ -84,7 +87,7 @@ final class Recorder(store: RunStore, batchCycles: Int = 100, flushMillis: Long 
     if lost > 0 then failure = Some(StoreFailure.Behind(s"the database falls behind the run: $lost cycles not recorded"))
     c.events.foreach(event(_, c.cycle))
     // The run captured when queued: a flush that ran after the detach read no run and dropped its batch (AIACE F_0094).
-    if full then hand(() => flush(Some((id, vars))))
+    if full then hand(flush(Some((id, vars))))
   }
 
   /** Queues an event.
@@ -93,7 +96,7 @@ final class Recorder(store: RunStore, batchCycles: Int = 100, flushMillis: Long 
    *  @param cycle the cycle it preceded or happened in
    */
   def event(e: Event, cycle: Long): Unit = current.foreach { (id, _) =>
-    hand(() => store.event(id, cycle, e).left.foreach(f => failure = Some(f)))
+    hand(store.event(id, cycle, e).left.foreach(f => failure = Some(f)))
   }
 
   /** Queues a model the run's controller identified, swapped in or updated (AIACE Q39, AIACE F_0103).
@@ -104,13 +107,16 @@ final class Recorder(store: RunStore, batchCycles: Int = 100, flushMillis: Long 
    *  @param quality      its quality, if the controller measured one
    */
   def model(cycle: Long, controllerId: String, json: ujson.Value, quality: Option[Double]): Unit = current.foreach { (id, _) =>
-    hand(() => store.model(id, cycle, controllerId, json, quality).left.foreach(f => failure = Some(f)))
+    hand(store.model(id, cycle, controllerId, json, quality).left.foreach(f => failure = Some(f)))
   }
+
+  /** A task of the writer's, counted when it ends. */
+  private def counted(body: => Unit): Runnable = () => try body finally written += 1
 
   /** Hands a task to the writer. One arriving while the recorder stops is dropped: it would be written after the run
    *  ended, and it must never throw at the run's thread - the run halted (AIACE F_0094). */
-  private def hand(task: Runnable): Unit =
-    Try(writer.execute(task)).failed.foreach {
+  private def hand(task: => Unit): Unit =
+    Try(writer.execute(counted(task))).failed.foreach {
       case _: java.util.concurrent.RejectedExecutionException => ()
       case other                                             => throw other
     }
@@ -133,11 +139,18 @@ final class Recorder(store: RunStore, batchCycles: Int = 100, flushMillis: Long 
     // Detached first, so nothing new is queued for a writer about to shut down (AIACE F_0094).
     val run = current
     current = None
-    val ended = Try(writer.submit(() => { flush(run); run.map((id, _) => store.endRun(id)) }).get(stopWait, TimeUnit.MILLISECONDS)) // get-ok: a Future's get, bounded
+    val last = writer.submit(() => { flush(run); run.map((id, _) => store.endRun(id)) })
+    // What is queued still runs, nothing after it. The writer waited for, so the store is not closed under a write still
+    // running (AIACE F_0140): as long as it goes on finishing writes, since the queue, now closed, comes to an end.
     writer.shutdown()
-    // The writer waited for, so the store is not closed under a flush still running (AIACE F_0140).
-    Try(writer.awaitTermination(stopWait, TimeUnit.MILLISECONDS))
-    failure.toLeft(()).flatMap { _ =>
-      ended.fold(e => Left(StoreFailure.Behind(s"the last writes did not finish within $stopWait ms: $e")),
-                 _.getOrElse(Right(())))
-    }
+    @annotation.tailrec
+    def finished(seen: Long): Boolean =
+      if writer.awaitTermination(stopWait, TimeUnit.MILLISECONDS) then true
+      else
+        val now = written
+        now != seen && finished(now)
+    val ended =
+      if Try(finished(written)).getOrElse(false) then
+        Try(last.get()).fold(e => Left(StoreFailure.Behind(s"the last writes failed: $e")), _.getOrElse(Right(()))) // get-ok: a finished Future's
+      else Left(StoreFailure.Behind(s"the last writes did not finish: none ended within $stopWait ms"))
+    failure.toLeft(()).flatMap(_ => ended)
