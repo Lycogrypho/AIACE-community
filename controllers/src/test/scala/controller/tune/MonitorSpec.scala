@@ -55,7 +55,7 @@ class MonitorSpec extends AnyFlatSpec:
     assert(next.size == 2 && next(1).isInstanceOf[Verdict.Degraded], "the excuse ends with its window")
   }
 
-  it should "keep no sample of a window already excused, counting its cycles still (AIACE F_0231)" in {
+  it should "keep no sample of a window already excused, counting its cycles still" in {
     val start = Monitor().promised(Promise(0.1, model, tuned))
     val after = Vector(Some(cycle(0.7, pump = 100)), Some(cycle(0.7)), Some(cycle(0.7))).foldLeft(start) { (m, s) =>
       m.observe(s.toRight("no values"), None, Some(model), tuned, cvs, mvs, settings, score)._1
@@ -92,7 +92,7 @@ class MonitorSpec extends AnyFlatSpec:
            Right(Vector(0.5, Double.PositiveInfinity)))
     assert(Monitor.sample(cvs, mvs, pv, Values.empty, Values.of("P1" -> 60), Map("FT2" -> 0.4)).map(_.sp) ==
            Right(Vector(0.4, Double.PositiveInfinity)), "the configuration's setpoint where the cycle gives none")
-    // AIACE F_0225: a value not finite is none - the configuration's takes its place; a setpoint is never infinite.
+    // A value not finite is none - the configuration's takes its place; a setpoint is never infinite.
     val p1 = Values.of("P1" -> 60)
     assert(Monitor.sample(cvs, mvs, pv, Values.of("FT2" -> Double.NaN), p1, Map("FT2" -> 0.4)).map(_.sp) ==
            Right(Vector(0.4, Double.PositiveInfinity)), "a NaN setpoint falls back on the configuration's")

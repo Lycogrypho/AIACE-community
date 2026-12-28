@@ -42,7 +42,7 @@ class SourceRulesSpec extends AnyFlatSpec:
     assert(rules("val s = s\"value ${o.get}\"\n").size == 1)
   }
 
-  it should "flag the f interpolator, which formats in the machine's locale (AIACE F_0195)" in {
+  it should "flag the f interpolator, which formats in the machine's locale" in {
     assert(rules("val s = f\"gain $g%.4g\"\n") == Vector(rules("val t = f\"\"\"x $y%.2f\"\"\"\n").head))
     assert(rules("val s = f\"gain $g%.4g\"\n").exists(_.contains("Locale.ROOT")))
     assert(rules("val s = String.format(java.util.Locale.ROOT, \"%.4g\", g)\nval buf\"x\" = 1\nval s = s\"f\"\n").isEmpty)
@@ -56,7 +56,7 @@ class SourceRulesSpec extends AnyFlatSpec:
     assert(test("// assume(sys.env.contains(\"X\"))\n").isEmpty)
   }
 
-  it should "follow an assert or assume across lines and into its later argument lists (AIACE F_0102)" in {
+  it should "follow an assert or assume across lines and into its later argument lists" in {
     def test(text: String) = SourceRules.testViolations("XSpec.scala", text)
     val split = test("val a = 1\nassume(\n  sys.env.contains(\"X\"),\n  \"set X\")\n")
     assert(split.map(_.line) == Vector(2), split)
@@ -64,7 +64,7 @@ class SourceRulesSpec extends AnyFlatSpec:
     assert(test("assert(a == 1)\nval wanted: Boolean = sys.env.contains(\"X\")\n").isEmpty)
   }
 
-  it should "refuse the environment bound whole to a name, which an assert would then print unseen (AIACE F_0102)" in {
+  it should "refuse the environment bound whole to a name, which an assert would then print unseen" in {
     def test(text: String) = SourceRules.testViolations("XSpec.scala", text).map(_.line)
     assert(test("val env = sys.env\nassume(env.contains(\"X\"))\n") == Vector(1))
     assert(test("private lazy val props: Map[String, String] = sys.props.toMap\n") == Vector(1))

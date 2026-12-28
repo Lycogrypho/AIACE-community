@@ -61,7 +61,7 @@ final class Api(session: Session, host: String = "127.0.0.1", port: Int = Api.De
     Api.limitRequestTime()
     val server = HttpServer.create(InetSocketAddress(host, port), 0)
     // Bounded: a stream holds its thread for life, and at most `maxStreams` are served; the rest answer in
-    // milliseconds, waiting in the pool's queue when every thread is busy (AIACE F_0100).
+    // milliseconds, waiting in the pool's queue when every thread is busy.
     val pool = Hardening.pool(maxStreams + Api.FreeThreads, "aiace-http")
     server.setExecutor(pool)
     val data = Vector(
@@ -148,7 +148,7 @@ final class Api(session: Session, host: String = "127.0.0.1", port: Int = Api.De
   }
 
   private def streamHandler(exchange: HttpExchange): Unit = only("GET", exchange) {
-    // Reserved before the headers go out, so a client that has its 200 has its place (AIACE F_0100).
+    // Reserved before the headers go out, so a client that has its 200 has its place.
     if streams.incrementAndGet() > maxStreams then
       streams.decrementAndGet()
       Api.json(exchange, 503, Api.error(s"at most $maxStreams streams at once: close another page of this run"))
@@ -208,7 +208,7 @@ final class Api(session: Session, host: String = "127.0.0.1", port: Int = Api.De
     Api.body(exchange, Api.MaxScenarioBytes) match
       case None => Api.json(exchange, 413, Api.error(s"a scenario is at most ${Api.MaxScenarioBytes} bytes"))
       case Some(text) =>
-        // `?save=<file name>` saves it into the library too (AIACE F_0153).
+        // `?save=<file name>` saves it into the library too.
         val save = Option(exchange.getRequestURI.getRawQuery).getOrElse("").split('&').collectFirst {
           case q if q.startsWith("save=") =>
             Try(URLDecoder.decode(q.drop(5), StandardCharsets.UTF_8)).getOrElse(q.drop(5))

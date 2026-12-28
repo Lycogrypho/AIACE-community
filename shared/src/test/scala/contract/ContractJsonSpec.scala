@@ -4,7 +4,7 @@ package contract
 import org.scalatest.flatspec.AnyFlatSpec
 import upickle.default.{read, write, ReadWriter}
 
-/** Everything the server sends the browser survives the trip through JSON (AIACE Q2, AIACE Q24). */
+/** Everything the server sends the browser survives the trip through JSON. */
 class ContractJsonSpec extends AnyFlatSpec:
 
   private def roundTrip[A: ReadWriter](a: A): Boolean = read[A](write(a)) == a

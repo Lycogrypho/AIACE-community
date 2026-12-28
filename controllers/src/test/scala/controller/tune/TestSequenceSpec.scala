@@ -14,7 +14,7 @@ class TestSequenceSpec extends AnyFlatSpec:
     CvDescriptor("T", "C", ValueRange(0, 100), CvKind.Within, Map("T" -> 1.0)))
   private val sp = Values(Map("FT2" -> 0.5, "FT1" -> 7.9, "dP" -> 1.8, "T.lower" -> 20.0, "T.upper" -> 30.0))
 
-  "The edge's test sequence" should "hold every reference at its value, then step each setpoint CV up, down and back (AIACE F_0172)" in {
+  "The edge's test sequence" should "hold every reference at its value, then step each setpoint CV up, down and back" in {
     val s = TestSequence.of(cvs, sp, fraction = 0.05, hold = 60).fold(fail(_), identity)
     assert(s.cycles == 60 * (1 + 3 * 2) && s.offsets.isEmpty)
     val start = s.setpoints.filter(_.cycle == 0).map(p => p.cv -> p.value).toMap
@@ -35,7 +35,7 @@ class TestSequenceSpec extends AnyFlatSpec:
     assert(TestSequence.of(cvs, sp, 0.0, 10).isLeft && TestSequence.of(cvs, sp, 0.05, 0).isLeft)
   }
 
-  "Self-started autotuning" should "follow its flags, and wait while adaptation is not allowed (AIACE decision E5)" in {
+  "Self-started autotuning" should "follow its flags, and wait while adaptation is not allowed" in {
     val s = AutotuneSettings(10, ScoreWeights(1, 0.1, 100, 0.5, 0.5), afterLearn = true, afterSwap = false)
     assert(s.selfStarted(identified = true, swapped = false, adaptation = true))
     assert(!s.selfStarted(identified = true, swapped = false, adaptation = false))

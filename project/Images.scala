@@ -4,7 +4,7 @@ import com.google.cloud.tools.jib.api.buildplan.{AbsoluteUnixPath, FileEntriesLa
 import java.nio.file.{Files, Path}
 import scala.collection.JavaConverters._
 
-/** The container images (AIACE F_0177, AIACE DesignNotes 13.9), built by Google's Jib library inside sbt: no Docker daemon, no
+/** The container images, built by Google's Jib library inside sbt: no Docker daemon, no
  *  Dockerfile. The application's own JARs and its dependencies' are separate files in separate layers - the LGPL ones
  *  among them stay replaceable - on Eclipse Temurin's Java 25 runtime.
  */
@@ -14,7 +14,7 @@ object Images {
    *  bumped by hand, as a library is. */
   val Base = "eclipse-temurin:25-jre@sha256:daac5882d913911e9e6a8636545b89fa774963a97a2f18f57825d288246ff15a"
 
-  /** What the registry build is made for: edge boxes are often ARM64 (AIACE decision G4). */
+  /** What the registry build is made for. */
   val Platforms: Seq[Platform] = Seq(new Platform("amd64", "linux"), new Platform("arm64", "linux"))
 
   /** The local build's platform: a tar holds one. */
@@ -37,7 +37,7 @@ object Images {
                         env: Map[String, String], data: Option[String])
 
   /** The JVM's options in every image: the warnings JDK 25 prints for the native libraries and Scala's LazyVals
-   *  silenced, as the jpackage launcher's (AIACE D_0042). */
+   *  silenced, as the jpackage launcher's. */
   val JavaOptions: Seq[String] = Seq("--enable-native-access=ALL-UNNAMED", "--sun-misc-unsafe-memory-access=allow")
 
   /** The image built and handed to `to`: its digest.
@@ -45,7 +45,7 @@ object Images {
    *  @param spec      the image
    *  @param app       the application's own JARs
    *  @param libs      its dependencies' JARs
-   *  @param labels    labels beside the title and the source (the licence among them, AIACE D_0204)
+   *  @param labels    labels beside the title and the source (the licence among them)
    *  @param platforms what it is made for
    *  @param to        where it goes: a tar or a registry
    */

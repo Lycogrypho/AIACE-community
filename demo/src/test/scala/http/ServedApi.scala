@@ -18,8 +18,8 @@ trait ServedApi extends BeforeAndAfterAll:
   this: Suite =>
 
   // Only a bound on a hang: a request answers in milliseconds, but the first to a cold server timed out at 5 s once,
-  // with the autotuning suites saturating the CPU in parallel (2026-11-15). The connection waits as long (F_0041, AIACE
-  // F_0257): a connect timer starved on a saturated CPU fires after the connection is made, reported as "request timed
+  // with the autotuning suites saturating the CPU in parallel (2026-11-15). The connection waits as long
+  // (F_0041): a connect timer starved on a saturated CPU fires after the connection is made, reported as "request timed
   // out". Declared above `client`: a trait's vals initialise in order.
   protected val Patience = Duration.ofSeconds(30)
 

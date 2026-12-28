@@ -13,7 +13,7 @@ class StepResponseSpec extends AnyFlatSpec:
   // y[k] = a y[k-1] + b u[k-nk]: steady gain b / (1 - a).
   private def first(a: Double, b: Double, nk: Int) = ArxModel(ArxMimoModel(Vector(matrix(1, 1, a)), Vector(matrix(1, 1, b))), nk)
 
-  "A step response" should "start at rest and answer first at the delay (AIACE F_0111)" in {
+  "A step response" should "start at rest and answer first at the delay" in {
     val r = StepResponse.of(first(0.5, 0.5, 2), 0, 6).map(_(0))
     assert(r.size == 7 && r.take(2).forall(_ == 0.0))
     assert(r(2) == 0.5 && r(3) == 0.75 && r(4) == 0.875)

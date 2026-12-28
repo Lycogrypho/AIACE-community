@@ -5,7 +5,7 @@ import org.scalatest.flatspec.AnyFlatSpec
 
 class ControllersSpec extends AnyFlatSpec:
 
-  "A configuration file" should "be refused with every failure, and without a parameter set (AIACE F_0166)" in {
+  "A configuration file" should "be refused with every failure, and without a parameter set" in {
     val noSet = """{"contract": "2.0", "controllers": [{"name": "x", "kind": "hold", "kindVersion": 1, "ts": 1,
                   |"inputs": [], "cvs": [], "outputs": [{"alias": "P1", "unit": "%"}]}]}""".stripMargin
     assert(Controllers.read(noSet).left.exists(_.map(_.message).exists(_.contains("parameterSet"))))

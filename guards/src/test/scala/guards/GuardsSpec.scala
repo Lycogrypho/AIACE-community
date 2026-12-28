@@ -56,7 +56,7 @@ class GuardsSpec extends AnyFlatSpec:
     assert(refused.left.exists(r => r.contains("manual-intervention") && r.contains("FCV9")), refused)
   }
 
-  it should "hold the open controllers' file to configure its kinds and to be shipped (AIACE F_0166, AIACE F_0201)" in {
+  it should "hold the open controllers' file to configure its kinds and to be shipped" in {
     val dir  = "demo/src/main/resources"
     val good = plantmodel.PlantModels.text("uf-test").fold(f => fail(f.mkString), identity)
     val rest = Seq(s"$dir/plantmodel/uf-test.json" -> good, s"$dir/plantmodel/uf-test.svg" -> "")

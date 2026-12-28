@@ -54,7 +54,7 @@ enum Command:
   /** A parameter of the plant model or of the controller, during the run. */
   case SetParameter(target: ParameterTarget, name: String, value: ParameterValue)
   /** Several parameters at once, judged and applied together: a set valid as a whole may pass through invalid
-   *  intermediate sets one value at a time (autotuning's Np and Nc). */
+   *  intermediate sets one value at a time (a tuning found by autotuning). */
   case SetParameters(target: ParameterTarget, values: Map[String, ParameterValue])
 
 /** Whose parameter a [[Command.SetParameter]] changes: `plant.` or `controller.` in a scenario. */
@@ -246,7 +246,7 @@ final case class Simulation private (kind: PlantModelKind, plant: PlantModel, co
         val refused = values.toVector.flatMap { (n, v) =>
           cvs.find(_.references.contains(n)).toRight(CommandFailure.UnknownVariable(n)).flatMap(cv => inRange(n, v, cv.range)).left.toOption
         }
-        // By reference - a band's two limits are two (AIACE F_0162) - in the CVs' order, so that the event reads the same
+        // By reference - a band's two limits are two - in the CVs' order, so that the event reads the same
         // whatever order the batch came in.
         val set = cvs.flatMap(_.references).filter(values.contains).map(n => n -> values(n))
         refused match
@@ -302,8 +302,7 @@ final case class Simulation private (kind: PlantModelKind, plant: PlantModel, co
       case Command.SetParameters(target, vs)  => parameters(target, vs, source)
 
   /** Parameters set together: each value checked by its spec, then - for the controller - the whole set by the
-   *  controller itself, which alone knows its constraints across parameters (Nc above Np had been kept and
-   *  silently ignored).
+   *  controller itself, which alone knows its constraints across parameters.
    */
   private def parameters(target: ParameterTarget, values: Map[String, ParameterValue],
                          source: EventSource): Either[CommandFailure, (Simulation, Event)] =
@@ -371,7 +370,7 @@ object Simulation:
                                  controllerParameters: ParameterValues, commanded: Option[Values] = None,
                                  raised: Set[String] = Set.empty, adaptation: Boolean = true,
                                  excitation: Boolean = true, manualMvs: Set[String] = Set.empty): Simulation =
-    // A document's commanded MVs (AIACE F_0089); without them, what the station would command at rest.
+    // A document's commanded MVs; without them, what the station would command at rest.
     val target = commanded.getOrElse(if station == Station.Manual then manual else applied)
     Simulation(kind, plant, controller, controllerId, settings, cycle, phase, station, mode, applied, target, manual,
                sp, offsets, plantParameters, controllerSchema, controllerParameters, raised, Vector.empty, adaptation, excitation,

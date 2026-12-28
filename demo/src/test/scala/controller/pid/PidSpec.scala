@@ -57,7 +57,7 @@ class PidSpec extends AnyFlatSpec:
     assert(midRanged, mv(after.last, "FCV2"))
   }
 
-  it should "track the Quickstart's FT2 step on the tuning autotuning applies after Learn, as the page runs it (AIACE F_0255)" in {
+  it should "track the Quickstart's FT2 step on the tuning autotuning applies after Learn, as the page runs it" in {
     // The page's session autotunes from the cycle the model is identified on, Learn going on meanwhile.
     val learning = run(bound(), Command.SetMode(Mode.Learn))
     val at       = Fixtures.runCycles(learning, 700)._2.indexWhere(_.events.exists(_.kind == "model-identified"))
@@ -89,7 +89,7 @@ class PidSpec extends AnyFlatSpec:
     assert(bumpless, jumps)
   }
 
-  it should "leave an MV in manual to the operator, its loops tracking it, the others controlling, and take it back bumplessly (AIACE F_0032)" in {
+  it should "leave an MV in manual to the operator, its loops tracking it, the others controlling, and take it back bumplessly" in {
     val (held, cs) = Fixtures.runCycles(run(learnt, Command.SetMvStation("FCV2", Station.Manual), Command.SetManualMv("FCV2", 80)), 150)
     val tail = cs.takeRight(20)
     val operator = tail.forall(c => math.abs(mv(c, "FCV2") - 80) < 1e-9)
@@ -106,7 +106,7 @@ class PidSpec extends AnyFlatSpec:
     assert(jump < 0.5, jump)
   }
 
-  it should "refuse to Learn with an MV in manual, saying which (AIACE F_0032)" in {
+  it should "refuse to Learn with an MV in manual, saying which" in {
     val (_, cs) = Fixtures.runCycles(run(bound(), Command.SetMvStation("P1", Station.Manual), Command.SetMode(Mode.Learn)), 10)
     val refused = cs.forall(c => c.proposed == c.applied && c.status.exists(_.message.contains("P1")))
     assert(refused, cs.last.status)
@@ -139,7 +139,7 @@ class PidSpec extends AnyFlatSpec:
     assert(back, cv(released.last, "FT2"))
   }
 
-  it should "meet a setpoint through a dead-band, settled rather than cycling against it (AIACE F_0164)" in {
+  it should "meet a setpoint through a dead-band, settled rather than cycling against it" in {
     val pid = controller(learnt)
     val banded = pid.copy(mvs = pid.mvs.map(d => if d.name == "FCV2" then d.copy(deadBand = 0.5) else d))
     val (_, cs) = Fixtures.runCycles(run(learnt.withController(banded), Command.SetSetpoint("FT2", 0.52)), 300)
@@ -153,7 +153,7 @@ class PidSpec extends AnyFlatSpec:
     assert(late <= 5, moves.takeRight(100))
   }
 
-  it should "take new ranges, its model kept and its quality re-expressed (AIACE F_0164)" in {
+  it should "take new ranges, its model kept and its quality re-expressed" in {
     val pid = controller(learnt)
     val c1  = pid.withRanges(Map("P1" -> ValueRange(0, 90)), Map("FT2" -> ValueRange(0, 1))).fold(why => fail(why), identity)
     assert(c1.model.exists(m => pid.model.exists(_ eq m)) && c1.prepared.isEmpty)
@@ -163,7 +163,7 @@ class PidSpec extends AnyFlatSpec:
     assert(pid.withRanges(Map.empty, Map("XX" -> ValueRange(0, 1))).left.exists(_.contains("no CV XX")))
   }
 
-  it should "hold the applied MVs in Off, keep its model, and control again from them (AIACE F_0163)" in {
+  it should "hold the applied MVs in Off, keep its model, and control again from them" in {
     val (s1, off) = Fixtures.runCycles(run(learnt, Command.SetMode(Mode.Off)), 30)
     val holding = off.forall(c => c.proposed == c.applied && c.status.exists(_.phase == "off"))
     assert(holding, off.lastOption.map(c => (c.status, c.proposed, c.applied)))
@@ -173,7 +173,7 @@ class PidSpec extends AnyFlatSpec:
     assert(tracked, cv(back.last, "FT2"))
   }
 
-  it should "wait to start its step tests while excitation is not allowed (AIACE F_0163)" in {
+  it should "wait to start its step tests while excitation is not allowed" in {
     val s0 = run(bound(), Command.SetExcitation(false), parameter("learn_method", ParameterValue.Choice(LearnMethod.Steps.label)),
                  Command.SetMode(Mode.Learn))
     val (s1, waiting) = Fixtures.runCycles(s0, 20)
@@ -183,7 +183,7 @@ class PidSpec extends AnyFlatSpec:
     assert(going.exists(_.status.exists(_.message.contains("step test"))), going.flatMap(_.status).map(_.message).distinct.take(5))
   }
 
-  it should "make a within CV's override two loops, one per limit, choosing opposite candidates (AIACE F_0162)" in {
+  it should "make a within CV's override two loops, one per limit, choosing opposite candidates" in {
     val banded = config.copy(cvs = config.cvs.map(c => if c.name == "dP" then c.copy(kind = CvKind.Within) else c),
                              setpoints = config.setpoints - "dP" ++ Map(CvDescriptor.lowerOf("dP") -> 0.2, CvDescriptor.upperOf("dP") -> 1.8))
     assert(banded.problems.isEmpty, banded.problems)
@@ -255,7 +255,7 @@ class PidSpec extends AnyFlatSpec:
     events(cs, "model-identified").size == 1 && events(cs, "identification-refused").isEmpty &&
       cs.forall(c => cv(c, "dP") <= config.learnLimits("dP") + 0.02)
 
-  "The PID's Learn methods" should "identify a model by step tests, one MV at a time, and track the Quickstart's FT2 step on it (AIACE F_0114)" in {
+  "The PID's Learn methods" should "identify a model by step tests, one MV at a time, and track the Quickstart's FT2 step on it" in {
     val (s, cs) = learnBy(LearnMethod.Steps, 400)
     assert(learntWithin(cs), cs.flatMap(_.events))
     val stepping = cs.exists(_.status.exists(_.message.startsWith("step test")))
@@ -338,7 +338,7 @@ class PidSpec extends AnyFlatSpec:
   private def structured(s: Simulation, structure: Structure): Simulation =
     run(s, parameter("structure", ParameterValue.Choice(structure.label)))
 
-  "The PID's structures" should "each track the Quickstart's FT2 step on the learnt model (AIACE F_0115)" in {
+  "The PID's structures" should "each track the Quickstart's FT2 step on the learnt model" in {
     val results = Vector(Structure.Decoupled, Structure.MimoPi).map { st =>
       val (settled, _) = Fixtures.runCycles(structured(learnt, st), 100)
       val (_, after)   = Fixtures.runCycles(run(settled, Command.SetSetpoint("FT2", 0.6)), 400)
@@ -379,7 +379,7 @@ class PidSpec extends AnyFlatSpec:
     assert(kept, limited.takeRight(5).map(c => (cv(c, "dP"), turnOf(c))))
   }
 
-  it should "keep a loop whose MV is the operator's out of the multivariable PI: its error drives no other MV (AIACE F_0239)" in {
+  it should "keep a loop whose MV is the operator's out of the multivariable PI: its error drives no other MV" in {
     val (settled, _) = Fixtures.runCycles(structured(learnt, Structure.MimoPi), 100)
     val (_, cs) = Fixtures.runCycles(run(settled, Command.SetMvStation("FCV2", Station.Manual), Command.SetManualMv("FCV2", 80),
                                          Command.SetSetpoint("FT2", 0.6)), 300)
@@ -388,7 +388,7 @@ class PidSpec extends AnyFlatSpec:
     assert(ft1, tail.takeRight(3).map(c => (cv(c, "FT1"), mv(c, "FCV1"), mv(c, "P1"))))
   }
 
-  it should "hold, never propose NaN, when the multivariable PI's output is not finite (AIACE F_0239)" in {
+  it should "hold, never propose NaN, when the multivariable PI's output is not finite" in {
     val (settled, cs) = Fixtures.runCycles(structured(learnt, Structure.MimoPi), 5)
     val last = cs.lastOption.getOrElse(fail("no cycle"))
     val in   = StepInput(last.cycle + 1, last.transmitted, Values(last.sp.byName + ("FT2" -> Double.NaN)), last.applied,
@@ -401,7 +401,7 @@ class PidSpec extends AnyFlatSpec:
     assert(restorable, "the state kept is one a restore accepts")
   }
 
-  "A PID snapshot" should "be refused with a time-shared turn older than any turn lasts (AIACE F_0242)" in {
+  "A PID snapshot" should "be refused with a time-shared turn older than any turn lasts" in {
     val snap = controller(learnt).snapshot
     def restored(cycles: Double) =
       val v = ujson.read(ujson.write(snap))
@@ -411,7 +411,7 @@ class PidSpec extends AnyFlatSpec:
     assert(restored(4294967296.0).isLeft && restored(PidController.MaxShift.toDouble).isLeft)
   }
 
-  "The step tests" should "step an MV without a learning point around where it started, never ramp it (AIACE F_0129)" in {
+  "The step tests" should "step an MV without a learning point around where it started, never ramp it" in {
     val mvDs = config.mvs.flatMap(n => Fixtures.kind.mvs.find(_.name == n))
     val free = config.mvs.head
     val cfg  = config.copy(learnPoint = config.learnPoint - free)
@@ -432,7 +432,7 @@ class PidSpec extends AnyFlatSpec:
     assert(held, firstStage)
   }
 
-  "A Control cycle" should "keep its laws and coupling while the parameters and the model are the same, and rebuild them on a change (AIACE F_0141)" in {
+  "A Control cycle" should "keep its laws and coupling while the parameters and the model are the same, and rebuild them on a change" in {
     val (s1, _) = Fixtures.runCycles(structured(learnt, Structure.MimoPi), 1)
     val (s2, _) = Fixtures.runCycles(s1, 1)
     val first   = controller(s1).prepared
@@ -443,7 +443,7 @@ class PidSpec extends AnyFlatSpec:
     assert(rebuilt, "a parameter changed: prepared again")
   }
 
-  "The decoupled and multivariable structures" should "propose moves within the MVs' rate limits, as every loop does (AIACE F_0138)" in {
+  "The decoupled and multivariable structures" should "propose moves within the MVs' rate limits, as every loop does" in {
     val rates = config.mvs.flatMap(n => Fixtures.kind.mvs.find(_.name == n)).map(d => d.name -> d.rate)
     val faster = Vector(Structure.Decoupled, Structure.MimoPi).map { st =>
       val (_, cs) = Fixtures.runCycles(run(structured(learnt, st), Command.SetSetpoint("FT2", 0.7)), 30)
@@ -455,7 +455,7 @@ class PidSpec extends AnyFlatSpec:
     assert(faster.forall(_._2.isEmpty), faster.map((st, f) => (st, f.take(3))))
   }
 
-  it should "make the penttinen-koivo PI on a model whose delay is two cycles, as on one of one (AIACE F_0128)" in {
+  it should "make the penttinen-koivo PI on a model whose delay is two cycles, as on one of one" in {
     val m        = controller(learnt).model.getOrElse(fail("no model"))
     val delayed  = m.copy(arx = m.arx.map(_.copy(nk = 2)))
     val settings = kind.settings(ParameterValues(Map("structure" -> ParameterValue.Choice(Structure.MimoPi.label),
@@ -463,7 +463,7 @@ class PidSpec extends AnyFlatSpec:
     val once  = Structures.prepare(settings, config, Some(m))
     val twice = Structures.prepare(settings, config, Some(delayed))
     assert(once.isRight, once)
-    // The same experiment (AIACE decision B1) one cycle later: the first Markov parameter, read at the model's own delay,
+    // The same experiment one cycle later: the first Markov parameter, read at the model's own delay,
     // is the same.
     assert(twice == once, twice)
   }
@@ -507,7 +507,7 @@ class PidSpec extends AnyFlatSpec:
     Fixtures.runCycles(structured(run(s0, Command.EnterPhase("Process"), Command.SetStation(Station.Auto), Command.SetMode(Mode.Control)),
                                   structure), 300)._1
 
-  "The PID's Hybrid" should "re-learn by the PRBS when the window's error passes the threshold, then keep or swap the model (AIACE F_0116)" in {
+  "The PID's Hybrid" should "re-learn by the PRBS when the window's error passes the threshold, then keep or swap the model" in {
     val (_, cs) = Fixtures.runCycles(hybrid(unknownQuality(controller(learnt))), 260)
     val kinds = cs.flatMap(_.events).map(_.kind)
     assert(kinds.contains("relearning") && kinds.exists(k => k == "model-swapped" || k == "model-kept"), kinds.distinct)
@@ -519,7 +519,7 @@ class PidSpec extends AnyFlatSpec:
     assert(verdict.exists(_.status.exists(_.phase == PidController.Controlling)), verdict.map(_.status))
   }
 
-  it should "abandon a re-learning the operator interrupts with Manual, and return to Auto controlling (AIACE F_0127)" in {
+  it should "abandon a re-learning the operator interrupts with Manual, and return to Auto controlling" in {
     val s0      = hybrid(unknownQuality(controller(learnt)))
     val (_, cs) = Fixtures.runCycles(s0, 260)
     val start   = cs.indexWhere(_.events.exists(_.kind == "relearning"))
@@ -533,7 +533,7 @@ class PidSpec extends AnyFlatSpec:
     assert(controlling, back.head.status)
   }
 
-  it should "defer a re-learning while a CV is above its learning limit, never start one it would refuse (AIACE F_0139)" in {
+  it should "defer a re-learning while a CV is above its learning limit, never start one it would refuse" in {
     // The learning limit on dP below where the loop runs: every window would start a re-learning and have it refused.
     val low = PidKind(config.copy(learnLimits = config.learnLimits.map((n, v) => n -> (if n == "dP" then 0.05 else v))))
     val snap = ujson.copy(controller(learnt).snapshot)
@@ -547,7 +547,7 @@ class PidSpec extends AnyFlatSpec:
     assert(!started && deferred, cs.flatMap(_.status).map(_.message).distinct.take(5))
   }
 
-  it should "keep the model in force when a decoupled candidate's gains stray from it, and measure the kept model again (AIACE F_0125)" in {
+  it should "keep the model in force when a decoupled candidate's gains stray from it, and measure the kept model again" in {
     def verdict(structure: Structure): Cycle =
       val (_, cs) = Fixtures.runCycles(hybrid(strayed(controller(learnt), 3.0, structure)), 260)
       cs.find(_.events.exists(e => e.kind == "model-swapped" || e.kind == "model-kept"))
@@ -563,7 +563,7 @@ class PidSpec extends AnyFlatSpec:
     assert(!decentralised.events.exists(_.message.contains("strays")), decentralised.events)
   }
 
-  it should "re-learn by steps of hybrid_amplitude, not of learn_amplitude (AIACE F_0130)" in {
+  it should "re-learn by steps of hybrid_amplitude, not of learn_amplitude" in {
     val (steps, _) = learnBy(LearnMethod.Steps, 400)
     val (_, cs)    = Fixtures.runCycles(hybrid(unknownQuality(controller(steps))), 400)
     val first      = cs.indexWhere(_.status.exists(_.message.startsWith("re-learning by steps")))
@@ -591,7 +591,7 @@ class PidSpec extends AnyFlatSpec:
     assert(said && !ultimate.flatMap(_.events).exists(_.kind == "relearning"), ultimate.last.status)
   }
 
-  "The PID's autotuning" should "search the closed-loop times on the identified model within its budget, never returning worse (AIACE F_0116)" in {
+  "The PID's autotuning" should "search the closed-loop times on the identified model within its budget, never returning worse" in {
     val ctl      = controller(learnt)
     val settings = ctl.autotuneSettings(ParameterValues.empty).copy(evaluations = 8)
     val found    = ctl.autotune(ParameterValues.empty, testkit.Rig.tuningTest, 0.005, 0L, settings).fold(e => fail(e), identity)
@@ -658,7 +658,7 @@ class PidSpec extends AnyFlatSpec:
     assert(PidModel.pairing(gain, config).left.exists(_.contains("negative relative gain")))
   }
 
-  it should "write and read an ultimate-point model whole, and refuse one short of a pair (AIACE F_0114)" in {
+  it should "write and read an ultimate-point model whole, and refuse one short of a pair" in {
     val m = PidModel.ultimate(config.pairs.map((c, v) => PairUltimate(c, v, 100.0, 2.0, -1.0)))
     assert(PidModel.read(ujson.read(PidModel.write(m).render()), config) == Right(m))
     val short = PidModel.write(m.copy(ultimates = m.ultimates.drop(1)))

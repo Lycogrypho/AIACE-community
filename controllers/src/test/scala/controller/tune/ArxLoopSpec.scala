@@ -26,7 +26,7 @@ class ArxLoopSpec extends AnyFlatSpec:
 
   private val zeros = Vector.fill(n)(Vector(0.0))
 
-  "The closed loop" should "move the model from where the loop starts as its step response (AIACE Q18)" in {
+  "The closed loop" should "move the model from where the loop starts as its step response" in {
     val t        = run(zeros, 0, Vector.fill(n)(0.0))
     val response = StepResponse.of(model, 0, n).map(_(0))
     assert(!t.failed && t.y.size == n + 1 && t.u.forall(_ == Vector(51.0)))

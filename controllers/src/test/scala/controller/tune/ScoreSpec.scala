@@ -20,7 +20,7 @@ class ScoreSpec extends AnyFlatSpec:
   private val step = Trajectory(Vector(0.0, 6, 5, 5, 5).map(Vector(_)), Vector.fill(5)(Vector(50.0)),
                                 Vector(0.0, 5, 5, 5, 5).map(Vector(_)), failed = false)
 
-  "The score" should "be infinite for a failed or empty trajectory (AIACE Q18)" in {
+  "The score" should "be infinite for a failed or empty trajectory" in {
     assert(score(step.copy(failed = true), ScoreWeights(1, 1, 1, 1, 1)).isPosInfinity)
     assert(score(Trajectory(Vector.empty, Vector.empty, Vector.empty, failed = false), ScoreWeights(1, 1, 1, 1, 1)).isPosInfinity)
   }
@@ -30,7 +30,7 @@ class ScoreSpec extends AnyFlatSpec:
     assert(score(still, ScoreWeights(1, 1, 1, 1, 1)) == 0.0)
   }
 
-  it should "count tracking in units of the largest setpoint step, per cycle (AIACE F_0048)" in {
+  it should "count tracking in units of the largest setpoint step, per cycle" in {
     assert(near(score(step, none.copy(tracking = 1)), math.pow(1.0 / 5, 2) / 5))
   }
 
@@ -48,7 +48,7 @@ class ScoreSpec extends AnyFlatSpec:
     assert(score(over.copy(y = Vector.fill(3)(Vector(1.9))), none.copy(constraint = 1), Vector(hi)) == 0.0)
   }
 
-  it should "count a within CV's excess outside its band, on either side, from its two references (AIACE F_0162)" in {
+  it should "count a within CV's excess outside its band, on either side, from its two references" in {
     val band = CvDescriptor("W", "", ValueRange(0, 4), CvKind.Within, Map("W" -> 1.0))
     // The band 1..3 (W.lower, W.upper): 0.4 above it, 0.4 below it - a tenth of the range either way - or inside.
     def held(y: Double) = Trajectory(Vector.fill(3)(Vector(y)), Vector.fill(3)(Vector(50.0)), Vector.fill(3)(Vector(1.0, 3.0)), failed = false)

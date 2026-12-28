@@ -16,7 +16,7 @@ class SearchSpec extends AnyFlatSpec:
     assert(near, found)
   }
 
-  it should "stop at the next evaluation once its thread is interrupted, not run out its budget (AIACE F_0135)" in {
+  it should "stop at the next evaluation once its thread is interrupted, not run out its budget" in {
     val calls = AtomicInteger(0)
     val f: Vector[Double] => Double = x =>
       if calls.incrementAndGet() == 3 then Thread.currentThread.interrupt()
@@ -27,7 +27,7 @@ class SearchSpec extends AnyFlatSpec:
     assert(calls.get <= 3, calls.get)
   }
 
-  "Bayesian optimisation" should "come near a quadratic's minimum in its whole budget, the same for a seed (AIACE F_0191)" in {
+  "Bayesian optimisation" should "come near a quadratic's minimum in its whole budget, the same for a seed" in {
     def run(seed: Long) = Search.run(vars, Vector(1.5, -1.5), x => x.map(v => (v - 0.25) * (v - 0.25)).sum, 30, SearchMethod.Bayesian, seed)
     val found = run(3L)
     val near  = found.exists((x, value, evaluations, converged) => value < 0.01 && evaluations == 30 && !converged)

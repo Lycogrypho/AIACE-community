@@ -13,7 +13,7 @@ class RunStoreSpec extends AnyFlatSpec:
   private def dir = Files.createTempDirectory("aiace-db")
   private def file(engine: Engine) = dir.resolve(if engine == Engine.Sqlite then "t.sqlite" else "t")
   private def store(engine: Engine, path: Path) = RunStore.open(engine, path).fold(f => fail(f.toString), identity)
-  // The driver given, as the store does: DriverManager refuses a driver another project's tests loaded (AIACE F_0170).
+  // The driver given, as the store does: DriverManager refuses a driver another project's tests loaded.
   private def connect(engine: Engine, path: Path) = RunStore.driver(engine).connect(RunStore.url(engine, path), java.util.Properties())
 
   private val meta = RunMeta("uf-test", None, """{"LpA": 1.0}""", 42L, 1.0)
@@ -23,7 +23,7 @@ class RunStoreSpec extends AnyFlatSpec:
     SampleRow(cycle, cycle + 1.0, "FCV2", 50.0 + cycle, Some(50.1 + cycle), "MV"),
     SampleRow(cycle, cycle + 1.0, "FT2", 0.123456789012345, Some(0.13), "PV"))
 
-  // FT2 is a PV and, as a CV, a setpoint of the same name: the case AIACE F_0066 measured mixed up.
+  // FT2 is a PV and, as a CV, a setpoint of the same name: the two were once mixed up.
   private val withSetpoint = variables :+ VariableRow("FT2", "SP", "m3/h", ValueRange(0, 2))
   private def withSp(cycle: Long) = Vector(
     SampleRow(cycle, cycle + 1.0, "FCV2", 50.0, Some(50.5), "MV"),
@@ -103,7 +103,7 @@ class RunStoreSpec extends AnyFlatSpec:
       assert(lines.lift(2).exists(_.startsWith("1,2.0,51.0,51.1,")))
     }
 
-    it should "keep a CV's setpoint apart from the PV of the same name, in the tables and the CSV (AIACE F_0066)" in {
+    it should "keep a CV's setpoint apart from the PV of the same name, in the tables and the CSV" in {
       val path = file(engine)
       val s    = store(engine, path)
       val run  = s.startRun(meta, withSetpoint).fold(f => fail(f.toString), identity)
@@ -118,7 +118,7 @@ class RunStoreSpec extends AnyFlatSpec:
       assert(lines.lift(1).contains("0,1.0,50.0,50.5,0.5,0.51,0.6"), lines)
     }
 
-    it should "migrate a database written before the kind column, telling its rows apart (AIACE F_0066)" in {
+    it should "migrate a database written before the kind column, telling its rows apart" in {
       val path = file(engine)
       oldSchema(engine, path)
       val s   = store(engine, path)
@@ -141,7 +141,7 @@ class RunStoreSpec extends AnyFlatSpec:
       s.close()
     }
 
-    it should "list a run's controller, cycles and first scenario (AIACE F_0034)" in {
+    it should "list a run's controller, cycles and first scenario" in {
       val s = store(engine, file(engine))
       val a = s.startRun(meta.copy(controllerId = Some("pid")), variables).fold(f => fail(f.toString), identity)
       val b = s.startRun(meta, variables).fold(f => fail(f.toString), identity)
@@ -154,7 +154,7 @@ class RunStoreSpec extends AnyFlatSpec:
                               RunSummary(b, listed(1).startedAt, "uf-test", None, 0, None)))
     }
 
-    it should "read chosen variables by cycle from the run's first, a setpoint apart from its PV (AIACE F_0034)" in {
+    it should "read chosen variables by cycle from the run's first, a setpoint apart from its PV" in {
       val s   = store(engine, file(engine))
       val run = s.startRun(meta, withSetpoint).fold(f => fail(f.toString), identity)
       assert(s.append(run, (3L to 5L).toVector.flatMap(withSp)).isRight)
@@ -166,7 +166,7 @@ class RunStoreSpec extends AnyFlatSpec:
       assert(series.values == Vector(Vector.fill(3)(Some(0.6)), Vector.fill(3)(Some(0.5))))
     }
 
-    it should "keep at most the points asked, one cycle in every n (AIACE F_0034)" in {
+    it should "keep at most the points asked, one cycle in every n" in {
       val s   = store(engine, file(engine))
       val run = s.startRun(meta, variables).fold(f => fail(f.toString), identity)
       assert(s.append(run, (0L until 25L).toVector.flatMap(samples)).isRight)
@@ -177,7 +177,7 @@ class RunStoreSpec extends AnyFlatSpec:
       assert(series.values == Vector(series.cycles.map(c => Some(50.0 + c))))
     }
 
-    it should "refuse a series of a run or a column that does not exist (AIACE F_0034)" in {
+    it should "refuse a series of a run or a column that does not exist" in {
       val s   = store(engine, file(engine))
       val run = s.startRun(meta, variables).fold(f => fail(f.toString), identity)
       val noRun    = s.series(run + 1, Vector("FCV2"), 10)
@@ -189,7 +189,7 @@ class RunStoreSpec extends AnyFlatSpec:
       assert(empty == Right(Vector.empty))
     }
 
-  "Opening a store" should "refuse a path the JDBC URL would read as settings, for either engine (AIACE F_0100)" in {
+  "Opening a store" should "refuse a path the JDBC URL would read as settings, for either engine" in {
     val d = Files.createTempDirectory("aiace-db")
     for engine <- Engine.values do
       // H2 runs the script named by INIT when it connects; the file name is the URL's tail.
@@ -202,7 +202,7 @@ class RunStoreSpec extends AnyFlatSpec:
     assert(Using.resource(Files.list(d))(_.count()) == 0L)
   }
 
-  "A run's CSV" should "list the cycles in order, however their samples were appended (AIACE F_0100)" in {
+  "A run's CSV" should "list the cycles in order, however their samples were appended" in {
     for engine <- Engine.values do
       val d = Files.createTempDirectory("aiace-db")
       val s = store(engine, d.resolve(if engine == Engine.Sqlite then "t.sqlite" else "t"))

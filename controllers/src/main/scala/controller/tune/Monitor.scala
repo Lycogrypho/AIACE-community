@@ -108,7 +108,7 @@ object Monitor:
   /** The margin of every kind shipped: a window 50 % worse than promised is degraded. */
   val Margin = 0.5
 
-  /** The window in prediction horizons, for a kind that has one (the last 10 times its horizon, in cycles). */
+  /** The window, in multiples of the time a kind's loops take to settle. */
   val Horizons = 10
 
   /** A cycle's sample, or the first value it lacks: every CV's, every MV's and every setpoint's, finite - a

@@ -39,7 +39,7 @@ object LearnSettings:
   def from(v: ParameterValues): LearnSettings =
     LearnSettings(v.number("learn_amplitude"), v.count("learn_bit"), v.count("learn_cycles"), v.number("learn_hysteresis"))
 
-/** Time-shared Hybrid's settings, from the parameters: both kinds' windows of control and re-learning.
+/** Time-shared Hybrid's settings, from the parameters: the windows of control and re-learning.
  *
  *  @param window    cycles of control between checks
  *  @param threshold the one-step error, fraction of range, above which a model of unknown quality is re-learnt
@@ -136,7 +136,7 @@ final case class ArxModel(arx: ArxMimoModel, nk: Int):
   def misfit(p: Int, m: Int): Option[String] =
     import ArxModel.{MaxDelay, MaxOrder}
     val fits = arx.a.forall(a => a.rows == p && a.cols == p) && arx.b.forall(b => b.rows == p && b.cols == m)
-    // An imported model is untrusted: a delay of 5000 built 15 000-state matrices on the first cycle (AIACE F_0131).
+    // An imported model is untrusted: a delay of 5000 built 15 000-state matrices on the first cycle.
     if nk < 1 || nk > MaxDelay then Some(s"the model's delay nk = $nk: Learn identifies 1 to $MaxDelay")
     else if na > MaxOrder || nb < 1 || nb > MaxOrder then
       Some(s"the model's orders na = $na, nb = $nb: Learn identifies na up to $MaxOrder and nb from 1 to $MaxOrder")
@@ -343,7 +343,7 @@ object Identification:
     if u.size < 10 then Left(s"too few cycles: ${records.size}") else relative(m, matrix(u), matrix(y), cvs)
 
   /** A model's free-run error over a whole window of records: its own outputs fed back, the recorded
-   *  inputs driving it - the worst CV's RMS as a fraction of its range. The test of a model used over a horizon: on
+   *  inputs driving it - the worst CV's RMS as a fraction of its range. The test of a model used over many cycles: on
    *  slow valves a model with the wrong gain still predicts one step from the step before.
    *
    *  @param m       the model

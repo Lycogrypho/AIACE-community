@@ -75,7 +75,7 @@ object Chart:
              Series(s"${cv.name} transmitted", cv.unit, cv.range, window.map(c => cv.value(c.transmitted)), "solid", 0.35,
                     s"cv:${cv.name}"))
     }
-    // One line per reference: a band's two limits are two (AIACE F_0162).
+    // One line per reference: a band's two limits are two.
     val sp = run.cvs.flatMap { cv =>
       cv.references.filter(r => window.exists(_.sp.get(r).isDefined)).map { r =>
         Series(if cv.kind == CvKind.Within then r else s"$r setpoint", cv.unit, cv.range, col(_.sp, r), "dash", 0.9,
@@ -143,7 +143,7 @@ object Chart:
         case ChartView.SmallMultiples =>
           val n = math.max(1, ts.map(_.axis).maxOption.getOrElse(1))
           // The x axis anchors to the first y axis by default, which here is the top row: it would be drawn across
-          // the second plot (AIACE F_0050). The last axis is the bottom row.
+          // the second plot. The last axis is the bottom row.
           layout("xaxis")("anchor") = axisName(n)
           (1 to n).foreach { k =>
             val top = 1.0 - (k - 1).toDouble / n

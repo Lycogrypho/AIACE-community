@@ -40,7 +40,7 @@ class AssemblySpec extends AnyFlatSpec:
       assert(missing.isEmpty, missing)
       // The page's title is written by hand in its HTML: it follows the one definition of the names.
       assert(text("aiace-ui/index.html").exists(_.contains(s"<title>${Aiace.name} - ${Aiace.title}</title>")))
-      // The licence, the Apache text the bundled libraries need, and the inventory (AIACE D_0204).
+      // The licence, the Apache text the bundled libraries need, and the inventory.
       assert(text("LICENSE").exists(_.contains("GNU General Public License")) && text("NOTICE").exists(_.startsWith("AIACE")))
       assert(text("LICENSE-APACHE").exists(_.contains("Apache License")))
       val drivers = text("META-INF/services/java.sql.Driver").getOrElse("")
@@ -63,13 +63,13 @@ class AssemblySpec extends AnyFlatSpec:
       val address = lines.collectFirst { case l if l.contains("serving http://") => l.substring(l.indexOf("http://")).takeWhile(!_.isWhitespace).stripSuffix(",") }
       info(s"measured: the JAR serves at ${address.getOrElse("-")}")
       assert(address.isDefined)
-      // The manifest's Enable-Native-Access (AIACE D_0042) silences sqlite-jdbc's native-library warning under java -jar.
+      // The manifest's Enable-Native-Access silences sqlite-jdbc's native-library warning under java -jar.
       assert(!lines.exists(_.contains("restricted method")), lines)
       val client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build()
       val state = address.map(a => client.send(HttpRequest.newBuilder(URI.create(a + "api/state")).timeout(Duration.ofSeconds(10)).GET().build(),
                                                HttpResponse.BodyHandlers.ofString()))
       assert(state.exists(r => r.statusCode == 200 && r.body.contains("uf-test")), state.map(_.statusCode))
-      // The kinds this build installs, no other (AIACE D_0205).
+      // The kinds this build installs, no other.
       val kinds = state.toVector.flatMap(r => ujson.read(r.body)("controllerKinds").arr.map(_("id").str))
       assert(kinds.contains("pid") && kinds.toSet == app.Controllers.kinds.keySet, kinds)
       val page = address.map(a => client.send(HttpRequest.newBuilder(URI.create(a)).timeout(Duration.ofSeconds(10)).GET().build(),

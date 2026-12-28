@@ -47,16 +47,16 @@ final class Session private (clock: Clock, store: Option[RunStore], library: Opt
     e => { events.add(e); recorder.foreach(r => r.event(e, current.fold(0L)(_.runner.current.cycle))) },
     f => failure = Some(f))
 
-  // Autotuning (AIACE F_0028, AIACE Q43): one search at a time, off the run's thread - the tuning in force keeps controlling.
+  // Autotuning: one search at a time, off the run's thread - the tuning in force keeps controlling.
   private val tuner = Executors.newSingleThreadExecutor { r =>
     val t = Thread(r, "aiace-autotune")
     t.setDaemon(true)
     t
   }
   private val tuning = AtomicBoolean(false)
-  // The performance monitor (AIACE F_0180): stepped on the run's thread, promised from the tuner's.
+  // The performance monitor: stepped on the run's thread, promised from the tuner's.
   private val monitor = java.util.concurrent.atomic.AtomicReference(Monitor())
-  // The search under way, if any: cancelled by Stop, a reset, an import or the session's close (AIACE F_0135).
+  // The search under way, if any: cancelled by Stop, a reset, an import or the session's close.
   @volatile private var search = Option.empty[java.util.concurrent.Future[Unit]]
 
   /** Stops the search under way, if any: its thread interrupted, it ends at its next evaluation; the flag is free at
@@ -165,7 +165,7 @@ final class Session private (clock: Clock, store: Option[RunStore], library: Opt
     ready.flatMap { (r, sim, ctl, model, script, s) =>
       def searching(): Unit =
         try
-          // Said when it starts, not before: a task the closing session rejects leaves no "running" behind (AIACE F_0094).
+          // Said when it starts, not before: a task the closing session rejects leaves no "running" behind.
           note(Event.of(source, EventKind.AutotuneStarted,
             s"autotuning: at most ${s.evaluations} closed-loop simulations of '${app.Tuning.ScenarioId}' on the identified model"))
           val result   = Try(ctl.autotune(sim.controllerParameters, script, sim.settings.measurementNoise, sim.settings.seed, s))
@@ -174,19 +174,19 @@ final class Session private (clock: Clock, store: Option[RunStore], library: Opt
           val (event, apply) = Session.outcome(result, sameRun, sameModel = modelNow.exists(_ eq model))
           apply.foreach(c => r.runner.submit(c, EventSource.Controller))
           note(event)
-          // The promise of the tuning in force from now: the one found if applied, else the one kept (AIACE F_0180).
+          // The promise of the tuning in force from now: the one found if applied, else the one kept.
           result.toOption.flatMap(_.toOption).filter(_ => sameRun && modelNow.exists(_ eq model)).foreach { a =>
             val kept = ParameterValues(sim.controllerParameters.byName.filter((n, _) => a.values.byName.contains(n)))
             val p = if apply.isDefined then Promise(a.after, model, a.values) else Promise(a.before, model, kept)
             monitor.updateAndGet(_.promised(p))
           }
         catch case _: InterruptedException =>
-          // Stopped (AIACE F_0135): said to the run it tuned only - a reset's new run hears nothing of the old search.
+          // Stopped: said to the run it tuned only - a reset's new run hears nothing of the old search.
           if current.exists(_ eq r) then
             note(Event.of(EventSource.User, EventKind.AutotuneStopped, "autotuning stopped: the tuning in force is kept"))
-      // A search queued for a run since replaced never starts: the new run hears nothing of it (AIACE F_0180).
+      // A search queued for a run since replaced never starts: the new run hears nothing of it.
       val task: Runnable = () => if current.exists(_ eq r) then searching()
-      // The flag is freed when the search ends or is cancelled, even before it started (AIACE F_0057, AIACE F_0135).
+      // The flag is freed when the search ends or is cancelled, even before it started.
       val future = new java.util.concurrent.FutureTask[Unit](task, ()):
         override def done(): Unit = tuning.set(false)
       Try(tuner.execute(future)).toEither.map(_ => search = Some(future)).left.map { e =>
@@ -206,7 +206,7 @@ final class Session private (clock: Clock, store: Option[RunStore], library: Opt
       lastRun = Some(id)
 
   private def stopRecording(): Either[String, Unit] =
-    // The listener lets go of the recorder before it stops (AIACE F_0094).
+    // The listener lets go of the recorder before it stops.
     val rec = recorder
     recorder = None
     rec.map(_.stop().left.map(_.toString)).getOrElse(Right(()))
@@ -514,7 +514,7 @@ object Session:
       val sameKind  = o.controllerId.isDefined && o.controllerId == sim.controllerId
       Vector(
         Option.when(keep(Keep.Setpoints) && o.sp.byName.nonEmpty)(Vector(Command.SetSetpoints(o.sp.byName))),
-        // The MVs in manual go with the operator's values (AIACE F_0032), stations first so the values land on them.
+        // The MVs in manual go with the operator's values, stations first so the values land on them.
         Option.when(keep(Keep.ManualMvs) && samePlant)(
           o.manualMvs.toVector.sorted.map(Command.SetMvStation(_, Station.Manual)) ++
           o.manual.byName.toVector.filter((n, v) => !sim.manual.get(n).contains(v)).sortBy(_._1).map(Command.SetManualMv(_, _))),

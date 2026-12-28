@@ -29,14 +29,14 @@ class IdCounterSpec extends AnyFlatSpec:
     assert(IdCounter.issued(done) == Vector(doneFirst, withdrawn))
   }
 
-  // The METHODOLOGY 3 and 5 templates separate a heading's parts with an em dash; an en dash is read alike.
+  // The documents' templates separate a heading's parts with an em dash; an en dash is read alike.
   private val (em, en) = ("\u2014", "\u2013")
   private val origin   = s"(AIACE ${example('F', 209)})"
   private val todoDash = s"# ToDo\n\n### P2.1 $em $issuedFirst $em An example entry  (2026-12-26)\n\n" +
                          s"### P4.1 $em $request $origin $em A handed-over entry\n"
   private val doneDash = s"# Done\n\n## $doneFirst $en An example done  (2026-12-26)\n\n## $withdrawn $em Withdrawn\n"
 
-  it should "read headings whose parts are separated by an em or en dash, as the METHODOLOGY templates write them" in {
+  it should "read headings whose parts are separated by an em or en dash, as the documents' templates write them" in {
     assert(IdCounter.issued(todoDash) == Vector(issuedFirst, request))
     assert(IdCounter.issued(doneDash) == Vector(doneFirst, withdrawn))
   }

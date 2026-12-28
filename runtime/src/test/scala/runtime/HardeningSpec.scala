@@ -44,7 +44,7 @@ class HardeningSpec extends AnyFlatSpec:
     assert(over.statusCode == 413)
   }
 
-  it should "refuse sniffing, framing and any script but the server's own on every response (AIACE F_0247)" in serving(8) { uri =>
+  it should "refuse sniffing, framing and any script but the server's own on every response" in serving(8) { uri =>
     val h = post(uri, "x").headers
     val secured = h.firstValue("X-Content-Type-Options").orElse("") == "nosniff" &&
       h.firstValue("X-Frame-Options").orElse("") == "DENY" &&

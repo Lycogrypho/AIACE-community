@@ -36,7 +36,7 @@ final class BuiltInPlantModels extends PlantModelProvider:
   def load(id: String): Either[Vector[LoadFailure], PlantModelKind] = PlantModels.load(id)
 
   def diagram(name: String): Option[Array[Byte]] =
-    // A name is a file beside the documents, never a path (AIACE F_0232).
+    // A name is a file beside the documents, never a path.
     Option.when(!name.contains('/') && !name.contains('\\') && !name.startsWith("."))(s"/plantmodel/$name")
       .flatMap(path => Option(classOf[BuiltInPlantModels].getResourceAsStream(path)))
       .map(in => try in.readAllBytes() finally in.close())

@@ -3,15 +3,15 @@ package guards
 
 import java.nio.file.{Files, Path}
 
-/** The shared ID counter as a check that fails (METHODOLOGY 2): the "Next free ID" in CLAUDE.md
+/** The shared ID counter as a check that fails: the "Next free ID" in CLAUDE.md
  *  is above every ID issued, and no ID heads two entries.
  *
  *  An ID is issued when an entry is written, so the issued IDs are the **headings** of ToDo.md and Done.md
  *  (`### P3.1 - F_nnnn - ...`, `## F_nnnn - ...`, `nnnn` four digits); the IDs the prose cites, another
  *  project's among them, are never read. A heading's parts are separated by a hyphen, an en dash or an
- *  em dash (the METHODOLOGY 3 and 5 templates write the em dash), and its ID may be followed by the
+ *  em dash (the documents' templates write the em dash), and its ID may be followed by the
  *  origin it cites in parentheses (`F_nnnn (AIACE F_nnnn)`), which is never read either. Local only:
- *  the three documents are working documents, not tracked (METHODOLOGY 1), so no CI can run it.
+ *  the three documents are working documents, not tracked, so no CI can run it.
  */
 object IdCounter:
 

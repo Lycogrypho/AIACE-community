@@ -39,5 +39,5 @@ class ProtocolSpec extends AnyFlatSpec:
       library = Vector(LibraryScenario("mine", None), LibraryScenario("old", Some("event 1: no sp named XX"))))
     assert(read[RunState](write(s)) == s)
     assert(read[RunState](write(s.copy(library = Vector.empty)).replace(",\"library\":[]", "")).library.isEmpty,
-           "a state written before AIACE F_0153 reads with an empty library")
+           "a state written before the library existed reads with an empty library")
   }

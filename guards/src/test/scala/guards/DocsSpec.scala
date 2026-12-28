@@ -7,7 +7,7 @@ import java.nio.charset.StandardCharsets
 import java.nio.file.{Files, Path, Paths}
 import scala.jdk.CollectionConverters.*
 
-/** The documentation folder (AIACE D_0062): plain Markdown read on GitHub, so nothing builds it and nothing would notice a
+/** The documentation folder: plain Markdown read on GitHub, so nothing builds it and nothing would notice a
  *  page renamed or an image moved - this does. Every relative link and image of the pages must resolve, and the README
  *  must lead to each page.
  */
@@ -59,7 +59,7 @@ class DocsSpec extends AnyFlatSpec:
       if before == 0 then s else s"$s-$before"
     }.toSet
 
-  it should "link only to headings that exist, in the page itself or in another (AIACE D_0134)" in {
+  it should "link only to headings that exist, in the page itself or in another" in {
     val sources = pages.map(docs.resolve) :+ root.resolve("README.md")
     val broken = for
       source <- sources
@@ -95,4 +95,20 @@ class DocsSpec extends AnyFlatSpec:
       id        <- internal.findFirstIn(line)
     yield s"${root.relativize(file)}:${i + 1} $id"
     assert(files.exists(_.endsWith("uf-test.json")) && cited.isEmpty, cited)
+  }
+
+  // Read across line ends, so that a citation wrapped in a comment is found too. The pattern does not match itself.
+  "The sources, the build and the workflows" should "cite none of AIACE's working documents, in a comment or a test's name" in {
+    val private_ = """\bAIACE[\s/*#']+(?:[A-Z]_\d{4}|[A-Z]\d+\b|DesignNotes|decision [A-Z]\d)""".r
+    val sources  = Vector("shared", "controllers", "runtime", "demo", "web", "web-render", "guards").map(p => root.resolve(p).resolve("src"))
+      .filter(Files.exists(_)).flatMap(d => scala.util.Using.resource(Files.walk(d))(_.iterator.asScala.toVector))
+      .filter(_.getFileName.toString.endsWith(".scala"))
+    val build    = Vector(root, root.resolve("project"), root.resolve(".github/workflows"), root.resolve("docs"))
+      .flatMap(d => scala.util.Using.resource(Files.list(d))(_.iterator.asScala.toVector))
+      .filter(p => Vector(".sbt", ".scala", ".yml", ".puml", ".gitignore").exists(p.getFileName.toString.endsWith))
+    val cited    = for
+      file <- sources ++ build
+      m    <- private_.findFirstIn(text(file))
+    yield s"${root.relativize(file)}: ${m.replaceAll("\\s+", " ")}"
+    assert(sources.sizeIs > 100 && build.sizeIs > 5 && cited.isEmpty, cited)
   }

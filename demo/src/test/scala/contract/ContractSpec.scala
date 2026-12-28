@@ -24,7 +24,7 @@ class ContractSpec extends AnyFlatSpec:
              Left(BindFailure.Parameters(Vector(ParameterFailure.Unknown("x")))))
   }
 
-  "A controller in Manual" should "track the applied MVs, so its first move in Auto is bumpless (AIACE Q12)" in {
+  "A controller in Manual" should "track the applied MVs, so its first move in Auto is bumpless" in {
     val start = HoldKind.bind(Vector(mv), Vector(pv), ParameterValues.empty)
     val firstAuto = start.map { c =>
       val (c1, _) = c.step(input(1, 70, Station.Manual))   // the operator moved u to 70
@@ -49,7 +49,7 @@ class ContractSpec extends AnyFlatSpec:
              Left(RestoreFailure.UnknownFormat("9")))
   }
 
-  "Job.run" should "carry what a job computes, and turn what it throws into a refused result (AIACE F_0161)" in {
+  "Job.run" should "carry what a job computes, and turn what it throws into a refused result" in {
     def job(ticket: Long, work: () => JobOutcome): Job = new Job:
       def id: Long          = ticket
       def lane: JobLane     = JobLane.Fit

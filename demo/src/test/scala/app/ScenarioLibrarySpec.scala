@@ -38,7 +38,7 @@ class ScenarioLibrarySpec extends AnyFlatSpec:
     assert(!Files.exists(lib.dir), "nothing written")
   }
 
-  it should "refuse a device name of Windows, whatever its case (AIACE F_0226)" in withDir { lib =>
+  it should "refuse a device name of Windows, whatever its case" in withDir { lib =>
     for bad <- Vector("nul", "NUL", "con", "Prn", "aux", "com1", "COM9", "lpt1", "Lpt0") do
       assert(!ScenarioLibrary.valid(bad), bad)
       assert(lib.save(bad, "{}").left.exists(_.contains("a device name")), bad)
@@ -46,7 +46,7 @@ class ScenarioLibrarySpec extends AnyFlatSpec:
     assert(Vector("null", "con1x", "com", "com10", "nul-day").forall(ScenarioLibrary.valid))
   }
 
-  it should "replace a scenario whole: a reader meanwhile sees the old text or the new, never part (AIACE F_0226)" in withDir { lib =>
+  it should "replace a scenario whole: a reader meanwhile sees the old text or the new, never part" in withDir { lib =>
     val (a, b) = ("[" + "1," * 200000 + "1]", "[" + "2," * 200000 + "2]")
     assert(lib.save("big", a).isRight)
     val stop  = java.util.concurrent.atomic.AtomicBoolean(false)
@@ -64,13 +64,13 @@ class ScenarioLibrarySpec extends AnyFlatSpec:
     assert(files == Vector("big.json"), files)
   }
 
-  it should "refuse to read a scenario over its size cap (AIACE F_0229)" in withDir { lib =>
+  it should "refuse to read a scenario over its size cap" in withDir { lib =>
     Files.createDirectories(lib.dir)
     Files.writeString(lib.dir.resolve("huge.json"), "x" * (ScenarioLibrary.MaxBytes + 1))
     assert(lib.text("huge").left.exists(_.contains(s"over ${ScenarioLibrary.MaxBytes} bytes")), lib.text("huge").left)
   }
 
-  it should "check each scenario again only when its file or the run changed (AIACE F_0229)" in withDir { lib =>
+  it should "check each scenario again only when its file or the run changed" in withDir { lib =>
     val checks = java.util.concurrent.atomic.AtomicInteger(0)
     def fits(t: String): Option[String] = { checks.incrementAndGet(); Option.when(t == "bad")("does not fit") }
     lib.save("a", "good"); lib.save("b", "bad"): Unit

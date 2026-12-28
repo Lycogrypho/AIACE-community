@@ -5,7 +5,7 @@ import org.scalatest.flatspec.AnyFlatSpec
 
 class EventKindSpec extends AnyFlatSpec:
 
-  "An event kind" should "have a wire name of its own, read back to itself (AIACE F_0142)" in {
+  "An event kind" should "have a wire name of its own, read back to itself" in {
     val wires = EventKind.values.toVector.map(_.wire)
     assert(wires.distinct.size == wires.size)
     assert(EventKind.values.forall(k => EventKind.of(k.wire).contains(k)))

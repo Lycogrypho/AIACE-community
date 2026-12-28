@@ -6,7 +6,7 @@ import plantmodel.PlantModelRegistry
 import simulation.{Scenario, ScenarioFailure, Simulation}
 
 /** The scenarios shipped with AIACE, as classpath resources `scenario/<id>.json`, written for `uf-test` and
- *  its controllers - they name the CVs both kinds share. `checkDefinitions` holds this list to the files shipped, and
+ *  its controllers - they name the CVs its kinds share. `checkDefinitions` holds this list to the files shipped, and
  *  loads each against `uf-test` with every kind.
  */
 object Scenarios:
@@ -49,7 +49,7 @@ object Scenarios:
     if !ids.contains(id) then Left(Vector(s"no shipped scenario '$id'"))
     else text(id).left.map(Vector(_)).flatMap { t =>
       Scenario.load(t, context(sim)).left.map { fs =>
-        // Every shipped scenario is written for a controller: without one its setpoints name no CV (AIACE F_0067).
+        // Every shipped scenario is written for a controller: without one its setpoints name no CV.
         val remedy = Option.when(sim.controller.isEmpty)(s"$id needs a controller, which this run does not have: bind one with Reset")
         remedy.toVector ++ fs.map(Scenario.describe)
       }

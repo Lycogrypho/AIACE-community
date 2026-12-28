@@ -45,7 +45,7 @@ object PidHybrid:
     val loopCvs = config.loops.flatMap(l => config.cvs.find(_.name == l.cv))
     val loopMvs = config.loops.flatMap(l => ctl.mvs.find(_.name == l.mv))
     def status(phase: HybridPhase, message: String) = ControllerStatus(phase.label, ctl.quality, message, ready = true)
-    // The trust region (AIACE F_0125): the decoupler and the multivariable PI invert the square part of the steady gains,
+    // The trust region: the decoupler and the multivariable PI invert the square part of the steady gains,
     // so there a candidate must keep near the model in force's significant gains - a short noisy re-identification
     // flipped their signs and the loops diverged (measured on `valve-wear`). Loops tuned pair by pair read a pair's
     // FOPDT alone and follow the plant as it moves: a trust region there refused real changes, and Hybrid re-learnt
@@ -62,7 +62,7 @@ object PidHybrid:
     def relearning(next: PidRelearn, proposal: Vector[Double], message: String) =
       (ctl.copy(hybrid = Some(next), states = Map.empty, overriding = Set.empty, saturated = Set.empty, turn = None),
        StepOutput(ctl.clipped(proposal), status(HybridPhase.Relearning, message), Vector.empty, None))
-    // The candidate judged on the re-learning's records against the model in force (AIACE Q17), then back to control.
+    // The candidate judged on the re-learning's records against the model in force, then back to control.
     def judged(records: Vector[Record], refused: Option[String]): (PidController, StepOutput) =
       val verdict = refused.toLeft(()).flatMap { _ =>
         for
@@ -73,7 +73,7 @@ object PidHybrid:
           _               <- strays(m).toLeft(())
         yield (m, ne, oe)
       }
-      // The model kept is measured again (AIACE F_0125): its error on the re-learning's records, when larger, becomes its
+      // The model kept is measured again: its error on the re-learning's records, when larger, becomes its
       // reference - else the next window, judged against the old one, re-learns again on the same evidence.
       lazy val kept = ctl.copy(quality = (ctl.quality, Identification.validationError(arx, records, config.cvs).toOption) match
         case (Some(q), Some(again)) => Some(math.max(q, again))
@@ -88,14 +88,14 @@ object PidHybrid:
                   Vector(ctl.event(what, message)), None))
     h.state.phase match
       case HybridPhase.Relearning if !in.excitation =>
-        // Excitation withdrawn (AIACE F_0163): the re-learning is abandoned, the window started again.
+        // Excitation withdrawn: the re-learning is abandoned, the window started again.
         val (after, out) = controlled
         (after.copy(hybrid = Some(controlling)),
          out.copy(events = out.events :+ ctl.event(EventKind.RelearningAbandoned, s"re-learning abandoned: ${Learner.NotAllowed}")))
       case HybridPhase.Relearning =>
         h.steps match
           case Some(e) =>
-            // Re-learning excites by hybrid_amplitude, as the PRBS re-learning does (AIACE F_0130).
+            // Re-learning excites by hybrid_amplitude, as the PRBS re-learning does.
             Experiments.step(e, config, ctl.mvs, e.base, y, u, pv, kind.experimentSettings(in.parameters).copy(amplitude = hs.amplitude)) match
               case ExperimentOutcome.Going(next, proposal, message) =>
                 relearning(h.copy(steps = Some(next)), proposal, s"re-learning by steps: $message")
@@ -122,7 +122,7 @@ object PidHybrid:
                 s"re-learning deferred: ${Learner.NotAllowed} (one-step error $error of range, above $limit)")))
             case Right(error) if error > limit && LearningGuard.check(config.cvs, config.learnLimits, y, learn.hysteresis)._1 =>
               // A re-learning above a learning limit would be refused, or pause and record nothing, the model kept and
-              // the next window starting it again, forever (AIACE F_0139): deferred, the window started again.
+              // the next window starting it again, forever: deferred, the window started again.
               (after.copy(hybrid = Some(controlling)), out.copy(status = out.status.copy(message =
                 s"re-learning deferred: a CV is above its learning limit (one-step error $error of range, above $limit)")))
             case Right(error) if error > limit =>

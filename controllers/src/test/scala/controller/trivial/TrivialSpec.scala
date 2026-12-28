@@ -13,7 +13,7 @@ class TrivialSpec extends AnyFlatSpec:
     StepInput(3, Values(Map("PT1" -> 2.0, "FT2" -> 0.5)), Values(Map.empty), Values(Map("P1" -> 40.0, "FCV2" -> 60.0)),
               Station.Auto, mode, parameters)
 
-  "The kind hold" should "propose the applied outputs, and restore from its snapshot (AIACE F_0176)" in {
+  "The kind hold" should "propose the applied outputs, and restore from its snapshot" in {
     val kind = HoldKind(Vector("P1", "FCV2"))
     val c    = kind.bind(mvs, pvs, ParameterValues.empty).fold(f => fail(f.toString), identity)
     val (next, out) = c.step(input())
@@ -36,7 +36,7 @@ class TrivialSpec extends AnyFlatSpec:
     assert(off.mv == Values(Map("P1" -> 40.0, "FCV2" -> 60.0)) && off.status.phase == "off")
   }
 
-  it should "hold an output whose input is not measured, never propose NaN (AIACE F_0235)" in {
+  it should "hold an output whose input is not measured, never propose NaN" in {
     val kind   = FollowKind(FollowConfig(Vector("P1", "FCV2"), Vector("PT1", "FT2")))
     val values = ParameterValues(Map("source_P1" -> ParameterValue.Choice("PT1"), "source_FCV2" -> ParameterValue.Choice("FT2")))
     val c      = kind.bind(mvs, pvs, values).fold(f => fail(f.toString), identity)

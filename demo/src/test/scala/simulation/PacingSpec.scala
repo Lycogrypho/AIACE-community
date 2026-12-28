@@ -72,7 +72,7 @@ class PacingSpec extends AnyFlatSpec:
     assert(failures.result().size == 1)
   }
 
-  it should "pause and report a cycle that throws, rather than let its thread die (AIACE F_0051)" in {
+  it should "pause and report a cycle that throws, rather than let its thread die" in {
     val failures = scala.collection.mutable.ArrayBuffer.empty[String]
     val runner = Runner(simulation(plantModel = ThrowingPlant), FakeClock(), Runner.Listener(_ => (), _ => (), failures += _))
     runner.speed = Speed.PerSecond(10)
@@ -83,7 +83,7 @@ class PacingSpec extends AnyFlatSpec:
     assert(failures.size == 2, "a single step reports it the same way")
   }
 
-  it should "wait for a slow cycle's deadline in slices, so a pause or a command takes effect meanwhile (AIACE F_0132)" in {
+  it should "wait for a slow cycle's deadline in slices, so a pause or a command takes effect meanwhile" in {
     val clock  = FakeClock()
     val runner = Runner(simulation(), clock, Runner.Listener.silent)
     runner.speed = Speed.PerSecond(0.001)   // a cycle every 1000 s
@@ -99,7 +99,7 @@ class PacingSpec extends AnyFlatSpec:
     assert(runner.current.phase.contains("Process"), "a command submitted during the wait was applied in it")
   }
 
-  it should "report nothing after its stop, even from a cycle that outlasts the stop's wait (AIACE F_0126)" in {
+  it should "report nothing after its stop, even from a cycle that outlasts the stop's wait" in {
     val entered = java.util.concurrent.CountDownLatch(1)
     val release = java.util.concurrent.CountDownLatch(1)
     val cycles  = java.util.concurrent.atomic.AtomicInteger(0)

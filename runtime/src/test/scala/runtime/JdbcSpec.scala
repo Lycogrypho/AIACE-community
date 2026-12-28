@@ -18,7 +18,7 @@ class JdbcSpec extends AnyFlatSpec:
     def both(a: Int, b: Int): Unit = transaction { put(a); put(b) }
     def halfThen(a: Int, e: Throwable): Unit = transaction { put(a); throw e }
 
-  "A database file" should "be made with its directories and schema (AIACE F_0170)" in {
+  "A database file" should "be made with its directories and schema" in {
     val p = temp().resolve("deep").resolve("db.sqlite")
     val c = Jdbc.connect(driver, url(p), p, Vector("CREATE TABLE IF NOT EXISTS t (n INTEGER UNIQUE)"))
     assert(c.isRight && Files.exists(p))
@@ -54,7 +54,7 @@ class JdbcSpec extends AnyFlatSpec:
     }
   }
 
-  it should "roll back its partial writes on an Error too, and throw it again (AIACE F_0237)" in {
+  it should "roll back its partial writes on an Error too, and throw it again" in {
     val p = temp().resolve("db.sqlite")
     Jdbc.connect(driver, url(p), p, Vector("CREATE TABLE IF NOT EXISTS t (n INTEGER UNIQUE)")).foreach { conn =>
       val s     = Store(conn)

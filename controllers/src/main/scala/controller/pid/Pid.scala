@@ -420,7 +420,7 @@ object Laws:
     }
     // An override's limit enters through the integral alone (setpoint weight 0): a limit moved is approached, not
     // kicked - with the proportional kick a limit lowered by 1.35 bar threw the pump 10 % in one cycle (measured).
-    // A `within` CV's override is a loop per limit, each under its reference (AIACE F_0162).
+    // A `within` CV's override is a loop per limit, each under its reference.
     val overrides = config.overrides.flatMap { o =>
       val cv = config.cvs.find(_.name == o.cv)
       cv.fold(Vector(o.cv))(_.references).map { ref =>
@@ -479,7 +479,7 @@ object Laws:
             case _         => TuningRule.ZieglerNicholsStep
           tunePid(Fopdt(f.k, f.tau, f.theta + s.ts / 2), named, s.n, s.ts, Method).left.map(why => s"loop $name: $why")
         }
-    // Without derivative action, the rule's PI part (AIACE F_0114): on a process answering within a sample the derivative of
+    // Without derivative action, the rule's PI part: on a process answering within a sample the derivative of
     // an ultimate-point rule limit-cycles at the actuators' rate (uf-test, measured).
     tuned.map(p => if s.derivative || s.rule == Rule.Manual then p else p.copy(kd = 0.0, tf = 0.0)).flatMap { p =>
       val (lo, hi, rate) =
@@ -594,7 +594,7 @@ final case class PidController(kind: PidKind, mvs: Vector[VariableDescriptor], m
    */
   def stepOn(y: Vector[Double], in: StepInput): (PidController, StepOutput) =
     if in.mode == Mode.Off then
-      // Off (AIACE F_0163): the loops dropped, so the first cycle after starts them from the applied MVs; the model kept.
+      // Off: the loops dropped, so the first cycle after starts them from the applied MVs; the model kept.
       val (held, out) = hold(in, Common.Off, Common.OffMessage)
       (held.copy(mode = Mode.Off, learning = None, experiment = None, hybrid = None), out)
     else running(y, in)
@@ -603,19 +603,19 @@ final case class PidController(kind: PidKind, mvs: Vector[VariableDescriptor], m
     val u       = mvs.map(d => in.applied.get(d.name).getOrElse(d.initial))
     val inLearn = in.mode == Mode.Learn
     val arx     = model.flatMap(_.arx)
-    // Without adaptation.allowed Hybrid controls as Control does (AIACE F_0163).
+    // Without adaptation.allowed Hybrid controls as Control does.
     val held    = in.heldInAuto(mvs.map(_.name))
-    // An MV the operator holds in Auto (AIACE F_0032) stops Hybrid's records as Manual does.
+    // An MV the operator holds in Auto stops Hybrid's records as Manual does.
     val stepped = in.mode == Mode.Hybrid && in.station == Station.Auto && y.forall(_.isFinite) && arx.isDefined && in.adaptation &&
                   held.isEmpty
     // A Hybrid cycle Hybrid's step does not see (Manual, a CV unmeasured, adaptation withheld) breaks its records: a
     // re-learning under way is abandoned and the window starts again, never resumed around MVs the operator has since
-    // moved (AIACE F_0127).
+    // moved.
     val abandoned = in.mode == Mode.Hybrid && !stepped && hybrid.exists(_.state.phase == HybridPhase.Relearning)
     val tracked = copy(mode = in.mode, learning = if inLearn then learning else None, experiment = if inLearn then experiment else None,
                        hybrid = if stepped then hybrid else None, last = Some((y, u)))
     if inLearn && held.nonEmpty then
-      // Refused (AIACE F_0032, decision 2): an experiment without the held MV identifies no column for it.
+      // Refused (decision 2): an experiment without the held MV identifies no column for it.
       val (next, out) = tracked.hold(in, PidController.Holding,
                                      s"Learn refused: ${held.mkString(", ")} in manual - an experiment without it would identify " +
                                      "no column for it; return it to Auto")
@@ -667,7 +667,7 @@ final case class PidController(kind: PidKind, mvs: Vector[VariableDescriptor], m
          StepOutput(clipped(proposal), ControllerStatus(next.phase.label, base.quality, message, base.model.isDefined), events, None))
       def ended(phase: LearnPhase, message: String, what: EventKind, said: String, base: PidController = this) =
         out(e.copy(ended = Some((phase, message))), point, message, Vector(event(what, said)), base)
-      // Without excitation.allowed (AIACE F_0163) the MVs are held and the experiment waits - one under way starts again from
+      // Without excitation.allowed the MVs are held and the experiment waits - one under way starts again from
       // the learning point, its records being cycles in a row.
       if !in.excitation && e.ended.isEmpty then
         val restarted = e.stage >= 0
@@ -713,7 +713,7 @@ final case class PidController(kind: PidKind, mvs: Vector[VariableDescriptor], m
 
   /** One Control or Hybrid cycle: the loops tuned, then run if every CV they measure is. */
   private def control(in: StepInput, y: Vector[Double], u: Vector[Double]): (PidController, StepOutput) =
-    // Settings, laws and coupling change only with the parameters or the model (AIACE F_0141): kept while both are the same
+    // Settings, laws and coupling change only with the parameters or the model: kept while both are the same
     // values, instead of validated, tuned and coupled again every cycle.
     val sameModel = (p: PidPrepared) => p.model.fold(model.isEmpty)(m => model.exists(_ eq m))
     val p = prepared.filter(p => (p.parameters eq in.parameters) && sameModel(p)).getOrElse {
@@ -744,11 +744,11 @@ final case class PidController(kind: PidKind, mvs: Vector[VariableDescriptor], m
                   coupling: Coupling): (PidController, StepOutput) =
     def reference(l: Law) =
       if l.kind == LawKind.Position then l.target
-      // A setpoint or override law is keyed by its reference: its CV's name, or a `within` CV's limit (AIACE F_0162).
+      // A setpoint or override law is keyed by its reference: its CV's name, or a `within` CV's limit.
       else in.sp.get(l.key).orElse(config.setpoints.get(l.key)).getOrElse(y(l.cv))
     def measured(l: Law) = if l.kind == LawKind.Position then u(l.valve) else y(l.cv)
     def span(l: Law) = if l.kind == LawKind.Position then mvs(l.valve).range.span else cvs(l.cv).range.span
-    // The MVs the operator holds in Auto (AIACE F_0032). Their loops run and track them, as every loop does in Manual, so the
+    // The MVs the operator holds in Auto. Their loops run and track them, as every loop does in Manual, so the
     // return to Auto goes on from their proposals - bumpless; what they propose is not applied. A loop does not act on
     // the other MVs when its MV, or the valve a valve-position loop measures, is the operator's: no decoupled share of
     // its increments, no pump driven against a valve that cannot move. Stopped instead, a loop restarted at rest on the
@@ -781,7 +781,7 @@ final case class PidController(kind: PidKind, mvs: Vector[VariableDescriptor], m
     }
     // The setpoint loops coupled: through the decoupler each loop's increment spreads over the loops' MVs; the
     // multivariable PI computes their increments together. An output not finite (a setpoint or an applied MV that is
-    // not a number) holds every MV, as a loop's own failure does (AIACE F_0239).
+    // not a number) holds every MV, as a loop's own failure does.
     val setpoints = laws.filter(_.kind == LawKind.Setpoint)
     def coupled(results: Vector[(Law, Double, PidState)]): Either[String, Vector[(Law, Double, PidState)]] =
       val out = spread(results)
@@ -802,7 +802,7 @@ final case class PidController(kind: PidKind, mvs: Vector[VariableDescriptor], m
         // A loop that did not run last cycle starts at rest: its first move is the integral's alone.
         val prev = setpoints.indices.map(k => states.get(setpoints(k).key).fold(p(k))(_.proportional))
         // A loop that does not act moves no other MV, as in the decoupled branch: its error, never closed, would be
-        // integrated into them up to their limits (AIACE F_0239). Its own MV's proposal still tracks, for the return.
+        // integrated into them up to their limits. Its own MV's proposal still tracks, for the return.
         def reaches(k: Int, i: Int) = k == i || acting(setpoints(k))
         results ++ setpoints.indices.map { i =>
           val o = u(setpoints(i).mv) +
@@ -814,7 +814,7 @@ final case class PidController(kind: PidKind, mvs: Vector[VariableDescriptor], m
         val (next, out) = hold(in, PidController.Holding, why, Vector(event(EventKind.LoopFailed, why)))
         (next.copy(refusal = None), out)
       case Right(results) =>
-        // A held MV takes its own loop's output as its proposal; another MV ignores a loop that does not act (AIACE F_0032).
+        // A held MV takes its own loop's output as its proposal; another MV ignores a loop that does not act.
         val primary = mvs.indices.toVector.map(j => results.find((l, _, _) => l.mv == j && l.kind != LawKind.Override &&
                                                                      (acting(l) || heldMvs(j))).fold(u(j))(_._2))
         val chosen = mvs.indices.toVector.map { j =>
@@ -854,12 +854,12 @@ final case class PidController(kind: PidKind, mvs: Vector[VariableDescriptor], m
         val phase = if manual then PidController.Tracking else PidController.Controlling
         // Every MV within its rate from the MV applied: the decoupler's spread and the multivariable PI's increments skip
         // the loops' own limit, and autotuning's ArxLoop, which applies a proposal whole, scored them on a plant without
-        // rate limits (AIACE F_0138). The loops' states keep their outputs: the velocity form steps from the MV applied.
+        // rate limits. The loops' states keep their outputs: the velocity form steps from the MV applied.
         val rated = chosen.indices.toVector.map { j =>
           val step = mvs(j).rate.fold(Double.PositiveInfinity)(_ * s.ts)
           math.max(u(j) - step, math.min(u(j) + step, chosen(j)))
         }
-        // The dead-band (AIACE F_0164): a move below it is not proposed. The loops track the MV applied next cycle, so a held
+        // The dead-band: a move below it is not proposed. The loops track the MV applied next cycle, so a held
         // increment is dropped, not accumulated: accumulated, the integral built the move up past the dead-band, then
         // back, every few cycles - the very limit cycle the dead-band knowledge is for (measured: 40 moves in 100
         // cycles; dropped: 2, FT2 within 0.001 of its setpoint).
@@ -921,7 +921,7 @@ final case class PidKind(config: PidConfig) extends ControllerKind:
                       "one multivariable PI; time-shared: one loop at a time - overrides through selectors in every one"),
       ParameterSpec("mimo_method", "", ParameterKind.Choice(MimoMethod.values.toVector.map(_.label)),
                     ParameterValue.Choice(MimoMethod.Davison.label), "mimo-pi: Davison's or Penttinen and Koivo's gains"),
-      // Tuned (AIACE F_0165): what autotuning searches, and the manual gains an engineer sets.
+      // Tuned: what autotuning searches, and the manual gains an engineer sets.
       real("mimo_epsilon", "", 0.0001, 10, 0.2, "mimo-pi: the integral factor, per cycle").tuned,
       real("mimo_delta", "", 0, 10, 0.3, "mimo-pi: the proportional factor").tuned,
       ParameterSpec("shift_cycles", "cycles", ParameterKind.Integer(1, PidController.MaxShift), ParameterValue.Integer(20),
@@ -954,13 +954,13 @@ final case class PidKind(config: PidConfig) extends ControllerKind:
              real("zn_factor", "", 1.01, 2, 1.15, "Learn by zn-closed-loop: the gain's factor at each raise"),
              ParameterSpec("zn_hold", "cycles", ParameterKind.Integer(8, 100000), ParameterValue.Integer(30),
                            "Learn by zn-closed-loop: cycles at each gain")) ++
-      // Hybrid and autotuning on the machinery every kind shares (AIACE F_0116).
+      // Hybrid and autotuning on the machinery every kind shares.
       RelearnSettings.specs("Hybrid: the least re-learn threshold, fraction of range",
                             "Hybrid: re-learning cycles (by prbs; step tests take as long as they need)") ++
       tune.AutotuneSettings.specs("autotuning: the search's budget of closed-loop simulations",
                                   "autotuning score: settling time, in units of 50 cycles"))
 
-  // Readers of a complete set of values; each default lives in the schema alone (AIACE F_0059).
+  // Readers of a complete set of values; each default lives in the schema alone.
   private def complete(values: ParameterValues): ParameterValues = parameters.completed(values)._1
 
   /** The settings a set of parameter values gives.
@@ -1085,7 +1085,7 @@ final case class PidKind(config: PidConfig) extends ControllerKind:
       turn       <- field("turn").fold(Right(None): Either[RestoreFailure, Option[(String, Int)]]) { v =>
                       (for
                         k   <- v.objOpt.flatMap(_.get("loop")).flatMap(_.strOpt).filter(config.keys.contains)
-                        // Younger than any turn lasts: an age past Int's range would saturate, then wrap (AIACE F_0242).
+                        // Younger than any turn lasts: an age past Int's range would saturate, then wrap.
                         age <- v.objOpt.flatMap(_.get("cycles")).flatMap(_.numOpt)
                                  .filter(n => n >= 0 && n < PidController.MaxShift && n == math.floor(n))
                       yield Some((k, age.toInt))).toRight(RestoreFailure.Invalid(

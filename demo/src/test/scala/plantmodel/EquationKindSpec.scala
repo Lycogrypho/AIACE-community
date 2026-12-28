@@ -23,7 +23,7 @@ class EquationKindSpec extends AnyFlatSpec:
     assert(EquationKind.load(text).isRight, EquationKind.load(text))
   }
 
-  it should "give an MV its dead-band and Learn band, and refuse a band outside its range (AIACE F_0164)" in {
+  it should "give an MV its dead-band and Learn band, and refuse a band outside its range" in {
     val banded = edited("\"initial\": 0,   \"rate\": 5 }" -> "\"initial\": 0,   \"rate\": 5, \"deadBand\": 0.5, \"learnBand\": [70, 95] }")
     val fcv2   = EquationKind.load(banded).toOption.flatMap(_.mvs.find(_.name == "FCV2"))
     assert(fcv2.exists(d => d.deadBand == 0.5 && d.learnBand.contains(contract.ValueRange(70, 95))), fcv2)

@@ -46,17 +46,17 @@ build/
 ### Scala ###
 .bsp/
 
-### npm: jsdom for the render tests (AIACE F_0045); package.json and package-lock.json are tracked ###
+### npm: jsdom for the render tests; package.json and package-lock.json are tracked ###
 node_modules/
 
 ### The browser client as `sbt buildUi` copies it into the server's resources: a build output ###
 demo/src/main/resources/aiace-ui/
 
-### The run databases the server opens by default in its working directory (AIACE Q22) ###
+### The run databases the server opens by default in its working directory ###
 aiace.sqlite
 aiace.h2*
 
-### Local working documents (METHODOLOGY.md §1) ###
+### Local working documents ###
 CLAUDE.md
 ToDo.md
 Done.md
@@ -67,6 +67,6 @@ progress.md
 ### Scratch scripts for agent-run utilities (never part of the build) ###
 /.claudetools/
 
-### Coordination records of the private repositories, never tracked here ###
+### Local coordination records ###
 *_SPLIT_PROPOSAL.md
 *_coordination.md

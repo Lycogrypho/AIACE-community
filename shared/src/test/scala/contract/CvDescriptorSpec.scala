@@ -7,7 +7,7 @@ class CvDescriptorSpec extends AnyFlatSpec:
 
   private val dP = CvDescriptor("dP", "bar", ValueRange(0, 4), CvKind.UpperLimit, Map("PT1" -> 1.0, "PT2" -> -1.0))
 
-  "A CV" should "be the combination of PVs it declares (dP = PT1 - PT2, AIACE Q17)" in {
+  "A CV" should "be the combination of PVs it declares (dP = PT1 - PT2)" in {
     assert(dP.value(Values.of("PT1" -> 0.56, "PT2" -> 0.06, "FT2" -> 0.5)).map(v => math.abs(v - 0.5) < 1e-12)
              .contains(true))
   }
@@ -22,13 +22,13 @@ class CvDescriptorSpec extends AnyFlatSpec:
     assert(CvDescriptor.check(dP.copy(range = ValueRange(1, 0))).isLeft)
   }
 
-  it should "travel under its own name, or a within CV under its two limits' (AIACE F_0162)" in {
+  it should "travel under its own name, or a within CV under its two limits'" in {
     val band = dP.copy(kind = CvKind.Within)
     assert(dP.references == Vector("dP") && band.references == Vector("dP.lower", "dP.upper"))
     assert(dP.copy(kind = CvKind.Setpoint).references == Vector("dP"))
   }
 
-  it should "be bounded, and exceed its limits, by its kind (AIACE F_0162)" in {
+  it should "be bounded, and exceed its limits, by its kind" in {
     val at  = Map("dP" -> 2.0, "dP.lower" -> 1.0, "dP.upper" -> 3.0).get
     val inf = Double.PositiveInfinity
     val band = dP.copy(kind = CvKind.Within)

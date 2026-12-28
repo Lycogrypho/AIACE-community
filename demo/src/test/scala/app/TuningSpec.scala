@@ -14,7 +14,7 @@ class TuningSpec extends AnyFlatSpec:
     Scenario.load(s"""{"format": 1, "name": "t", "description": "", "events": [$events]}""", context)
       .fold(fs => fail(fs.mkString("; ")), identity)
 
-  "The shipped tuning-test" should "convert into AIACE Q18's test case" in {
+  "The shipped tuning-test" should "convert into autotuning's test case" in {
     val s = Scenarios.text(Tuning.ScenarioId).flatMap(t => Scenario.load(t, context).left.map(_.mkString("; ")))
     // The same test case the controller's own suites run, written once (Rig.tuningTest).
     assert(s.flatMap(Tuning.script(_, context.cvs)) == Right(Rig.tuningTest))

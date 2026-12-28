@@ -34,7 +34,7 @@ class SessionSpec extends AnyFlatSpec:
     Simulation.start(Fixtures.kind, Fixtures.plant(), Some(ctl), Settings(ts = ts), controllerSchema = kind.parameters,
                      controllerId = Some("pid")).fold(f => fail(f.toString), identity)
 
-  "A Reset" should "keep what it is asked to keep of the PID's run it replaces (AIACE F_0151, AIACE F_0203)" in {
+  "A Reset" should "keep what it is asked to keep of the PID's run it replaces" in {
     val s = changed()
     try
       ok(s, ClientCommand.Reset("uf-test", 1.0, 0L, Some("pid"), Keep.values.toSet))
@@ -59,7 +59,7 @@ class SessionSpec extends AnyFlatSpec:
     finally s.close()
   }
 
-  it should "start the PID's run from the defaults where it is not asked to keep (AIACE F_0203)" in {
+  it should "start the PID's run from the defaults where it is not asked to keep" in {
     val s = changed()
     try
       ok(s, ClientCommand.Reset("uf-test", 1.0, 0L, Some("pid"), Set(Keep.Setpoints)))
@@ -71,7 +71,7 @@ class SessionSpec extends AnyFlatSpec:
     finally s.close()
   }
 
-  it should "refuse, with its reason, a kept value the new run cannot take, and keep the PID's parameters for it only (AIACE F_0203)" in {
+  it should "refuse, with its reason, a kept value the new run cannot take, and keep the PID's parameters for it only" in {
     val s = changed()
     try
       ok(s, ClientCommand.Reset("uf-test", 1.0, 0L, None, Keep.values.toSet))
@@ -82,7 +82,7 @@ class SessionSpec extends AnyFlatSpec:
     finally s.close()
   }
 
-  it should "keep the PID's model for the same kind and Ts, and say why it does not otherwise (AIACE F_0152, AIACE F_0203)" in {
+  it should "keep the PID's model for the same kind and Ts, and say why it does not otherwise" in {
     val (kept, said) = Session.carry(Some(pidRun(1.0, modelled = true)), pidRun(1.0, modelled = false), Set(Keep.Model))
     assert(kept.controller.exists(_.hasModel) && said.exists(_.is(EventKind.Import)), said)
     val (other, why) = Session.carry(Some(pidRun(1.0, modelled = true)), pidRun(2.0, modelled = false), Set(Keep.Model))
@@ -91,7 +91,7 @@ class SessionSpec extends AnyFlatSpec:
     assert(none.isEmpty, "no model, nothing to say")
   }
 
-  "An uploaded scenario" should "be played on the PID when it fits the run, and refused with its reasons otherwise (AIACE F_0152, AIACE F_0203)" in {
+  "An uploaded scenario" should "be played on the PID when it fits the run, and refused with its reasons otherwise" in {
     val s = changed()
     try
       assert(s.playUploaded(learn).isRight)
@@ -103,7 +103,7 @@ class SessionSpec extends AnyFlatSpec:
     finally s.close()
   }
 
-  "The scenario library" should "save an uploaded scenario under its file's name, list it and play it on a later PID run (AIACE F_0153, AIACE F_0203)" in
+  "The scenario library" should "save an uploaded scenario under its file's name, list it and play it on a later PID run" in
     withLibrary { (s, lib) =>
       assert(s.playUploaded(learn, save = Some("my day.json")).isRight)
       assert(lib.names == Vector("my-day"))

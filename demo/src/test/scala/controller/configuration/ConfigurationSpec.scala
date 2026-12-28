@@ -51,28 +51,28 @@ class ConfigurationSpec extends AnyFlatSpec:
     assert(messages(Configure.kind("c", e.copy(outputs = e.outputs :+ Output("PT1", "bar")), set)).exists(_.contains("PT1 is an input too")))
   }
 
-  "An entry's kind" should "be refused when its provider is not installed, read when it is (AIACE F_0201, AIACE F_0203)" in {
+  "An entry's kind" should "be refused when its provider is not installed, read when it is" in {
     val e = read(entry("pid", """{"loop_FT2": "FCV2", "override_dP": "P1"}"""))
     assert(messages(Configure.kind("c", e, set, kinds = ControllerKinds.installed.without("pid"))).exists(_.contains("no kind pid")))
     assert(Configure.kind("c", e, set, kinds = ControllerKinds.installed.without("hold")).isRight)
   }
 
-  "A PID entry's parameters" should "be refused with every failure: unknown, mistyped, out of range, own fields (AIACE F_0203)" in {
+  "A PID entry's parameters" should "be refused with every failure: unknown, mistyped, out of range, own fields" in {
     val found = messages(Configure.kind("c", read(entry("pid", """{"nope": 1, "shift_cycles": "many", "derivative_n": 0, "ts": 3,
                                                                 |"loop_FT2": "FCV2"}""".stripMargin)), set))
     Seq("Unknown(nope)", "WrongKind(shift_cycles", "OutOfRange(derivative_n", "ts is the entry's own field")
       .foreach(m => assert(found.exists(_.contains(m)), (m, found)))
   }
 
-  "An entry" should "be refused when its kind's version, a CV's role or a hypothesis is not one the kind reads (AIACE F_0203)" in {
+  "An entry" should "be refused when its kind's version, a CV's role or a hypothesis is not one the kind reads" in {
     val found = messages(Configure.kind("c", read(entry("hold", extra = """"hypothesis": "h",""")).copy(kindVersion = 2), set,
                                         _ => Right("{}")))
-    // Without a pro kind installed none carries a hypothesis, and the refusal says so (AIACE F_0203).
+    // None of the kinds here carries a hypothesis, and the refusal says so.
     Seq("hold version 2", "hold accepts no setpoint CV", "hold accepts no upper CV", "hold carries no hypothesis")
       .foreach(m => assert(found.exists(_.contains(m)), (m, found)))
   }
 
-  "uf-test's controllers' file" should "configure its PID entry with its parameter set (AIACE F_0203)" in {
+  "uf-test's controllers' file" should "configure its PID entry with its parameter set" in {
     val text = Option(getClass.getResourceAsStream(app.Controllers.File)).map(in => String(in.readAllBytes(), "UTF-8"))
       .getOrElse(fail("no controllers' file"))
     val (e, s) = ConfigurationFile.read(text).toOption

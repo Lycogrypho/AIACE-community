@@ -14,7 +14,7 @@ class CommandsSpec extends AnyFlatSpec:
     assert(Commands.manualMv(runState(), "FCV2", "120").left.exists(_.contains("0")))
     assert(Commands.manualMv(runState(), "FCV2", "abc").isLeft)
     assert(Commands.manualMv(runState(), "FCV9", "1").isLeft)
-    // An MV's station toggles (AIACE F_0032).
+    // An MV's station toggles.
     assert(Commands.mvStation(runState(), "FCV2") == ClientCommand.SetMvStation("FCV2", Station.Manual))
     assert(Commands.mvStation(runState().copy(manualMvs = Vector("FCV2")), "FCV2") == ClientCommand.SetMvStation("FCV2", Station.Auto))
   }
@@ -24,7 +24,7 @@ class CommandsSpec extends AnyFlatSpec:
     assert(Commands.setpoint(runState(), "FT2", "3").isLeft)
   }
 
-  "The setpoints edited" should "go as one command, every mistake said, empty fields left out (AIACE F_0150)" in {
+  "The setpoints edited" should "go as one command, every mistake said, empty fields left out" in {
     val two = runState().copy(cvs = cvs :+ CvDescriptor("PT1", "bar", ValueRange(0, 4), CvKind.UpperLimit, Map("PT1" -> 1.0)))
     assert(Commands.setpoints(two, Map("FT2" -> "0.6", "PT1" -> " ")) == Right(ClientCommand.SetSetpoints(Map("FT2" -> 0.6))))
     assert(Commands.setpoints(two, Map("FT2" -> "0.6", "PT1" -> "2")) == Right(ClientCommand.SetSetpoints(Map("FT2" -> 0.6, "PT1" -> 2.0))))
@@ -33,7 +33,7 @@ class CommandsSpec extends AnyFlatSpec:
     assert(Commands.setpoints(two, Map("FT2" -> "")).isLeft)
   }
 
-  it should "name a within CV's limits by their references, each checked against the CV's range (AIACE F_0162)" in {
+  it should "name a within CV's limits by their references, each checked against the CV's range" in {
     val band = runState().copy(cvs = Vector(CvDescriptor("FT2", "m3/h", ValueRange(0, 2), CvKind.Within, Map("FT2" -> 1.0))))
     assert(Commands.setpoints(band, Map("FT2.lower" -> "0.4", "FT2.upper" -> "0.6")) ==
       Right(ClientCommand.SetSetpoints(Map("FT2.lower" -> 0.4, "FT2.upper" -> 0.6))))
@@ -65,7 +65,7 @@ class CommandsSpec extends AnyFlatSpec:
     assert(Commands.reset("uf-test", "0", "7", None).isLeft && Commands.reset("uf-test", "1", "x", None).isLeft)
   }
 
-  "The scenario chosen under Play" should "be a shipped one or one of the library, kept apart (AIACE F_0153)" in {
+  "The scenario chosen under Play" should "be a shipped one or one of the library, kept apart" in {
     assert(Commands.play("step-ft2").contains(ClientCommand.PlayScenario("step-ft2")))
     assert(Commands.play(Commands.libraryChoice("step-ft2")).contains(ClientCommand.PlayLibraryScenario("step-ft2")))
     assert(Commands.play("").isEmpty && Commands.play(Commands.LibraryPrefix).isEmpty)

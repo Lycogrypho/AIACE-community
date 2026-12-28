@@ -48,7 +48,7 @@ class ImageSpec extends AnyFlatSpec:
     assert(Files.exists(app.resolve("LICENSE")) && Files.exists(app.resolve("NOTICE")))
   }
 
-  it should "cap the server's heap in its launcher (AIACE F_0074)" in {
+  it should "cap the server's heap in its launcher" in {
     built()
     val cfg = files.find(_.getFileName.toString == s"${Aiace.name}.cfg").map(p => String(Files.readAllBytes(p), StandardCharsets.UTF_8))
     assert(cfg.exists(_.linesIterator.contains("java-options=-Xmx256m")), cfg)

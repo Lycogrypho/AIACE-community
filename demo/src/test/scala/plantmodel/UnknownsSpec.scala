@@ -82,7 +82,7 @@ class UnknownsSpec extends AnyFlatSpec:
     })
   }
 
-  "The solve's Jacobian" should "be computed once at a point, the residuals' scale reading it there (AIACE F_0231)" in {
+  "The solve's Jacobian" should "be computed once at a point, the residuals' scale reading it there" in {
     val calls = new java.util.concurrent.atomic.AtomicInteger
     val at    = Equations.AtLastPoint(z => { calls.incrementAndGet(); Array(2 * z(0)) })
     val first = at(Array(3.0))

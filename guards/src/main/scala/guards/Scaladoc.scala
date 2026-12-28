@@ -5,7 +5,7 @@ import java.nio.file.{Files, Path}
 import scala.jdk.CollectionConverters.*
 import scala.util.Using
 
-/** METHODOLOGY 12.6 as a check that fails: Scaladoc builds warning-free (AIACE F_0044).
+/** A check that fails unless Scaladoc builds warning-free.
  *
  *  Scaladoc 3 skips `-Werror` ("Skipping unused scalacOptions: -Werror, -Wconf"), so a broken `[[link]]`
  *  warns and `doc` still succeeds: nothing fails, and the warnings grow unnoticed (SIGMA counted about
@@ -69,5 +69,5 @@ object Scaladoc:
     else
       val all = found.flatMap(p => warnings(Files.readString(p))).distinct
       if all.nonEmpty then
-        Left(s"checkScaladoc: ${all.size} Scaladoc warning(s) (METHODOLOGY 12.6):\n  " + all.mkString("\n  "))
+        Left(s"checkScaladoc: ${all.size} Scaladoc warning(s):\n  " + all.mkString("\n  "))
       else Right(s"checkScaladoc: Scaladoc is warning-free in ${found.size} project log(s)")

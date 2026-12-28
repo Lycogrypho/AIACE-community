@@ -356,7 +356,7 @@ object Score:
     else
       def span(i: Int) = cvs(i).range.span
       def y(k: Int, i: Int) = t.y(math.min(k, t.y.size - 1))(i)
-      // The trajectory's setpoints are by reference (AIACE F_0162): a setpoint CV's is the one named as it.
+      // The trajectory's setpoints are by reference: a setpoint CV's is the one named as it.
       val refs = cvs.flatMap(_.references)
       val column = cvs.map(cv => refs.indexOf(cv.name))
       def sp(k: Int, i: Int) = t.sp(k)(column(i))

@@ -70,7 +70,7 @@ final class Runner(initial: Simulation, clock: Clock, listener: Runner.Listener,
   private val gate               = Object()
   @volatile private var playing: Option[Scenario] = None
   private var playedUpTo                       = -1L
-  // The run's cycle the scenario's cycle 0 falls on: a scenario counts from where it starts (AIACE F_0067).
+  // The run's cycle the scenario's cycle 0 falls on: a scenario counts from where it starts.
   private var playedFrom                       = 0L
 
   /** The simulation as of the last cycle or command. */
@@ -179,10 +179,10 @@ final class Runner(initial: Simulation, clock: Clock, listener: Runner.Listener,
     Try(state.step) match
       case Success(Right((next, cycle))) =>
         state = next
-        // The listener's failure is reported as such, never left to the loop's last handler (AIACE F_0094).
+        // The listener's failure is reported as such, never left to the loop's last handler.
         Try(tell(_.cycle(cycle))).failed.foreach(e => halt(s"cycle ${cycle.cycle}: the run's listener failed - $e"))
       case Success(Left(failure)) => halt(failure.toString)
-      // A throwable is a bug, not a refusal; without this the loop's thread died and the run looked alive (AIACE F_0051).
+      // A throwable is a bug, not a refusal; without this the loop's thread died and the run looked alive.
       case Failure(e) => halt(s"cycle ${state.cycle}: an internal error stopped the run - $e")
 
   /** Pauses the run and reports why. */
@@ -204,7 +204,7 @@ final class Runner(initial: Simulation, clock: Clock, listener: Runner.Listener,
             case _: InterruptedException => ()   // `stop` woke the thread: the loop's condition ends it
             case NonFatal(e)             => halt(s"the run's loop: $e")
             // Out of memory, say: the cycle is lost, the state it started from intact - the run pauses and says so,
-            // rather than its thread dying with the run shown running (AIACE F_0131).
+            // rather than its thread dying with the run shown running.
             case e: VirtualMachineError  => halt(s"the run's loop: $e")
       val t = Thread(() => loop(), "aiace-simulation")
       t.setDaemon(true)

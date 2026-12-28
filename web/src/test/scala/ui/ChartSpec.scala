@@ -33,10 +33,10 @@ class ChartSpec extends AnyFlatSpec:
     assert(ts.find(_.name == "FCV2 commanded").exists(_.dash == "dashdot"))
   }
 
-  it should "draw the controller's proposed MVs, dotted, in Manual only (AIACE Q24)" in {
+  it should "draw the controller's proposed MVs, dotted, in Manual only" in {
     assert(Chart.traces(runState(Station.Manual), window, ChartView.Overlay).exists(t => t.name == "FCV2 proposed" && t.dash == "dot"))
     assert(!Chart.traces(runState(Station.Auto), window, ChartView.Overlay).exists(_.name.endsWith("proposed")))
-    // An MV in manual in Auto (AIACE F_0032): its proposal alone, the others follow the controller.
+    // An MV in manual in Auto: its proposal alone, the others follow the controller.
     val held = Chart.traces(runState(Station.Auto).copy(manualMvs = Vector("FCV2")), window, ChartView.Overlay).filter(_.name.endsWith("proposed"))
     assert(held.map(_.name) == Vector("FCV2 proposed"))
   }
@@ -51,14 +51,14 @@ class ChartSpec extends AnyFlatSpec:
     assert(ts.find(_.name == "FT2 setpoint").map(_.axis) == ts.find(_.name == "FT2").map(_.axis))
   }
 
-  it should "draw the time axis under the bottom plot, not under the top one (AIACE F_0050)" in {
+  it should "draw the time axis under the bottom plot, not under the top one" in {
     val f = Chart.figure(PageState.empty.withRun(runState()).fold(message(window)).copy(view = ChartView.SmallMultiples))
     val n = Chart.traces(runState(), window, ChartView.SmallMultiples).map(_.axis).max
     assert(f.exists(_.layout("xaxis").obj.get("anchor").exists(_.str == s"y$n")), f.map(_.layout("xaxis")))
     assert(f.exists(_.layout(s"yaxis$n")("domain")(0).num < 0.05))
   }
 
-  "A CV that is no PV" should "be drawn from the PVs it combines, true and transmitted, beside its limit (AIACE F_0072)" in {
+  "A CV that is no PV" should "be drawn from the PVs it combines, true and transmitted, beside its limit" in {
     val dP  = CvDescriptor("dP", "bar", ValueRange(0, 4), CvKind.UpperLimit, Map("PT1" -> 1.0, "FT2" -> -1.0))
     val r   = runState().copy(cvs = cvs :+ dP)
     val win = window.map(c => c.copy(sp = Values(c.sp.byName + ("dP" -> 1.8))))
@@ -78,7 +78,7 @@ class ChartSpec extends AnyFlatSpec:
     assert(Chart.figure(PageState.empty).isEmpty)
   }
 
-  "Plotly's trace" should "be SVG lines from JS arrays, hovering numbers, not a string per point (AIACE F_0073)" in {
+  "Plotly's trace" should "be SVG lines from JS arrays, hovering numbers, not a string per point" in {
     val ts = Chart.traces(runState(), window, ChartView.Overlay)
     val t  = ts.find(_.name == "FT2").getOrElse(fail("no FT2"))
     val o  = Chart.plotly(t, ChartView.Overlay).asInstanceOf[js.Dynamic]
@@ -91,7 +91,7 @@ class ChartSpec extends AnyFlatSpec:
     assert(js.isUndefined(Chart.plotly(small, ChartView.SmallMultiples).asInstanceOf[js.Dynamic].selectDynamic("customdata")))
   }
 
-  "A redraw" should "be due only when the window, the run or the view changed (AIACE F_0073)" in {
+  "A redraw" should "be due only when the window, the run or the view changed" in {
     val s0 = PageState.empty.withRun(runState()).fold(message(window))
     assert(!Chart.changed(s0, s0))
     assert(!Chart.changed(s0, s0.copy(error = Some(Notice(Area.Run, "refused")))), "a notice draws nothing")

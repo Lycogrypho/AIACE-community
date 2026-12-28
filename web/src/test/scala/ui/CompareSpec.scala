@@ -13,7 +13,7 @@ class CompareSpec extends AnyFlatSpec:
     RunSeries(run, every, values.indices.map(_ * every).toVector,
               Vector(SeriesColumn("FT2", "FT2", "PV", "m3/h", ValueRange(0, 2), values)))
 
-  "The Compare drawer" should "offer the MVs, the PVs and each setpoint, named as the CSV names them (AIACE F_0034)" in {
+  "The Compare drawer" should "offer the MVs, the PVs and each setpoint, named as the CSV names them" in {
     val run = runState()
     val offered = Compare.columns(run)
     assert(offered.take(run.mvs.size) == run.mvs.map(_.name))

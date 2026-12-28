@@ -5,7 +5,7 @@ import org.scalatest.flatspec.AnyFlatSpec
 
 import Fixtures.*
 
-/** The live P&ID's values (AIACE F_0035): what each variable shows, and which drawings are drawn live. */
+/** The live P&ID's values: what each variable shows, and which drawings are drawn live. */
 class DiagramSpec extends AnyFlatSpec:
 
   "A live P&ID" should "show the MVs as applied and the PVs as transmitted, in their units" in {

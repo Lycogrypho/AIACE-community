@@ -21,17 +21,17 @@ class ExportSpec extends AnyFlatSpec:
   private def doc(s: Simulation) = Export.document(s, "test")
   private def failures(json: ujson.Value) = Export.restore(json, registry).fold(identity, s => fail(s"restored at ${s.cycle}"))
 
-  "An exported run" should "carry AIACE Q23's sections" in {
+  "An exported run" should "carry the document's sections" in {
     val d = doc(running)
     assert(d("format").num == 3 && d("aiace_version").str == "test")
     assert(d("plant_model")("id").str == "uf-test" && d("plant_model")("phase").str == "Process")
     assert(d("plant_model")("parameters")("LpA").num == 1.5)
     assert(d("controller").isNull)
-    // The seed as a string: a JSON number holds 53 bits, a seed 64 (AIACE F_0053).
+    // The seed as a string: a JSON number holds 53 bits, a seed 64.
     assert(d("simulation")("cycle").num == 50 && d("simulation")("seed").str == "9")
   }
 
-  it should "keep any seed exactly, and read a format 1 document's numeric seed (AIACE F_0053)" in {
+  it should "keep any seed exactly, and read a format 1 document's numeric seed" in {
     for seed <- Vector(9007199254740993L, Long.MaxValue, Long.MinValue) do
       val s = simulation(Settings(seed = seed))
       val back = Export.restore(ujson.read(doc(s).render()), registry).map(_.settings.seed)
@@ -47,7 +47,7 @@ class ExportSpec extends AnyFlatSpec:
     assert(runCycles(restored, 30)._2 == runCycles(original, 30)._2)
   }
 
-  it should "carry the two permissions, and read a document without them as allowed (AIACE F_0163)" in {
+  it should "carry the two permissions, and read a document without them as allowed" in {
     val withheld = command(command(running, SetAdaptation(false)), SetExcitation(false))
     val back = Export.restore(ujson.read(doc(withheld).render()), registry).map(s => (s.adaptation, s.excitation))
     assert(back == Right((false, false)), back)
@@ -57,7 +57,7 @@ class ExportSpec extends AnyFlatSpec:
     assert(failures(bad).exists(_.toString.contains("simulation.excitation")))
   }
 
-  it should "carry the MVs in manual, read format 2 as none, and refuse an MV it does not have (AIACE F_0032)" in {
+  it should "carry the MVs in manual, read format 2 as none, and refuse an MV it does not have" in {
     val held = command(running, SetMvStation("FCV1", Station.Manual))
     val d    = doc(held)
     assert(d("simulation")("manualMvs").arr.map(_.str).toVector == Vector("FCV1"))
@@ -68,7 +68,7 @@ class ExportSpec extends AnyFlatSpec:
     assert(failures(bad).exists(_.toString.contains("simulation.manualMvs")))
   }
 
-  it should "not report again an alarm raised before the export (AIACE F_0093)" in {
+  it should "not report again an alarm raised before the export" in {
     // The pump full, the retentate valve nearly shut, the permeate valve open, a low break threshold: the membrane
     // breaks and the alarm latches.
     val s0 = Vector(SetManualMv("P1", 100), SetManualMv("FCV1", 5), SetManualMv("FCV2", 100),
@@ -80,7 +80,7 @@ class ExportSpec extends AnyFlatSpec:
     assert(runCycles(restored, 5)._2 == runCycles(original, 5)._2)
   }
 
-  "An import" should "refuse a commanded or manual set leaving out an MV, and a cycle that is not whole (AIACE F_0093)" in {
+  "An import" should "refuse a commanded or manual set leaving out an MV, and a cycle that is not whole" in {
     def without(section: String) = { val d = ujson.copy(doc(running)); d("simulation")(section).obj.remove("FCV2"); d }
     assert(failures(without("commanded")).contains(Malformed("no simulation.commanded.FCV2")))
     assert(failures(without("manual")).contains(Malformed("no simulation.manual.FCV2")))
@@ -88,7 +88,7 @@ class ExportSpec extends AnyFlatSpec:
     assert(failures(fractional).exists(_.toString.contains("simulation.cycle")))
   }
 
-  it should "refuse a cycle so large that the noise's draw index would overflow (AIACE F_0131)" in {
+  it should "refuse a cycle so large that the noise's draw index would overflow" in {
     val huge = ujson.copy(doc(running)); huge("simulation")("cycle") = 1e15
     assert(failures(huge).exists(_.toString.contains("simulation.cycle")))
   }

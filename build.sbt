@@ -2,8 +2,7 @@ import org.scalajs.jsenv.jsdomnodejs.JSDOMNodeJSEnv
 
 import scala.sys.process.{Process, ProcessLogger}
 
-// AIACE's build (AIACE F_0016; the project was named APAC until AIACE F_0043). Libraries and conventions follow SIGMA (AIACE DesignNotes Q7); the versions are
-// decided in AIACE Q10 (Scala 3.9 LTS), AIACE O8 (sbt 1.13.0) and AIACE O45 (JDK 25).
+// AIACE Community's build: Scala 3.9 LTS, sbt 1.13.0, JDK 25. Libraries and conventions follow SIGMA.
 
 ThisBuild / organization     := "it.grypho"
 ThisBuild / organizationName := "Grypho"
@@ -22,9 +21,9 @@ ThisBuild / versionScheme        := Some("early-semver")
 // would stop the build loading (Leonardo's build.sbt). The version is sbt-dynver's, from the tag release.yml runs on.
 // Release tags are bare, `1.0.0` (D_0048): by default sbt-dynver reads only `v*` tags and would ignore them.
 ThisBuild / dynverVTagPrefix := false
-// `licenses` is per project (AIACE D_0204): `openLicence` below, never at ThisBuild.
-// The newest 3.9 patch on 2026-11-10. A library built with 3.x is consumable only from 3.x and later
-// (AIACE Q10), so this is also the floor of a future controller library's consumers - SIGMA is on 3.9.0.
+// `licenses` is per project: `openLicence` below, never at ThisBuild.
+// The newest 3.9 patch on 2026-11-10. A library built with 3.x is consumable only from 3.x and later,
+// so this is also the floor of a future controller library's consumers - SIGMA is on 3.9.0.
 ThisBuild / scalaVersion     := "3.9.0"
 
 ThisBuild / scalacOptions ++= Seq(
@@ -37,23 +36,23 @@ ThisBuild / scalacOptions ++= Seq(
 
 ThisBuild / Test / testOptions += Tests.Argument(TestFrameworks.ScalaTest, "-oD")
 
-// The JDK floor is Leonardo's (AIACE O45): its next release is compiled for Java 25, so AIACE cannot run on
+// The JDK floor is Leonardo's: its next release is compiled for Java 25, so AIACE cannot run on
 // less. Emitted with -release on the JVM projects, so the class files say so; BuildSpec pins major 69.
 lazy val JdkFloor        = 25
 lazy val jdkFloorOptions = Seq("-release", JdkFloor.toString)
 
-// AIACE O22: a Leonardo release from Maven Central, 3.9.1 (2026-12-10). A dynamic revision (latest.integration) was
-// rejected: the build would change without a commit, and a run could not be reproduced (AIACE F_0016).
+// A Leonardo release from Maven Central, 3.9.1 (2026-12-10). A dynamic revision (latest.integration) was
+// rejected: the build would change without a commit, and a run could not be reproduced.
 lazy val LeonardoVersion  = "3.9.1"
 lazy val ScalaTestVersion = "3.2.20"
-// SIGMA's version and the newest release on 2026-11-10 (AIACE Q7). Its ujson.Value types the contract's
-// opaque snapshots and event details (AIACE Q19, AIACE Q23, AIACE Q30).
+// SIGMA's version and the newest release on 2026-11-10. Its ujson.Value types the contract's
+// opaque snapshots and event details.
 lazy val UpickleVersion   = "4.4.3"
-// SIGMA's front-end libraries (AIACE Q7), the newest releases on 2026-11-11.
+// SIGMA's front-end libraries, the newest releases on 2026-11-11.
 lazy val LaminarVersion   = "17.2.1"
 lazy val DomVersion       = "2.8.1"
-// The two database engines a user chooses between at start-up (AIACE Q22); the newest
-// releases on 2026-11-11. Both ship in the JAR (AIACE O15).
+// The two database engines a user chooses between at start-up; the newest
+// releases on 2026-11-11. Both ship in the JAR.
 lazy val SqliteVersion    = "3.54.1.0"
 lazy val H2Version        = "2.5.252"
 
@@ -64,16 +63,16 @@ Global / excludeLintKeys += idePackagePrefix
 ThisBuild / idePackagePrefix := Some("it.grypho.scala.aiace")
 
 lazy val commonSettings = Seq(
-  // Files under src/main/scala belong to it.grypho.scala.aiace without the matching directories (AIACE O11).
+  // Files under src/main/scala belong to it.grypho.scala.aiace without the matching directories.
   idePackagePrefix    := Some("it.grypho.scala.aiace"),
   libraryDependencies += "org.scalatest" %%% "scalatest" % ScalaTestVersion % Test
 )
 
-/** `names` in the repository root, into a JAR's `META-INF/` - the licence travels with it (AIACE D_0204, as SIGMA's). */
+/** `names` in the repository root, into a JAR's `META-INF/` - the licence travels with it (as SIGMA's). */
 def licenceFiles(root: File, names: String*): Seq[(File, String)] =
   names.map(root / _).filter(_.exists).map(f => f -> s"META-INF/${f.getName}")
 
-/** The licence of AIACE's open projects (AIACE D_0204): GPL-3.0-only, `LICENSE` and `COPYING` (the
+/** The licence of AIACE's open projects: GPL-3.0-only, `LICENSE` and `COPYING` (the
  *  GPL's text) in each JAR. */
 lazy val openLicence: Seq[Setting[_]] = Seq(
   licenses := Seq("GPL-3.0-only" -> url("https://www.gnu.org/licenses/gpl-3.0.txt")),
@@ -88,7 +87,7 @@ lazy val testsJar: Seq[Setting[_]] = Seq(
 )
 
 
-/** Descriptors, values, protocol messages and their codecs: one definition for server and browser (AIACE Q2). */
+/** Descriptors, values, protocol messages and their codecs: one definition for server and browser. */
 lazy val shared = crossProject(JVMPlatform, JSPlatform)
   .crossType(CrossType.Pure)
   .in(file("shared"))
@@ -101,11 +100,11 @@ lazy val shared = crossProject(JVMPlatform, JSPlatform)
   )
   .jvmSettings(scalacOptions ++= jdkFloorOptions)
 
-// The JVM side in projects (AIACE F_0160, AIACE DesignNotes 13.3): the controller library, what the servers share, the
-// demonstration server. The import seam (AIACE Q8) is a project boundary now: a controller cannot reach the server's
+// The JVM side in projects: the controller library, what the servers share, the
+// demonstration server. The import seam is a project boundary now: a controller cannot reach the server's
 // packages because they are not on its classpath.
 
-/** The controller library: the contract's server half, the controllers, the expression compiler (AIACE Q8). Leonardo,
+/** The controller library: the contract's server half, the controllers, the expression compiler. Leonardo,
  *  upickle / ujson (through `shared`) and the standard library only - no server, plant model, UI or database. */
 lazy val controllers = project
   .in(file("controllers"))
@@ -120,7 +119,7 @@ lazy val controllers = project
   )
 
 
-/** How the runnable JARs merge their dependencies' files (AIACE D_0040, AIACE F_0177), before sbt-assembly's own rules `old`. */
+/** How the runnable JARs merge their dependencies' files, before sbt-assembly's own rules `old`. */
 def jarMerge(old: String => sbtassembly.MergeStrategy): String => sbtassembly.MergeStrategy = {
   // Signing metadata of signed dependencies: invalid once their classes are repacked.
   case PathList("META-INF", xs @ _*) if xs.lastOption.exists(f =>
@@ -131,14 +130,14 @@ def jarMerge(old: String => sbtassembly.MergeStrategy): String => sbtassembly.Me
   case "module-info.class"                   => MergeStrategy.discard
   // Service registrations (the JDBC drivers') must be merged, not overwritten.
   case PathList("META-INF", "services", _*) => MergeStrategy.concat
-  // AIACE's own licence, the GPL's text (AIACE D_0205) and notice win over a dependency's file of the same name; NOTICE
+  // AIACE's own licence, the GPL's text and notice win over a dependency's file of the same name; NOTICE
   // carries theirs.
   case "LICENSE" | "LICENSE-APACHE" | "COPYING" | "NOTICE" => MergeStrategy.preferProject
   case x                                     => old(x)
 }
 
 /** What an AIACE server needs beside its domain: the wall clock, the HTTP hardening, the job queue and the JDBC
- *  plumbing (AIACE F_0170). The JDK alone: the JDBC driver is the application's, and
+ *  plumbing. The JDK alone: the JDBC driver is the application's, and
  *  SQLite's here is for the tests. */
 lazy val runtime = project
   .in(file("runtime"))
@@ -151,20 +150,20 @@ lazy val runtime = project
     scalacOptions      ++= jdkFloorOptions,
     libraryDependencies ++= Seq(
       "org.xerial"  % "sqlite-jdbc" % SqliteVersion  % Test,
-      // The images' tests read their configuration (ImageTar, AIACE F_0177).
+      // The images' tests read their configuration (ImageTar).
       "com.lihaoyi" %% "ujson"      % UpickleVersion % Test
     )
   )
 
 
-// The container images' tasks (AIACE F_0177): the image's digest, after it is written or pushed.
-lazy val imageTar    = taskKey[String]("Build the project's container image for linux/amd64 into a tar under target/ (AIACE F_0177)")
-lazy val imagePush   = taskKey[String]("Push the project's container image to GHCR for linux/amd64 and arm64 (AIACE F_0177)")
+// The container images' tasks: the image's digest, after it is written or pushed.
+lazy val imageTar    = taskKey[String]("Build the project's container image for linux/amd64 into a tar under target/")
+lazy val imagePush   = taskKey[String]("Push the project's container image to GHCR for linux/amd64 and arm64")
 lazy val imageApp    = taskKey[Seq[java.nio.file.Path]]("The application's own JARs in its image")
 lazy val imageLibs   = taskKey[Seq[java.nio.file.Path]]("Its dependencies' JARs in its image")
 lazy val imageLabels = taskKey[Map[String, String]]("Its image's labels beside the title and the source: the version, the description, the licence")
 
-/** A project's container image (AIACE F_0177): `imageTar` writes `target/<name>-image.tar` for this machine's tests,
+/** A project's container image: `imageTar` writes `target/<name>-image.tar` for this machine's tests,
  *  `imagePush` pushes it to GHCR for amd64 and arm64 - in CI, where the packages stay private. `imageApp`, the
  *  application's own JARs, is the project's to set. */
 def imageSettings(spec: Images.Spec, description: String): Seq[Setting[_]] = Seq(
@@ -178,21 +177,21 @@ def imageSettings(spec: Images.Spec, description: String): Seq[Setting[_]] = Seq
   },
   imageLibs   := (Runtime / externalDependencyClasspath).value.files.map(_.toPath),
   imageLabels := Map("org.opencontainers.image.version" -> version.value,
-                     // The project's own licence (AIACE D_0204).
+                     // The project's own licence.
                      "org.opencontainers.image.licenses" -> licenses.value.map(_._1).mkString(" AND "),
                      "org.opencontainers.image.description" -> description)
 )
 
 
 /** The demonstration's image: the server on every interface of the container (the host publishes the port on its own
- *  loopback), trusting the peers its forwarding brings (AIACE F_0217), its recordings in `/data`, a volume if the user
+ *  loopback), trusting the peers its forwarding brings, its recordings in `/data`, a volume if the user
  *  mounts one. */
 lazy val demoImageSpec = Images.Spec(
   name = "ghcr.io/lycogrypho/aiace", title = "AIACE-demo", mainClass = "it.grypho.scala.aiace.ServerMain",
   args = Seq("--listen", "any", "--trusted-network", "--no-browser", "--db-file", "/data/aiace.sqlite"), ports = Seq(8080),
   env = Map.empty, data = Some("/data"))
 
-/** The demonstration server: plant models, simulation loop, noise, persistence, HTTP and the page (AIACE Q2). */
+/** The demonstration server: plant models, simulation loop, noise, persistence, HTTP and the page. */
 lazy val demo = project
   .in(file("demo"))
   .dependsOn(controllers, runtime % "compile->compile;test->test")
@@ -209,35 +208,35 @@ lazy val demo = project
     ),
     Compile / mainClass := Some("it.grypho.scala.aiace.ServerMain"),
     // AIACE's licence, the GPL's text and the notice travel inside every JAR of the demonstration, the runnable one
-    // above all (AIACE D_0040, AIACE D_0205).
+    // above all.
     Compile / resourceGenerators += Def.task {
       val home = (LocalRootProject / baseDirectory).value
       val dir  = (Compile / resourceManaged).value
       // The source's time kept: a fresh time on every build made the classes look newer than the JAR just built,
-      // and AssemblySpec cancel itself as stale (AIACE F_0058).
+      // and AssemblySpec cancel itself as stale.
       Seq("LICENSE", "COPYING", "LICENSE-APACHE", "NOTICE").map { n => IO.copyFile(home / n, dir / n, preserveLastModified = true); dir / n }
     }.taskValue,
-    // The demonstration's runnable JAR (AIACE O15, AIACE D_0040, AIACE D_0205): `sbt dist` (buildUi, then this) is the ordered path -
+    // The demonstration's runnable JAR: `sbt dist` (buildUi, then this) is the ordered path -
     // dependsOn runs buildUi first but does not order it before the resources copy that assembly reads (SIGMA's
     // lesson).
     assembly := assembly.dependsOn(LocalRootProject / buildUi).value,
     assembly / mainClass          := Some("it.grypho.scala.aiace.ServerMain"),
     assembly / assemblyJarName    := "aiace.jar",
     // `java -jar` honours this since JDK 22: sqlite-jdbc loads its native library, which JDK 25 warns about
-    // without it (AIACE D_0042's survey). The sun.misc.Unsafe warning has no manifest attribute: the image's launcher
+    // without it. The sun.misc.Unsafe warning has no manifest attribute: the image's launcher
     // passes its flag, a plain `java -jar` shows it.
     assembly / packageOptions += Package.ManifestAttributes("Enable-Native-Access" -> "ALL-UNNAMED"),
-    // Outside the Scala-versioned crossTarget, so that no Scala upgrade moves it (SIGMA F_0038).
+    // Outside the Scala-versioned crossTarget, so that no Scala upgrade moves it.
     assembly / assemblyOutputPath := target.value / (assembly / assemblyJarName).value,
     assembly / assemblyMergeStrategy := jarMerge((assembly / assemblyMergeStrategy).value),
-    // The open demonstration's container image (AIACE F_0177, AIACE D_0205), target/aiace-demo-image.tar.
+    // The open demonstration's container image, target/aiace-demo-image.tar.
     imageSettings(demoImageSpec, "AIACE's demonstration: a simulated plant model and its PID controller, in a browser"),
     imageApp := Seq((Compile / packageBin).value, (controllers / Compile / packageBin).value,
                     (runtime / Compile / packageBin).value, (shared.jvm / Compile / packageBin).value).map(_.toPath)
   )
 
 
-/** The Scala.js thin client (AIACE Q2). It renders and sends commands; it never computes the simulation. */
+/** The Scala.js thin client. It renders and sends commands; it never computes the simulation. */
 lazy val web = project
   .in(file("web"))
   .enablePlugins(ScalaJSPlugin)
@@ -254,7 +253,7 @@ lazy val web = project
     )
   )
 
-// The page's render tests (AIACE F_0045): Laminar builds real DOM nodes, so they need a DOM - jsdom, from `npm install` at
+// The page's render tests: Laminar builds real DOM nodes, so they need a DOM - jsdom, from `npm install` at
 // the repository root, driven by scalajs-env-jsdom-nodejs, as SIGMA's. A project of their own, outside the root
 // aggregate: `web`'s pure suites keep running on plain Node inside `sbt test`, and no npm toolchain is ever needed
 // to build or to run `sbt test`. `sbt uiTest` runs them, and says how to install jsdom when it is missing.
@@ -278,14 +277,14 @@ lazy val webRender = project
 
 // `sbt buildUi` links the browser client (fullLinkJS, optimised) and copies it, the page, its stylesheet and
 // the vendored Plotly into the demonstration's classpath resources under aiace-ui/, which it serves at `/`
-// and `/aiace-ui/*` (AIACE F_0022, AIACE F_0023) - so `sbt demo/run` and the JAR need no npm or runtime step. The
+// and `/aiace-ui/*` - so `sbt demo/run` and the JAR need no npm or runtime step. The
 // copy is git-ignored, as SIGMA's bundle: it is a build output.
 lazy val buildUi = taskKey[File]("Link the browser client and copy it, its page and Plotly into the demo's resources")
-lazy val makeImage = taskKey[File]("Link a Java runtime for aiace.jar and package both as one folder and zip (AIACE D_0042); after dist")
+lazy val makeImage = taskKey[File]("Link a Java runtime for aiace.jar and package both as one folder and zip; after dist")
 
-// Repository guards (AIACE F_0018, AIACE DesignNotes Q25, AIACE Q33): compiled, tested checks of rules that can otherwise be
+// Repository guards: compiled, tested checks of rules that can otherwise be
 // broken without anything failing. Tooling, not product, so outside the root aggregate - `sbt test` keeps
-// meaning the application's suites - and never published. METHODOLOGY 12.1 / 12.3, as SIGMA:
+// meaning the application's suites - and never published. As SIGMA's:
 //   - run forked: a guard answers with its exit code, and sys.exit inside sbt's own JVM would end the
 //     session, so the first guard of `checks` would stop the rest, reported as success;
 //   - run from the repository root, since the guards take repository-relative paths;
@@ -293,8 +292,8 @@ lazy val makeImage = taskKey[File]("Link a Java runtime for aiace.jar and packag
 //     case-insensitive filesystem).
 lazy val guards = project
   .in(file("guards"))
-  // checkDefinitions loads the shipped plant models, scenarios and the controllers' file through the real loaders
-  // (AIACE F_0019, AIACE Q25), on the demonstration alone (AIACE D_0205).
+  // checkDefinitions loads the shipped plant models, scenarios and the controllers' file through the real loaders,
+  // on the demonstration alone.
   .dependsOn(demo)
   .settings(
     commonSettings,
@@ -310,9 +309,9 @@ lazy val guards = project
   )
 
 
-lazy val checkSourceRules = taskKey[Unit]("Fail on METHODOLOGY 12.5 violations (Option.get, null, == Some / None) in main sources, and on the environment inside a test's assert / assume")
-lazy val checkImportSeam  = taskKey[Unit]("Fail when a controller, the contract or a plant model reaches past its seam (AIACE Q8)")
-lazy val checkScaladoc    = taskKey[Unit]("Fail on any Scaladoc warning (METHODOLOGY 12.6); runs every project's doc first")
+lazy val checkSourceRules = taskKey[Unit]("Fail on what the source rules forbid (Option.get, null, == Some / None) in main sources, and on the environment inside a test's assert / assume")
+lazy val checkImportSeam  = taskKey[Unit]("Fail when a controller, the contract or a plant model reaches past its seam")
+lazy val checkScaladoc    = taskKey[Unit]("Fail on any Scaladoc warning; runs every project's doc first")
 lazy val checkIdCounter   = taskKey[Unit]("Fail when CLAUDE.md's next free ID is not above every issued one (local only)")
 lazy val checkDefinitions = taskKey[Unit]("Fail when a shipped plant model or scenario does not load, or is not the built-in list's")
 lazy val checkTestsJars   = taskKey[Unit]("Fail when runtime's or demo's tests JAR is not published, or lacks a helper or the licence")
@@ -330,11 +329,11 @@ lazy val root = project
     publish / skip   := true,
     checkSourceRules := (guards / Compile / run).toTask(" source-rules").value,
     checkImportSeam  := (guards / Compile / run).toTask(" import-seam").value,
-    // Scaladoc 3 ignores -Werror, so its warnings never fail `doc` (AIACE F_0044). The guard reads each project's
+    // Scaladoc 3 ignores -Werror, so its warnings never fail `doc`. The guard reads each project's
     // persisted doc log, so every project's doc runs first, inside the task. And first its up-to-date cache
     // is deleted: a `doc` sbt finds up to date is skipped and leaves a log without the warnings, which made
     // the first version pass a broken link on a second run. Deleting the output does not help - the cache
-    // ignores it and skips anyway (both measured, AIACE F_0044).
+    // ignores it and skips anyway (both measured).
     checkScaladoc := Def.sequential(
       Def.task(IO.delete(target.all(docProjects).value.map(_ / "streams" / "compile" / "doc" / "_global" / "streams" / "scala"))),
       Def.task { val _ = (Compile / doc).all(docProjects).value },
@@ -357,14 +356,14 @@ lazy val root = project
       val home = (web / baseDirectory).value
       val dest = (demo / Compile / resourceDirectory).value / "aiace-ui"
       // The sources' times kept: a second buildUi in one command (two JARs built) would otherwise make the resources
-      // newer than the JAR the first one built, and AssemblySpec cancel it as stale (AIACE F_0058, AIACE F_0177).
+      // newer than the JAR the first one built, and AssemblySpec cancel it as stale.
       IO.copyFile(js, dest / "main.js", preserveLastModified = true)
       IO.copyDirectory(home / "static", dest, preserveLastModified = true)
       IO.copyFile(home / "vendor" / "plotly.min.js", dest / "plotly.min.js", preserveLastModified = true)
       log.success(s"buildUi: the browser client is in $dest")
       dest
     },
-    // The self-contained image (AIACE D_0042): `sbt distImage` = dist, then this. The JDK's own tools - those of the JVM
+    // The self-contained image: `sbt distImage` = dist, then this. The JDK's own tools - those of the JVM
     // running sbt, the build's JDK 25, never the `java` on PATH - find the JAR's modules (jdeps, so the list follows
     // the dependencies), link them into a runtime (jlink; this JDK has no jmods and links from its own image, JEP
     // 493) and wrap runtime and JAR with a native launcher (jpackage app-image). An image runs only on the OS it
@@ -376,7 +375,7 @@ lazy val root = project
       val windows = scala.util.Properties.isWin
       val mac     = scala.util.Properties.isMac
       def tool(n: String) = (file(sys.props("java.home")) / "bin" / (if (windows) s"$n.exe" else n)).getAbsolutePath
-      // The tool's own output on a failure: `!!` showed only "Nonzero exit value: 1", which cost a diagnosis (AIACE F_0061).
+      // The tool's own output on a failure: `!!` showed only "Nonzero exit value: 1", which cost a diagnosis.
       def run(cmd: Seq[String]): String = {
         val out  = new StringBuilder
         val code = Process(cmd).!(ProcessLogger(l => out.append(l).append('\n'), l => out.append(l).append('\n')))
@@ -404,7 +403,7 @@ lazy val root = project
               "--main-class", "it.grypho.scala.aiace.ServerMain", "--runtime-image", runtime.getAbsolutePath,
               "--java-options", "--enable-native-access=ALL-UNNAMED",
               "--java-options", "--sun-misc-unsafe-memory-access=allow",
-              // The heap cap (AIACE F_0074): left to the JVM, the heap's default sizing kept a 730 MiB working set; the
+              // The heap cap: left to the JVM, the heap's default sizing kept a 730 MiB working set; the
               // live data is under 20 MiB, and 256 MiB leaves room for a recorded run's CSV, built in memory.
               "--java-options", "-Xmx256m",
               "--dest", out.getAbsolutePath) ++
@@ -443,18 +442,18 @@ lazy val root = project
     }
   )
 
-// Every tracked-sources guard after the guards' own tests: what CI will run (AIACE D_0041), with one definition.
+// Every tracked-sources guard after the guards' own tests: what CI will run, with one definition.
 // checkIdCounter is not in it: CI has no working documents to read.
 addCommandAlias("checks", "; guards/test; checkSourceRules; checkImportSeam; checkDefinitions; checkScaladoc; checkTestsJars")
 
-// The demonstration's runnable JAR, demo/target/aiace.jar, with the page linked into it first (AIACE D_0040, AIACE D_0205).
+// The demonstration's runnable JAR, demo/target/aiace.jar, with the page linked into it first.
 addCommandAlias("dist", "; buildUi; demo/assembly")
 
 // The demonstration's container image, its page linked into it first: a tar for this machine's tests, or GHCR.
 addCommandAlias("demoImage", "; buildUi; demo/imageTar")
 addCommandAlias("demoImagePush", "; buildUi; demo/imagePush")
 
-// The JAR with its own Java runtime and a native launcher, for the host's OS (AIACE D_0042).
+// The JAR with its own Java runtime and a native launcher, for the host's OS.
 addCommandAlias("distImage", "; dist; makeImage")
 // Every suite: the aggregate's, then the page's render tests (which need `npm install`).
 addCommandAlias("testAll", "; test; uiTest")

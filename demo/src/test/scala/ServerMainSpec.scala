@@ -12,7 +12,7 @@ class ServerMainSpec extends AnyFlatSpec:
     assert(ServerMain.listen(List("--listen", "10.0.0.1")).isLeft)
   }
 
-  it should "trust the network only when told, and take a public port within range (AIACE F_0217)" in {
+  it should "trust the network only when told, and take a public port within range" in {
     assert(!ServerMain.trusted(List("--listen", "any")))
     assert(ServerMain.trusted(List("--listen", "any", "--trusted-network")))
     assert(ServerMain.publicPort(Nil) == Right(None))

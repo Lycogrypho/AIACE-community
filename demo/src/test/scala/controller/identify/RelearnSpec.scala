@@ -6,18 +6,18 @@ import contract.*
 import it.grypho.scala.leonardo.core._MatrixValue
 import org.scalatest.flatspec.AnyFlatSpec
 
-// Re-learning's rules belong to every kind (AIACE F_0144).
+// Re-learning's rules belong to every kind.
 class RelearnSpec extends AnyFlatSpec:
 
   private val cvs = app.Controllers.ufTestPid.cvs
   private val mvs = app.Controllers.ufTestPid.mvs.flatMap(n => simulation.Fixtures.kind.mvs.find(_.name == n))
 
-  "The re-learn threshold" should "be a multiple of the model's own validation error, or the absolute one without it (AIACE F_0047)" in {
+  "The re-learn threshold" should "be a multiple of the model's own validation error, or the absolute one without it" in {
     assert(Relearn.threshold(quality = Some(0.008), ratio = 1.1, absolute = 0.05, floor = 0.003) == 1.1 * 0.008)
     assert(Relearn.threshold(quality = None, ratio = 1.1, absolute = 0.05, floor = 0.003) == 0.05)
   }
 
-  it should "never fall below the floor, which a run without noise needs (AIACE F_0086)" in {
+  it should "never fall below the floor, which a run without noise needs" in {
     // valve-wear without noise (ValveWearSpec): a re-learnt model's validation error 9.0e-4 put the limit at 9.9e-4,
     // and a window at 1.24e-3 re-learnt with nothing changed; the wear itself showed as 6.2e-3.
     assert(Relearn.threshold(quality = Some(9.0e-4), ratio = 1.1, absolute = 0.05, floor = 0.003) == 0.003)
@@ -33,7 +33,7 @@ class RelearnSpec extends AnyFlatSpec:
     assert(!Relearn.accept(oldError = 0.02, newError = 0.02))
   }
 
-  "The trust region" should "refuse a candidate whose significant gain flips sign or strays past the factor, and nothing less (AIACE F_0084)" in {
+  "The trust region" should "refuse a candidate whose significant gain flips sign or strays past the factor, and nothing less" in {
     // Each row's gains in the ratio 1 : 2 : 3, all significant.
     def matrix(f: (Int, Int) => Double) = _MatrixValue(cvs.size, mvs.size, Array.tabulate(cvs.size * mvs.size)(k => f(k / mvs.size, k % mvs.size)))
     val anchor = matrix((_, j) => 0.01 * (1 + j))

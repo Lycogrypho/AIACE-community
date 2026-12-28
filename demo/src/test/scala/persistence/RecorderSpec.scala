@@ -34,14 +34,14 @@ class RecorderSpec extends AnyFlatSpec:
       i.getThreadName == "aiace-recorder" && i.getThreadState == Thread.State.BLOCKED &&
         Option(i.getLockInfo).exists(_.getIdentityHashCode == System.identityHashCode(lock)))
 
-  it should "bound its backlog when the database falls behind, and say so (AIACE F_0140, AIACE F_0254)" in {
+  it should "bound its backlog when the database falls behind, and say so" in {
     val s      = store()
     val sim    = Fixtures.simulation()
     val cycles = Fixtures.runCycles(sim, 60)._2
     val rec    = Recorder(s, batchCycles = 5, flushMillis = 1000, maxBacklog = 20)
     val run    = rec.start(sim).fold(f => fail(f.toString), identity)
     // The store's monitor held: its writes wait, as a slow disk's would, while the run goes on. The slowest writer,
-    // whatever the machine (AIACE F_0254: a CI runner was one): it takes its first batch only when the backlog is full -
+    // whatever the machine (a CI runner was one): it takes its first batch only when the backlog is full -
     // the recorder's own monitor held meanwhile - and the run then fills the backlog again.
     s.synchronized {
       rec.synchronized(cycles.take(20).foreach(rec.cycle))
@@ -59,7 +59,7 @@ class RecorderSpec extends AnyFlatSpec:
     s.close()
   }
 
-  it should "report a stop whose last writes did not finish in time, never a clean end (AIACE F_0140)" in {
+  it should "report a stop whose last writes did not finish in time, never a clean end" in {
     val s   = store()
     val sim = Fixtures.simulation()
     val rec = Recorder(s, batchCycles = 100, flushMillis = 1000, stopWait = 200)
@@ -92,8 +92,8 @@ class RecorderSpec extends AnyFlatSpec:
     assert(stopped == Right(()) && written == 70 && closed, (stopped, written, closed))
     s.close()
   }
-  it should "never throw at the run's thread while it is being stopped (AIACE F_0094)" in {
-    // The race of AIACE F_0094: the writer shut down while the run still handed it cycles and events. Stopped from the test's
+  it should "never throw at the run's thread while it is being stopped" in {
+    // The race: the writer shut down while the run still handed it cycles and events. Stopped from the test's
     // thread while another feeds it, repeatedly; any throwable on the feeding thread fails the test.
     val s      = store()
     val sim    = Fixtures.simulation()

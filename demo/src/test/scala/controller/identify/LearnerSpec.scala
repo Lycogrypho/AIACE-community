@@ -16,14 +16,14 @@ class LearnerSpec extends AnyFlatSpec:
     assert(same, back)
   }
 
-  it should "refuse a block whose size overflows, not wrap it round to the data it carries (AIACE F_0131)" in {
+  it should "refuse a block whose size overflows, not wrap it round to the data it carries" in {
     // 65 536 x 65 537 wraps to 65 536 as an Int product.
     val block = ujson.Obj("rows" -> 65536, "cols" -> 65537, "data" -> ujson.Arr.from(Vector.fill(65536)(ujson.Num(0))))
     val read  = ArxJson.read(ujson.Obj("nk" -> 1, "a" -> ujson.Arr(), "b" -> ujson.Arr(block)))
     assert(read.isEmpty, read.map(_.arx.b.map(b => (b.rows, b.cols))))
   }
 
-  "A model" should "fit a controller only with the orders and delay Learn identifies (AIACE F_0131)" in {
+  "A model" should "fit a controller only with the orders and delay Learn identifies" in {
     val (p, m) = (model.arx.a.head.rows, model.arx.b.head.cols)
     assert(model.misfit(p, m).isEmpty)
     def delayed(nk: Int)  = model.copy(nk = nk)

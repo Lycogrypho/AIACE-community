@@ -8,13 +8,13 @@ import scala.jdk.CollectionConverters.*
 import scala.util.Using
 
 
-/** Every shipped plant model loads (AIACE F_0019, AIACE DesignNotes Q25): a document wrong in a way no compiler sees
+/** Every shipped plant model loads: a document wrong in a way no compiler sees
  *  would otherwise fail only at run time, in front of an evaluator.
  *
  *  Each `*.json` under the plant models' resource directory is loaded through the real loader; its `id`
  *  must be its file name, its diagram must ship beside it, and [[plantmodel.PlantModels.ids]] must list
  *  exactly the files shipped - a document not listed would never be offered, a listed one missing would
- *  fail when chosen. Every plant model installed ([[plantmodel.PlantModelRegistry.installed]], AIACE F_0201) loads too,
+ *  fail when chosen. Every plant model installed ([[plantmodel.PlantModelRegistry.installed]]) loads too,
  *  whichever provider offers it, and its diagram is found. The scenarios and the controllers' file load too.
  */
 object Definitions:
@@ -22,13 +22,13 @@ object Definitions:
   /** Where the plant model documents ship, from the repository root. */
   private val Directory: Path = Path.of("demo", "src", "main", "resources", "plantmodel")
 
-  /** Where the scenarios ship (AIACE F_0027). */
+  /** Where the scenarios ship. */
   private val ScenarioDirectory: Path = Path.of("demo", "src", "main", "resources", "scenario")
 
-  /** The resource directory the demonstration ships from (AIACE D_0205). */
+  /** The resource directory the demonstration ships from. */
   private[guards] val Open: Path = Path.of("demo", "src", "main", "resources")
 
-  /** Where the controllers' configuration files ship (AIACE F_0166), under a resource directory. */
+  /** Where the controllers' configuration files ship, under a resource directory. */
   private[guards] val ControllerDirectory: Path = Path.of("controller")
 
   /** The `*.json` files of a directory, sorted; none when it is missing. */
@@ -36,7 +36,7 @@ object Definitions:
     if !Files.isDirectory(dir) then Vector.empty
     else Using.resource(Files.list(dir))(_.iterator.asScala.filter(_.toString.endsWith(".json")).toVector.sorted)
 
-  /** Each shipped scenario loads against `uf-test` with every controller kind installed (AIACE F_0111) - and
+  /** Each shipped scenario loads against `uf-test` with every controller kind installed - and
    *  `app.Scenarios.ids` lists exactly the files: a scenario naming a variable or
    *  parameter a pair lacks would otherwise be refused only when a user plays it. */
   private[guards] def scenarios(root: Path): Vector[String] =
@@ -54,7 +54,7 @@ object Definitions:
       stems.filterNot(app.Scenarios.ids.contains).map(s => s"scenario $s.json is shipped but not listed in Scenarios.ids") ++
       app.Scenarios.ids.filterNot(stems.contains).map(s => s"scenario $s is listed in Scenarios.ids but $s.json is not shipped")
 
-  /** Each controllers' file shipped under `resources` configures its kinds with the kinds installed (AIACE F_0166): a file
+  /** Each controllers' file shipped under `resources` configures its kinds with the kinds installed: a file
    *  wrong in a way no compiler sees would otherwise stop the application when it starts.
    *
    *  @param root      the repository root

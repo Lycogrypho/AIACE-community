@@ -4,7 +4,7 @@ package plantmodel
 import upickle.default.ReadWriter
 import upickle.implicits.allowUnknownKeys
 
-// The JSON document of an equation-defined plant model, as written (AIACE DesignNotes Q20). Read with every
+// The JSON document of an equation-defined plant model, as written. Read with every
 // unknown key refused: a misspelt field (`derivate`) would otherwise be dropped silently and the model run
 // without it. The loader (EquationKind.load) checks what these hold; they check nothing themselves.
 

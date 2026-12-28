@@ -88,13 +88,13 @@ object Export:
         "rates" -> values(Values(sim.settings.rates)), "station" -> sim.station.toString, "mode" -> sim.mode.toString,
         "manual" -> values(sim.manual), "sp" -> values(sim.sp), "offsets" -> values(sim.offsets),
         // What the actuators ramp towards next cycle - in Auto the controller's last proposal, not their positions:
-        // without it an imported run left the original at its first cycle (AIACE F_0089, measured).
+        // without it an imported run left the original at its first cycle (measured).
         "commanded" -> values(sim.commanded),
-        // The alarms raised at the last cycle, so a latched one is not reported raised again (AIACE F_0093).
+        // The alarms raised at the last cycle, so a latched one is not reported raised again.
         "raised" -> ujson.Arr.from(sim.raised.toVector.sorted.map(ujson.Str(_))),
-        // The PLC's permissions (AIACE F_0163); optional on import, allowed when absent.
+        // The PLC's permissions; optional on import, allowed when absent.
         "adaptation" -> sim.adaptation, "excitation" -> sim.excitation,
-        // The MVs in manual (AIACE F_0032), sorted so the document reads the same every time.
+        // The MVs in manual, sorted so the document reads the same every time.
         "manualMvs" -> ujson.Arr.from(sim.manualMvs.toVector.sorted.map(ujson.Str(_))),
         "recording" -> recording, "scenario" -> scenario.fold(ujson.Null)(ujson.Str(_))),
       // Redundant with plant_model.actuators, for a human reader: checked on import, never applied.
@@ -183,17 +183,17 @@ object Export:
     val level   = ValueRange(0, Simulation.MaxNoise)
     val meas    = within("simulation.noise.measurement", num(noise.get("measurement"), "simulation.noise.measurement"), level)
     val act     = within("simulation.noise.actuator", num(noise.get("actuator"), "simulation.noise.actuator"), level)
-    // Format 2 writes the seed as a string (AIACE F_0053); format 1's number is read as before.
+    // Format 2 writes the seed as a string; format 1's number is read as before.
     val seed    = s.get("seed").flatMap(v => v.strOpt.flatMap(_.toLongOption).orElse(v.numOpt.filter(d => d == math.rint(d)).map(_.toLong)))
                    .getOrElse { found += Malformed("simulation.seed: a whole number, written as a string"); 0L }
     val cycle   = within("simulation.cycle", num(s.get("cycle"), "simulation.cycle"), ValueRange(0, Export.MaxCycle))
-    // A whole number, as the seed: a fraction was truncated (AIACE F_0093).
+    // A whole number, as the seed: a fraction was truncated.
     if cycle.isFinite && cycle != math.rint(cycle) then found += Malformed("simulation.cycle: a whole number")
     val station = s.get("station").flatMap(_.strOpt).flatMap(v => Station.values.find(_.toString == v))
     val mode    = s.get("mode").flatMap(_.strOpt).flatMap(v => Mode.values.find(_.toString == v))
     if station.isEmpty then found += Malformed("simulation.station: Auto or Manual")
     if mode.isEmpty then found += Malformed("simulation.mode: Off, Learn, Control or Hybrid")
-    // Optional (AIACE F_0163): a document written before has none, and both are allowed, as they were.
+    // Optional: a document written before has none, and both are allowed, as they were.
     def permission(name: String) = s.get(name).fold(true) { v =>
       v.boolOpt.getOrElse { found += Malformed(s"simulation.$name: true or false"); true }
     }
@@ -202,19 +202,19 @@ object Export:
     if station.contains(Station.Auto) && (controller.isEmpty ||
         phase.flatMap(p => kind.phases.find(_.name == p)).exists(!_.controllerActive)) then found += NoController("Auto")
     val rates   = named(obj(s.get("rates"), "simulation.rates"), "simulation.rates", mvRanges.map((n, _) => n -> Settings.RateRange))
-    // Every MV in each, as in plant_model.actuators: a missing one would read its initial value (AIACE F_0093).
+    // Every MV in each, as in plant_model.actuators: a missing one would read its initial value.
     def complete(o: LinkedHashMap[String, ujson.Value], where: String) =
       kind.mvs.filterNot(d => o.contains(d.name)).foreach(d => found += Malformed(s"no $where.${d.name}"))
       o
     val manual  = named(complete(obj(s.get("manual"), "simulation.manual"), "simulation.manual"), "simulation.manual", mvRanges)
-    // Optional: a document written before AIACE F_0089 has none, and resumes as it did.
+    // Optional: an older document has none, and resumes as it did.
     val commanded = s.get("commanded").map(c =>
       named(complete(obj(Some(c), "simulation.commanded"), "simulation.commanded"), "simulation.commanded", mvRanges))
-    // Optional too (AIACE F_0093): without it every alarm latched at export is reported raised again, as before.
+    // Optional too: without it every alarm latched at export is reported raised again, as before.
     val raised = s.get("raised").fold(Set.empty[String]) { r =>
       r.arrOpt.map(_.toVector.flatMap(_.strOpt).toSet).getOrElse { found += Malformed("simulation.raised: a list of alarm names"); Set.empty }
     }
-    // Optional (AIACE F_0032): format 2 has none - every MV followed the station.
+    // Optional: format 2 has none - every MV followed the station.
     val manualMvs = s.get("manualMvs").fold(Set.empty[String]) { m =>
       m.arrOpt.map(_.toVector.flatMap(_.strOpt)).filter(ns => ns.size == m.arr.size && ns.forall(n => kind.mvs.exists(_.name == n)))
         .map(_.toSet).getOrElse { found += Malformed("simulation.manualMvs: a list of the plant model's MV names"); Set.empty }

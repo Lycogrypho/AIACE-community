@@ -54,7 +54,7 @@ final class Recorder(store: RunStore, batchCycles: Int = 100, flushMillis: Long 
     val variables =
       sim.kind.mvs.map(d => VariableRow(d.name, "MV", d.unit, d.range)) ++
         sim.kind.pvs.map(d => VariableRow(d.name, "PV", d.unit, d.range)) ++
-        // One SP row per reference: a band's two limits are two (AIACE F_0162).
+        // One SP row per reference: a band's two limits are two.
         sim.controller.toVector.flatMap(_.cvs).flatMap(cv => cv.references.map(VariableRow(_, "SP", cv.unit, cv.range)))
     val meta = RunMeta(sim.kind.id, sim.controllerId, upickle.default.write(sim.plantParameters), sim.settings.seed, sim.settings.ts)
     store.startRun(meta, variables).map { id =>
@@ -86,7 +86,7 @@ final class Recorder(store: RunStore, batchCycles: Int = 100, flushMillis: Long 
     }
     if lost > 0 then failure = Some(StoreFailure.Behind(s"the database falls behind the run: $lost cycles not recorded"))
     c.events.foreach(event(_, c.cycle))
-    // The run captured when queued: a flush that ran after the detach read no run and dropped its batch (AIACE F_0094).
+    // The run captured when queued: a flush that ran after the detach read no run and dropped its batch.
     if full then hand(flush(Some((id, vars))))
   }
 
@@ -136,12 +136,12 @@ final class Recorder(store: RunStore, batchCycles: Int = 100, flushMillis: Long 
    *  @return nothing, or the last failure of the run
    */
   def stop(): Either[StoreFailure, Unit] =
-    // Detached first, so nothing new is queued for a writer about to shut down (AIACE F_0094).
+    // Detached first, so nothing new is queued for a writer about to shut down.
     val run = current
     current = None
     val last = writer.submit(() => { flush(run); run.map((id, _) => store.endRun(id)) })
     // What is queued still runs, nothing after it. The writer waited for, so the store is not closed under a write still
-    // running (AIACE F_0140): as long as it goes on finishing writes, since the queue, now closed, comes to an end.
+    // running: as long as it goes on finishing writes, since the queue, now closed, comes to an end.
     writer.shutdown()
     @annotation.tailrec
     def finished(seen: Long): Boolean =

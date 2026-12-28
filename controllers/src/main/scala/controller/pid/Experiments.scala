@@ -143,7 +143,7 @@ object Experiments:
       else ExperimentOutcome.Going(e, point, "ramping to the learning point")
     else e.method match
       // Around the base fixed on arrival, as the relay and the closed-loop experiment: the learning point is recomputed
-      // each cycle, and an MV without one stands at its applied value - stepped from it, it ramped (AIACE F_0129).
+      // each cycle, and an MV without one stands at its applied value - stepped from it, it ramped.
       case LearnMethod.Steps => steps(e, mvs, e.base, y, u, pv, cvs, s, over)
       case _                 => loop(e, config, mvs, y, u, s, over)
 

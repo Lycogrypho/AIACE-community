@@ -40,7 +40,7 @@ private[controller] object Common:
   def flag(name: String, default: Boolean, what: String): ParameterSpec =
     ParameterSpec(name, "", ParameterKind.Flag, ParameterValue.Flag(default), what)
 
-  // Readers of a validated set: each default lives in the schema alone (AIACE F_0059), so a name the schema lacks - a bug,
+  // Readers of a validated set: each default lives in the schema alone, so a name the schema lacks - a bug,
   // not a user's value - reads as NaN, 0 or false.
   extension (v: ParameterValues)
     /** A real parameter's value, NaN when absent. */

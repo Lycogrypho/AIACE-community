@@ -54,7 +54,7 @@ class UfTestSpec extends AnyFlatSpec:
     assert(close, (fast.pv, slow.pv))
   }
 
-  "The Start phase" should "settle at PT1 = 0.304 bar, FT1 = 3.86 m3/h, no permeate and PT2 = PT1 (AIACE Q15)" in {
+  "The Start phase" should "settle at PT1 = 0.304 bar, FT1 = 3.86 m3/h, no permeate and PT2 = PT1" in {
     val s = settle(model(), Values.of("P1" -> 60.0, "FCV1" -> 100.0, "FCV2" -> 0.0), 120)
     assert(near(s.pv.get("PT1"), 0.3042, 0.01), s.pv)
     assert(near(s.pv.get("FT1"), 3.861, 0.01), s.pv)
@@ -63,7 +63,7 @@ class UfTestSpec extends AnyFlatSpec:
     assert(!s.alarms.values.exists(identity))
   }
 
-  "The nominal Process point, clean" should "give FT2 0.5, FT1 4.0, PT1 0.5625, PT2 0.0625 (AIACE Q15)" in {
+  "The nominal Process point, clean" should "give FT2 0.5, FT1 4.0, PT1 0.5625, PT2 0.0625" in {
     val s = settle(model(), Values.of("P1" -> 68.199, "FCV1" -> 66.667, "FCV2" -> 100.0), 120)
     assert(near(s.pv.get("FT2"), 0.5, 0.02), s.pv)
     assert(near(s.pv.get("FT1"), 4.0, 0.02), s.pv)
@@ -71,7 +71,7 @@ class UfTestSpec extends AnyFlatSpec:
     assert(near(s.pv.get("PT2"), 0.0625, 0.03), s.pv)
   }
 
-  "The fouled point, F = 2.6" should "need PT1 - PT2 = 1.8 bar, the controller's limit, for the same flows (AIACE Q15)" in {
+  "The fouled point, F = 2.6" should "need PT1 - PT2 = 1.8 bar, the controller's limit, for the same flows" in {
     val s = settle(model(fouling = 2.6), Values.of("P1" -> 94.79, "FCV1" -> 36.64, "FCV2" -> 100.0), 120)
     assert(near(s.pv.get("FT2"), 0.5, 0.02), s.pv)
     assert(near(for a <- s.pv.get("PT1"); b <- s.pv.get("PT2") yield a - b, 1.8, 0.02), s.pv)
@@ -107,7 +107,7 @@ class UfTestSpec extends AnyFlatSpec:
     assert(stopped.pv.get("FT2").exists(q => math.abs(q) < 0.05), stopped.pv)
   }
 
-  "The algebraic hydraulics" should "dead-head the pump at its shut-off head with both valves shut, and hold no pressure once it stops (AIACE F_0037)" in {
+  "The algebraic hydraulics" should "dead-head the pump at its shut-off head with both valves shut, and hold no pressure once it stops" in {
     val shut = settle(model(), Values.of("P1" -> 80.0, "FCV1" -> 0.0, "FCV2" -> 0.0), 60)
     assert(near(shut.pv.get("PT1"), 3.0 * 0.8 * 0.8, 1e-4) && shut.pv.get("FT1").exists(q => math.abs(q) < 1e-3), shut.pv)
     assert((for a <- shut.pv.get("PT1"); b <- shut.pv.get("PT2") yield math.abs(a - b)).exists(_ < 1e-6), shut.pv)

@@ -14,12 +14,12 @@ import scala.jdk.CollectionConverters.*
 
 class ApiSpec extends AnyFlatSpec with ServedApi:
 
-  "The API suites' client" should "wait for a connection as long as for an answer (F_0041, AIACE F_0257)" in {
+  "The API suites' client" should "wait for a connection as long as for an answer (F_0041)" in {
     val bound = client.connectTimeout().orElse(Duration.ZERO)
     assert(client.connectTimeout().isEmpty || bound.compareTo(Patience) >= 0, bound)
   }
 
-  "An uploaded scenario" should "be saved into the library under its file's name when asked to (AIACE F_0153)" in {
+  "An uploaded scenario" should "be saved into the library under its file's name when asked to" in {
     val dir = java.nio.file.Files.createTempDirectory("aiace-library")
     val lib = app.ScenarioLibrary(dir.resolve(app.ScenarioLibrary.Directory))
     val own = Session.open("uf-test", library = Some(lib)).fold(e => fail(e), identity)
@@ -42,7 +42,7 @@ class ApiSpec extends AnyFlatSpec with ServedApi:
       java.nio.file.Files.deleteIfExists(dir)
   }
 
-  "A stream client beyond the cap" should "be refused with 503, while every other request is still served (AIACE F_0100)" in {
+  "A stream client beyond the cap" should "be refused with 503, while every other request is still served" in {
     // Its own server and session: streams left open here must not count against the other tests' cap.
     val own   = Session.open("uf-test").fold(e => fail(e), identity)
     val small = Api(own, "127.0.0.1", 0, maxStreams = 2)
@@ -63,7 +63,7 @@ class ApiSpec extends AnyFlatSpec with ServedApi:
       own.close()
   }
 
-  "A handler's failure" should "answer a generic message, the details going to the log only (AIACE F_0100)" in {
+  "A handler's failure" should "answer a generic message, the details going to the log only" in {
     val (body, log) = Api.failure("GET /api/csv", IllegalStateException("C:\\secret\\aiace.sqlite: SQL [SELECT ...]"))
     assert(!body.contains("secret") && body.contains("error"), body)
     assert(log.contains("GET /api/csv") && log.contains("secret"), log)
@@ -107,7 +107,7 @@ class ApiSpec extends AnyFlatSpec with ServedApi:
     assert(s.ts == 0.5 && s.seed == 7 && s.cycle == 0 && s.phase.contains("Start"))
   }
 
-  it should "bind the PID at reset, with its CVs and schema, its Ts taken from the run (AIACE F_0203)" in {
+  it should "bind the PID at reset, with its CVs and schema, its Ts taken from the run" in {
     assert(send(ClientCommand.Reset("uf-test", 0.5, 7, Some("pid"))).statusCode == 200)
     val s = eventually(_.controller.contains("pid"))
     assert(s.controller.contains("pid") && s.cvs.map(_.name) == Vector("FT2", "FT1", "dP") && s.controllerKinds.map(_.id) == Vector("pid"))
@@ -116,7 +116,7 @@ class ApiSpec extends AnyFlatSpec with ServedApi:
     assert(eventually(_.controller.isEmpty).controller.isEmpty)
   }
 
-  "A shipped scenario" should "play on the PID when the run can, and be refused, with the reason, when it cannot (AIACE F_0203)" in {
+  "A shipped scenario" should "play on the PID when the run can, and be refused, with the reason, when it cannot" in {
     assert(send(ClientCommand.Reset("uf-test", 1.0, 0, None)).statusCode == 200)
     val refused = send(ClientCommand.PlayScenario("nominal-day"))
     assert(refused.statusCode == 400 && refused.body().contains("FT2"), "without a controller its setpoints name no CV")
@@ -127,7 +127,7 @@ class ApiSpec extends AnyFlatSpec with ServedApi:
     assert(send(ClientCommand.PlayScenario("nope")).statusCode == 400)
   }
 
-  "Recording" should "record the model the PID's Learn identifies, and the run's controller (AIACE F_0103, AIACE F_0203)" in {
+  "Recording" should "record the model the PID's Learn identifies, and the run's controller" in {
     val file = java.nio.file.Files.createTempDirectory("aiace-api").resolve("p.sqlite")
     val db   = persistence.RunStore.open(persistence.Engine.Sqlite, file).fold(f => fail(f.toString), identity)
     val s    = Session.open("uf-test", store = Some(db)).fold(e => fail(e), identity)
@@ -185,7 +185,7 @@ class ApiSpec extends AnyFlatSpec with ServedApi:
     assert(get("/api/runs/1/series?names=P1").statusCode == 404)
   }
 
-  "The recorded runs" should "be listed, and a run's variables read by cycle, its refusals named (AIACE F_0034)" in {
+  "The recorded runs" should "be listed, and a run's variables read by cycle, its refusals named" in {
     val db  = persistence.RunStore.open(persistence.Engine.Sqlite,
       java.nio.file.Files.createTempDirectory("aiace-api").resolve("r.sqlite")).fold(f => fail(f.toString), identity)
     val own = Session.open("uf-test", store = Some(db)).fold(e => fail(e), identity)
@@ -213,7 +213,7 @@ class ApiSpec extends AnyFlatSpec with ServedApi:
       own.close()
   }
 
-  "A series request's names" should "be decoded, and refused when absent or too many (AIACE F_0034)" in {
+  "A series request's names" should "be decoded, and refused when absent or too many" in {
     assert(Api.names(Some("names=FT2,FT2_sp,a%20b")) == Right(Vector("FT2", "FT2_sp", "a b")))
     assert(Api.names(Some("x=1&names=P1")) == Right(Vector("P1")))
     assert(Api.names(None).isLeft && Api.names(Some("names=")).isLeft && Api.names(Some("names=%ZZ")).isLeft)
@@ -248,7 +248,7 @@ class ApiSpec extends AnyFlatSpec with ServedApi:
     pool.shutdownNow()
   }
 
-  "A request body" should "be refused with 413 above its cap, read no further (AIACE F_0056)" in {
+  "A request body" should "be refused with 413 above its cap, read no further" in {
     val exportBytes = get("/api/export").body().getBytes("UTF-8").length
     info(s"measured: an export of this run is $exportBytes bytes; the import cap is ${Api.MaxImportBytes}")
     assert(Api.MaxImportBytes >= 100 * exportBytes)
@@ -258,13 +258,13 @@ class ApiSpec extends AnyFlatSpec with ServedApi:
     assert(big.statusCode == 413)
   }
 
-  "Every response" should "tell the browser not to guess its type (AIACE F_0056)" in {
+  "Every response" should "tell the browser not to guess its type" in {
     Seq("/", "/api/state", "/aiace-ui/nope.js", "/api/csv?run=x").foreach { path =>
       assert(get(path).headers().firstValue("X-Content-Type-Options").orElse("") == "nosniff", path)
     }
   }
 
-  it should "refuse to be framed by another site (AIACE F_0110)" in {
+  it should "refuse to be framed by another site" in {
     Seq("/", "/api/state", "/aiace-ui/nope.js", "/api/csv?run=x").foreach { path =>
       val h = get(path).headers()
       assert(h.firstValue("X-Frame-Options").orElse("") == "DENY", path)
@@ -272,14 +272,14 @@ class ApiSpec extends AnyFlatSpec with ServedApi:
     }
   }
 
-  it should "run no script but the server's own: no inline code, no javascript: link (AIACE F_0247)" in {
+  it should "run no script but the server's own: no inline code, no javascript: link" in {
     Seq("/", "/api/state", "/aiace-ui/nope.js").foreach { path =>
       val policy = get(path).headers().firstValue("Content-Security-Policy").orElse("")
       assert(policy.split(';').map(_.trim).contains("script-src 'self'"), path)
     }
   }
 
-  "A stream client's queue" should "stay bounded, dropping its oldest message (AIACE F_0056)" in {
+  "A stream client's queue" should "stay bounded, dropping its oldest message" in {
     val q = Api.streamQueue()
     (1 to Api.MaxQueued + 5).foreach(i => Api.enqueue(q, s"m$i"))
     assert(q.size == Api.MaxQueued && q.peek() == "m6")
@@ -299,14 +299,14 @@ class ApiSpec extends AnyFlatSpec with ServedApi:
     assert(!Api.allowed(Some("127.0.0.1:8080"), Some("http://evil.example"), 8080))
   }
 
-  it should "accept the port the host publishes the server on, when told one (AIACE F_0217)" in {
+  it should "accept the port the host publishes the server on, when told one" in {
     assert(Api.allowed(Some("localhost:9090"), Some("http://localhost:9090"), 8080, publicPort = Some(9090)))
     assert(Api.allowed(Some("127.0.0.1:8080"), None, 8080, publicPort = Some(9090)))
     assert(!Api.allowed(Some("localhost:9090"), None, 8080))
     assert(!Api.allowed(Some("localhost:9091"), None, 8080, publicPort = Some(9090)))
   }
 
-  "The remote check" should "admit only loopback peers unless the network is trusted (AIACE F_0217)" in {
+  "The remote check" should "admit only loopback peers unless the network is trusted" in {
     val lan      = java.net.InetSocketAddress(java.net.InetAddress.getByAddress(Array[Byte](10, 0, 0, 7)), 50000)
     val loopback = java.net.InetSocketAddress(java.net.InetAddress.getLoopbackAddress, 50000)
     val v6       = java.net.InetSocketAddress(java.net.InetAddress.getByName("::1"), 50000)
@@ -316,7 +316,7 @@ class ApiSpec extends AnyFlatSpec with ServedApi:
     assert(!Api.admitted(java.net.InetSocketAddress.createUnresolved("10.0.0.7", 50000), trusted = false))
   }
 
-  "The host check" should "refuse what the browser says another site asked for, though it sends no Origin (AIACE F_0137)" in {
+  "The host check" should "refuse what the browser says another site asked for, though it sends no Origin" in {
     // An <img src=".../api/stream"> on a foreign page: the right Host, no Origin - only Sec-Fetch-Site tells.
     assert(!Api.allowed(Some("127.0.0.1:8080"), None, 8080, Some("cross-site")))
     assert(!Api.allowed(Some("127.0.0.1:8080"), None, 8080, Some("same-site")))     // another port of this host

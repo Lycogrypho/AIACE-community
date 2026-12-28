@@ -8,7 +8,7 @@ import java.nio.file.attribute.FileTime
 
 class ArtifactsSpec extends AnyFlatSpec:
 
-  "A built artifact" should "be judged stale when a file of the build is newer, fresh otherwise (AIACE F_0058)" in {
+  "A built artifact" should "be judged stale when a file of the build is newer, fresh otherwise" in {
     val dir      = Files.createTempDirectory("aiace-classes")
     val artifact = Files.createTempFile("aiace", ".jar")
     val classFile = Files.writeString(dir.resolve("A.class"), "x")

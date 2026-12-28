@@ -19,7 +19,7 @@ class IdentificationSpec extends AnyFlatSpec:
       (acc :+ Record(u, y), y.map(v => 0.6 * v + 0.05 * u.sum + 0.001 * random.nextGaussian()))
     }._1
 
-  "Identification" should "identify from as few cycles as the schemas allow, and refuse one fewer (AIACE F_0133)" in {
+  "Identification" should "identify from as few cycles as the schemas allow, and refuse one fewer" in {
     val least = Identification.identify(records(Identification.MinCycles), cvs)
     assert(least.left.toOption.forall(!_.contains("too few")), least.left.toOption)
     val fewer = Identification.identify(records(Identification.MinCycles - 1), cvs)

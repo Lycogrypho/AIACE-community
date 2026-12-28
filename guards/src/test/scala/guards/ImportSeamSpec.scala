@@ -16,7 +16,7 @@ class ImportSeamSpec extends AnyFlatSpec:
   private val plantModel = SourceFile("demo/src/main/scala/plantmodel/UfTest.scala",
     Header + "package plantmodel\n\nimport contract.Values\n\nobject UfTest:\n  def load(): Values = Values(Map.empty)\n")
   private val design     = SourceFile("controllers/src/main/scala/controller/pid/Design.scala",
-    Header + "package controller\npackage pid\n\nenum Design:\n  case Nmss, Observer\n")
+    Header + "package controller\npackage pid\n\nenum Design:\n  case First, Second\n")
 
   private val expressions = SourceFile("controllers/src/main/scala/expression/Expressions.scala",
     Header + "package expression\n\nimport it.grypho.scala.leonardo.parser.Parser\n\nobject Expressions:\n  def parse(t: String): Boolean = true\n")
@@ -39,12 +39,12 @@ class ImportSeamSpec extends AnyFlatSpec:
         |object Pid:
         |  def f(v: Values): Double =
         |    import v.*
-        |    scala.math.max(1.0, Design.Nmss.ordinal.toDouble)
+        |    scala.math.max(1.0, Design.First.ordinal.toDouble)
         |""".stripMargin)
     assert(seam(clean).isEmpty)
   }
 
-  it should "reach the expression helper it shares with the plant models (AIACE F_0033, AIACE DesignNotes Q50)" in {
+  it should "reach the expression helper it shares with the plant models" in {
     val clean = controller("import expression.Expressions\nimport it.grypho.scala.aiace.expression.Expressions as E\n\n" +
                            "object Pid:\n  val ok = expression.Expressions.parse(\"x\")\n")
     assert(seam(clean).isEmpty)
@@ -90,7 +90,7 @@ class ImportSeamSpec extends AnyFlatSpec:
       Header + "package plantmodel\n\nfinal case class PhaseDef(name: String, controller: Boolean)\n")
     assert(seam(field).isEmpty)
     val used = SourceFile("demo/src/main/scala/plantmodel/Use.scala",
-      Header + "package plantmodel\n\nobject Use:\n  val d = controller.pid.Design.Nmss\n")
+      Header + "package plantmodel\n\nobject Use:\n  val d = controller.pid.Design.First\n")
     assert(seam(used).size == 1, "a qualified name through the package still counts")
   }
 
@@ -103,7 +103,7 @@ class ImportSeamSpec extends AnyFlatSpec:
     assert(seam(fine).isEmpty)
   }
 
-  "The expression helper" should "reach only Leonardo and the standard library: it travels with the controllers (AIACE Q50)" in {
+  "The expression helper" should "reach only Leonardo and the standard library: it travels with the controllers" in {
     def helper(body: String) =
       SourceFile("controllers/src/main/scala/expression/X.scala", Header + "package expression\n\n" + body + "\n")
     assert(seam(helper("import it.grypho.scala.leonardo.core._Expression\nimport scala.util.Try\n\nobject X")).isEmpty)

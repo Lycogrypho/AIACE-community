@@ -10,14 +10,14 @@ class LearningGuardSpec extends AnyFlatSpec:
   private val upper = CvDescriptor("H", "", ValueRange(0, 10), CvKind.UpperLimit, Map("H" -> 1.0))
   private val band  = CvDescriptor("W", "", ValueRange(0, 10), CvKind.Within, Map("W" -> 1.0))
 
-  "The learning guard" should "pause at an upper limit, and clear only under it by the hysteresis (AIACE O31)" in {
+  "The learning guard" should "pause at an upper limit, and clear only under it by the hysteresis" in {
     val limits = Map("H" -> 5.0)
     assert(LearningGuard.check(Vector(upper), limits, Vector(5.5), 0.1) == (true, false))
     assert(LearningGuard.check(Vector(upper), limits, Vector(4.5), 0.1) == (false, false))
     assert(LearningGuard.check(Vector(upper), limits, Vector(3.5), 0.1) == (false, true))
   }
 
-  it should "guard a within CV on both sides of its band, by its references (AIACE F_0162)" in {
+  it should "guard a within CV on both sides of its band, by its references" in {
     val limits = Map(CvDescriptor.lowerOf("W") -> 2.0, CvDescriptor.upperOf("W") -> 8.0)
     assert(LearningGuard.check(Vector(band), limits, Vector(8.5), 0.1) == (true, false))
     assert(LearningGuard.check(Vector(band), limits, Vector(1.5), 0.1) == (true, false))

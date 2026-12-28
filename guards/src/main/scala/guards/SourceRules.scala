@@ -6,7 +6,7 @@ import scala.annotation.tailrec
 
 import Sources.Violation
 
-/** METHODOLOGY 12.5 as a check that fails: no `Option.get`, no `null`, no `Option` compared with
+/** The source rules as a check that fails: no `Option.get`, no `null`, no `Option` compared with
  *  `== Some(...)` or `== None` in main sources.
  *
  *  The rules are textual, matched on [[Sources.codeOnly]], so comments and messages never count while code
@@ -19,7 +19,7 @@ import Sources.Violation
  *  - `==` or `!=` against `Some(...)` or `None`, either side: no marker, since `.contains`, `.isEmpty` and
  *    `.isDefined` always say it better;
  *  - the `f` interpolator: it formats with the machine's locale, so on an Italian machine a message read
- *    `gain 0,4216` beside every other number's `0.4216` (AIACE F_0195); `formatLocal(Locale.ROOT, ...)` (the controllers'
+ *    `gain 0,4216` beside every other number's `0.4216`; `formatLocal(Locale.ROOT, ...)` (the controllers'
  *    `Common.decimal`) says the same in every locale. No marker: the literals are blanked here, so a harmless `f"..."` cannot be told apart.
  *
  *  The fourth rule of 12.5 (no redundant `.toXxx` conversion) needs the static type, so it stays with the
@@ -28,9 +28,9 @@ import Sources.Violation
  *  Test sources have one rule of their own: no environment (`sys.env`, `System.getenv`, `sys.props`) inside an
  *  `assert` or `assume`. ScalaTest's macros print the values of the expression that failed, so
  *  `assume(sys.env.contains("X"))` writes the whole environment, secrets included, into the test log - which
- *  happened twice here, the second time on 2026-11-17 (AIACE F_0074). A test takes a `Boolean` first and checks that.
+ *  happened twice here, the second time on 2026-11-17. A test takes a `Boolean` first and checks that.
  *  A call is read whole, across lines and into its later argument lists (`assertResult(a)(b)`), and the environment
- *  bound whole to a name (`val env = sys.env`) is refused too, since an assert on the name prints it (AIACE F_0102). Its
+ *  bound whole to a name (`val env = sys.env`) is refused too, since an assert on the name prints it. Its
  *  limit: the environment passed whole to a helper that asserts is not followed.
  */
 object SourceRules:
@@ -88,7 +88,7 @@ object SourceRules:
     def at(offset: Int, rule: String) =
       val i = lineAt(offset)
       Violation(file, i + 1, rule, original(i))
-    // A call is read whole, across lines (AIACE F_0102): its argument lists, balanced, from the first '('.
+    // A call is read whole, across lines: its argument lists, balanced, from the first '('.
     val inChecks = CheckCall.findAllMatchIn(code).collect { case m if Env.findFirstIn(arguments(code, m.end - 1)).isDefined => at(m.start, EnvRule) }
     val aliases  = EnvAlias.findAllMatchIn(code).map(m => at(m.start, AliasRule))
     (inChecks ++ aliases).toVector.distinctBy(v => (v.line, v.rule)).sortBy(_.line)

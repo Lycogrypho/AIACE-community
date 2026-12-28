@@ -1,10 +1,10 @@
 @startuml structure
-' AIACE's structure (AIACE D_0065, METHODOLOGY 13.1): the sbt projects, their packages and the dependencies the design
+' AIACE's structure: the sbt projects, their packages and the dependencies the design
 ' allows. docs/src/images/structure.svg is rendered from it: java -jar plantuml.jar -tsvg -Playout=smetana (PlantUML
 ' 1.2024.8, no Graphviz needed), on JDK 25. The controller library `controllers` cannot see `demo` - the controller
-' seam (AIACE Q8) is a classpath boundary, and guards' checkImportSeam still holds a controller (the kinds' packages, and
+' seam is a classpath boundary, and guards' checkImportSeam still holds a controller (the kinds' packages, and
 ' the Common, identify and tune they share) to contract, its own packages, expression, Leonardo, ujson and the standard
-' library; expression (AIACE F_0033) reaches Leonardo and the standard library only.
+' library; expression reaches Leonardo and the standard library only.
 skinparam packageStyle rectangle
 skinparam shadowing false
 

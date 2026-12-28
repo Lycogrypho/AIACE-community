@@ -182,7 +182,7 @@ object RunStore:
    *  @return the store, or why it cannot be opened
    */
   def open(engine: Engine, path: Path): Either[StoreFailure, RunStore] =
-    // The path's refusal (AIACE F_0100), the directories and the schema are runtime.Jdbc's, every AIACE store's (AIACE F_0170).
+    // The path's refusal, the directories and the schema are runtime.Jdbc's, every AIACE store's.
     runtime.Jdbc.connect(driver(engine), url(engine, path), path, Schema.ddl(engine), Schema.migrate)
       .map(c => JdbcStore(c, s"$engine $path"))
       .left.map(e => StoreFailure.Open(s"$engine at $path: $e"))
@@ -190,9 +190,9 @@ object RunStore:
 /** The schema, the same on both engines but for the id column. */
 private object Schema:
 
-  // BIGINT, DOUBLE PRECISION and VARCHAR rather than AIACE Q22's INTEGER, REAL and TEXT: in H2 REAL is single
+  // BIGINT, DOUBLE PRECISION and VARCHAR rather than INTEGER, REAL and TEXT: in H2 REAL is single
   // precision and TEXT a CLOB, which cannot be indexed; SQLite gives these names the same storage classes as
-  // AIACE Q22's (integer, real, text), so the files read the same. The id column is the one engine difference.
+  // those (integer, real, text). The id column is the one engine difference.
   def ddl(engine: Engine): Vector[String] =
     val id = engine match
       case Engine.Sqlite => "id INTEGER PRIMARY KEY AUTOINCREMENT"
@@ -311,7 +311,7 @@ private final class JdbcStore(c: Connection, val describe: String) extends RunSt
     sql(exists(run)).flatMap(found => if !found then Left(StoreFailure.NoRun(run)) else sql {
       val vars = rows("SELECT name, kind FROM variable WHERE run_id = ? ORDER BY position")(_.setLong(1, run))(
         rs => (rs.getString(1), rs.getString(2)))
-      // A value is keyed by name and kind: a CV's setpoint may share its PV's name (AIACE F_0066). A setpoint's column is
+      // A value is keyed by name and kind: a CV's setpoint may share its PV's name. A setpoint's column is
       // `<cv>_sp`, so no two columns share a header.
       val header = Vector("cycle", "plant_time") ++ vars.flatMap { (n, k) =>
         if k == "SP" then Vector(RunStore.column(n, k)) else Vector(n, s"${n}_transmitted")
@@ -330,13 +330,12 @@ private final class JdbcStore(c: Connection, val describe: String) extends RunSt
           Using.resource(p.executeQuery()) { rs =>
             val samples = Iterator.continually(rs.next()).takeWhile(identity).map { _ =>
               // wasNull speaks of the column read last: the transmitted value's, read first (it read the true value's,
-              // so a missing transmitted value was written 0.0 - AIACE F_0100).
+              // so a missing transmitted value was written 0.0).
               val tx          = rs.getDouble(6)
               val transmitted = Option.when(!rs.wasNull())(tx)
               (rs.getLong(1), rs.getDouble(2), (rs.getString(3), rs.getString(4)), (rs.getDouble(5), transmitted))
             }
-            // Ordered by cycle: a cycle's row is written when the next begins - one cycle in memory, never the run
-            // (AIACE F_0100).
+            // Ordered by cycle: a cycle's row is written when the next begins - one cycle in memory, never the run.
             type Pending = Option[(Long, Double, Map[(String, String), (Double, Option[Double])])]
             samples.foldLeft(Option.empty: Pending) {
               case (Some((cycle, time, values)), (c, _, key, v)) if c == cycle => Some((cycle, time, values + (key -> v)))

@@ -47,7 +47,7 @@ class ParameterSchemaSpec extends AnyFlatSpec:
     assert(ParameterSchema.checked(Vector(np, r, soft, vrnt)) == Right(schema))
   }
 
-  "A parameter" should "be engineered and the kind's by default, and name its member's template (AIACE F_0165)" in {
+  "A parameter" should "be engineered and the kind's by default, and name its member's template" in {
     assert(np.parameterClass == ParameterClass.Engineered && np.scope == ParameterScope.Kind && np.template == "n")
     val w = r.copy(name = "w_FT2").tuned.per(ParameterScope.Cv("FT2"))
     assert(w.parameterClass == ParameterClass.Tuned && w.template == "w_<cv>")

@@ -15,7 +15,7 @@ import scala.scalajs.js
 
 import Fixtures.*
 
-/** The page rendered in jsdom (AIACE F_0045): what it shows for a state, and what each control posts. The server is a
+/** The page rendered in jsdom: what it shows for a state, and what each control posts. The server is a
  *  stub that serves the given state and records every post.
  */
 class PageSpec extends AsyncFlatSpec:
@@ -82,7 +82,7 @@ class PageSpec extends AsyncFlatSpec:
     }
   }
 
-  it should "draw no P&ID for a plant model without a diagram, and a picture for one that has it (AIACE F_0227)" in {
+  it should "draw no P&ID for a plant model without a diagram, and a picture for one that has it" in {
     val (bare, _) = mount(runState().copy(diagram = None))
     later(assert(all(bare, ".pid").isEmpty, "a P&ID drawn without a diagram")).flatMap { _ =>
       val (root, _) = mount(runState().copy(diagram = Some("uf-test.png")))
@@ -90,7 +90,7 @@ class PageSpec extends AsyncFlatSpec:
     }
   }
 
-  it should "mark the phase, the mode and the station in force - a mode only with a controller bound (AIACE F_0049)" in {
+  it should "mark the phase, the mode and the station in force - a mode only with a controller bound" in {
     val (bare, _) = mount(runState())
     later(assert(button(bare, "Control").exists(_.className == ""), "a mode marked with no controller to run it")).flatMap { _ =>
       val (root, _) = mount(runState().copy(controller = Some("hold")))
@@ -136,7 +136,7 @@ class PageSpec extends AsyncFlatSpec:
     later(assert(rowInput(root, "FCV2").exists(_.disabled) && rowInput(root, "P1").exists(_.disabled)))
   }
 
-  it should "offer each MV its own station, its value the operator's while in manual in Auto (AIACE F_0032)" in {
+  it should "offer each MV its own station, its value the operator's while in manual in Auto" in {
     val (root, stub) = mount(runState(Station.Auto).copy(manualMvs = Vector("FCV2")))
     def toggle(name: String) =
       all(root, ".row").find(r => Option(r.querySelector(".name")).exists(_.textContent == name))
@@ -154,7 +154,7 @@ class PageSpec extends AsyncFlatSpec:
     }
   }
 
-  it should "disable the modes and the station until a controller is bound, and say how to bind one (AIACE F_0049)" in {
+  it should "disable the modes and the station until a controller is bound, and say how to bind one" in {
     val controls = Seq("Learn", "Control", "Hybrid", "Auto", "Manual")
     def disabled(root: dom.Element, n: String) = button(root, n).exists(_.asInstanceOf[dom.html.Button].disabled)
     val (bare, _) = mount(runState())
@@ -167,7 +167,7 @@ class PageSpec extends AsyncFlatSpec:
     }
   }
 
-  it should "say when the controller chosen beside Reset is not the one bound (AIACE F_0049)" in {
+  it should "say when the controller chosen beside Reset is not the one bound" in {
     val (bare, _) = mount(runState())
     def kinds = all(bare, "select").find(_.textContent.contains("no controller")).map(_.asInstanceOf[dom.html.Select])
     settle.flatMap { _ =>
@@ -181,7 +181,7 @@ class PageSpec extends AsyncFlatSpec:
     }
   }
 
-  it should "keep the scenario chosen while the state changes (AIACE F_0068)" in {
+  it should "keep the scenario chosen while the state changes" in {
     val (root, _) = mount(runState())
     def chooser = all(root, "select").find(_.textContent.contains("scenario...")).map(_.asInstanceOf[dom.html.Select])
     settle.flatMap { _ =>
@@ -193,7 +193,7 @@ class PageSpec extends AsyncFlatSpec:
     }
   }
 
-  it should "answer the controller's commands in its panel, and offer Autotune only with a model (AIACE F_0069)" in {
+  it should "answer the controller's commands in its panel, and offer Autotune only with a model" in {
     val (root, stub) = mount(runState().copy(controller = Some("hold")))
     def autotune = button(root, "Autotune").map(_.asInstanceOf[dom.html.Button])
     def status(ready: Boolean) = cycle(0).copy(status = Some(ControllerStatus("exciting", None, "", ready)))
@@ -214,7 +214,7 @@ class PageSpec extends AsyncFlatSpec:
     }
   }
 
-  it should "show autotuning's progress in the controller panel and the scenario playing in the top bar (AIACE F_0069)" in {
+  it should "show autotuning's progress in the controller panel and the scenario playing in the top bar" in {
     val (root, _) = mount(runState().copy(controller = Some("hold")))
     settle.flatMap { _ =>
       Page.receive(message(Vector.empty, Vector(
@@ -227,7 +227,7 @@ class PageSpec extends AsyncFlatSpec:
     }
   }
 
-  it should "lay out each parameter as name, value, field and unit, its description last and on the name (AIACE F_0071)" in {
+  it should "lay out each parameter as name, value, field and unit, its description last and on the name" in {
     val (root, _) = mount(runState())
     later {
       val row = all(root, ".drawer .param").find(r => Option(r.querySelector(".name")).exists(_.textContent == "LpA"))
@@ -239,7 +239,7 @@ class PageSpec extends AsyncFlatSpec:
     }
   }
 
-  it should "offer a choice parameter's options to pick, the one in force selected (AIACE F_0078)" in {
+  it should "offer a choice parameter's options to pick, the one in force selected" in {
     val order = ParameterSpec("priority", "", ParameterKind.Choice(Vector("dP > FT2 > FT1", "FT2 > dP > FT1")),
                               ParameterValue.Choice("dP > FT2 > FT1"), "the order")
     val withChoice = ParameterSchema(schema.specs :+ order)
@@ -252,7 +252,7 @@ class PageSpec extends AsyncFlatSpec:
     }
   }
 
-  it should "offer the PID beside Reset, and bind it when chosen (AIACE F_0111)" in {
+  it should "offer the PID beside Reset, and bind it when chosen" in {
     val (root, stub) = mount(runState())
     settle.flatMap { _ =>
       val chooser = all(root, "select").find(s => all(s, "option").exists(_.getAttribute("value") == "pid"))
@@ -276,7 +276,7 @@ class PageSpec extends AsyncFlatSpec:
   it should "bind the chosen controller when Reset is clicked" in {
     val (root, stub) = mount(runState())
     settle.flatMap { _ =>
-      // Unbound, the selector stands at "no controller" (AIACE F_0201): choose one first.
+      // Unbound, the selector stands at "no controller": choose one first.
       all(root, "select").find(_.textContent.contains("no controller")).map(_.asInstanceOf[dom.html.Select])
         .foreach { s => s.value = "hold"; s.dispatchEvent(dom.Event("change")) }
       button(root, "Reset...").foreach(_.click())
@@ -288,7 +288,7 @@ class PageSpec extends AsyncFlatSpec:
     }
   }
 
-  it should "offer the plant models beside Reset when the server offers more than one, and run the chosen one (AIACE F_0201)" in {
+  it should "offer the plant models beside Reset when the server offers more than one, and run the chosen one" in {
     val (single, _) = mount(runState())
     settle.flatMap { _ =>
       assert(Option(single.querySelector("select.plant-models")).isEmpty)
@@ -307,7 +307,7 @@ class PageSpec extends AsyncFlatSpec:
     }
   }
 
-  it should "ask what Reset keeps, remember it, and send nothing on Cancel (AIACE F_0151)" in {
+  it should "ask what Reset keeps, remember it, and send nothing on Cancel" in {
     val (root, stub) = mount(runState())
     def dialog = Option(root.querySelector(".dialog")).map(_.asInstanceOf[dom.html.Element])
     def box(text: String) = all(root, ".dialog label").find(_.textContent.contains(text))
@@ -321,7 +321,7 @@ class PageSpec extends AsyncFlatSpec:
         assert(Seq("setpoints", "operator MVs", "controller parameters", "plant model parameters", "identified model")
           .forall(t => box(t).exists(_.checked)))
         assert(all(root, "label").exists(l => l.textContent.contains("Load scenario") && Option(l.querySelector("input[type=file]")).isDefined),
-               "an operator's scenario is uploaded beside Play (AIACE F_0152)")
+               "an operator's scenario is uploaded beside Play")
       }.flatMap { _ =>
         box("operator MVs").foreach(_.click())
         button(root, "Cancel").foreach(_.click())
@@ -339,7 +339,7 @@ class PageSpec extends AsyncFlatSpec:
     }
   }
 
-  it should "offer autotuning only with a controller bound, and post it when clicked (AIACE F_0028)" in {
+  it should "offer autotuning only with a controller bound, and post it when clicked" in {
     val (bare, _) = mount(runState())
     later(assert(button(bare, "Autotune").exists(_.asInstanceOf[dom.html.Button].disabled))).flatMap { _ =>
       val (root, stub) = mount(runState().copy(controller = Some("hold")))
@@ -360,7 +360,7 @@ class PageSpec extends AsyncFlatSpec:
     }
   }
 
-  it should "show each CV's value and error, and apply the edited setpoints together (AIACE F_0150)" in {
+  it should "show each CV's value and error, and apply the edited setpoints together" in {
     val (root, stub) = mount(runState().copy(controller = Some("hold")))
     def apply = button(root, "Apply").map(_.asInstanceOf[dom.html.Button])
     def field = all(root, ".panel .row").find(r => Option(r.querySelector(".name")).exists(_.textContent == "FT2")
@@ -386,7 +386,7 @@ class PageSpec extends AsyncFlatSpec:
     }
   }
 
-  it should "show a request the server did not answer, in the area that sent it (AIACE F_0145)" in {
+  it should "show a request the server did not answer, in the area that sent it" in {
     val (root, stub) = mount(runState().copy(controller = Some("hold")))
     stub.down = true
     settle.flatMap { _ =>
@@ -396,7 +396,7 @@ class PageSpec extends AsyncFlatSpec:
     }
   }
 
-  it should "say when the event stream has lost the server, and stop saying it once it is back (AIACE F_0145)" in {
+  it should "say when the event stream has lost the server, and stop saying it once it is back" in {
     val (root, _) = mount(runState())
     def notice = Option(root.querySelector(".topbar .offline")).map(_.textContent)
     settle.flatMap { _ =>
@@ -408,7 +408,7 @@ class PageSpec extends AsyncFlatSpec:
     }
   }
 
-  it should "compare two recorded runs on one chart, and say why it cannot without a database (AIACE F_0034)" in {
+  it should "compare two recorded runs on one chart, and say why it cannot without a database" in {
     val (root, stub) = mount(runState().copy(database = Some("Sqlite t.sqlite")))
     def column(run: Long, v: Double) =
       write(RunSeries(run, 1, Vector(0L, 1L), Vector(SeriesColumn("FT2", "FT2", "PV", "m3/h", ValueRange(0, 2), Vector(Some(v), None)))))
@@ -459,7 +459,7 @@ class PageSpec extends AsyncFlatSpec:
       """<g id="tank"><text class="aiace-tag">TK1</text><text class="aiace-value">0</text></g>""" +
       """<g id="membrane_break"><rect class="body aiace-alarm" width="10" height="10"/></g></g></svg>"""
 
-  it should "bring an SVG P&ID to life: a value by tag or by id, '-' where no variable, the alarm's shape on (AIACE F_0035)" in {
+  it should "bring an SVG P&ID to life: a value by tag or by id, '-' where no variable, the alarm's shape on" in {
     val (root, stub) = mount(runState().copy(diagram = Some("uf-test.svg")))
     stub.gets = Map("/api/diagram" -> (200, Drawing))
     def value(group: String) = Option(root.querySelector(s"#$group .aiace-value")).map(_.textContent)
@@ -475,7 +475,7 @@ class PageSpec extends AsyncFlatSpec:
     }
   }
 
-  it should "inline a drawing without its scripts, its event handlers or its javascript: links, still live (AIACE F_0230)" in {
+  it should "inline a drawing without its scripts, its event handlers or its javascript: links, still live" in {
     val hostile = Drawing.replace("""<g id="layer1">""",
       """<script>window.pwned = true</script><g id="layer1" onclick="window.pwned = true">""" +
       """<a href="javascript:window.pwned = true"><image href="x.png" onerror="window.pwned = true"/></a>""" +
@@ -497,7 +497,7 @@ class PageSpec extends AsyncFlatSpec:
     }
   }
 
-  it should "inline a drawing without the animations that would set a link, keeping the others (AIACE F_0247)" in {
+  it should "inline a drawing without the animations that would set a link, keeping the others" in {
     val hostile = Drawing.replace("""<g id="layer1">""",
       """<g id="layer1"><a id="trap"><set attributeName="href" to="javascript:window.pwned = true"/>""" +
       """<animate attributeName=" xlink:href" values="javascript:window.pwned = true" dur="1s"/>""" +
@@ -517,7 +517,7 @@ class PageSpec extends AsyncFlatSpec:
     }
   }
 
-  it should "say so when the drawing is not an SVG document (AIACE F_0230)" in {
+  it should "say so when the drawing is not an SVG document" in {
     val (root, stub) = mount(runState().copy(diagram = Some("uf-test.svg")))
     stub.gets = Map("/api/diagram" -> (200, "<html><body>not a drawing"))
     later {

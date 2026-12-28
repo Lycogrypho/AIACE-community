@@ -50,7 +50,7 @@ final case class EquationModel(kind: EquationKind, states: Vector[Double], param
     }
     if failures.nonEmpty then Left(PlantModelFailure.Parameters(failures))
     else
-      // The parameters are in the compiled vector (AIACE Q34): nothing to recompile. A latched alarm's effect still
+      // The parameters are in the compiled vector: nothing to recompile. A latched alarm's effect still
       // wins over a value set by hand - a broken membrane stays broken.
       val q = equations.parameters.zip(parameters).map((n, old) => values.real(n).getOrElse(old))
       Right(copy(parameters = EquationModel.withEffects(equations, q, latched)))
@@ -61,7 +61,7 @@ final case class EquationModel(kind: EquationKind, states: Vector[Double], param
       "states"  -> ujson.Obj.from(equations.states.zip(states).map((n, v) => n -> ujson.Num(v))),
       "latched" -> ujson.Arr.from(latched.toVector.sorted.map(ujson.Str(_)))
     )
-    // Only a warm start, so optional: a snapshot of a model without unknowns is as before AIACE F_0037.
+    // Only a warm start, so optional: a snapshot of a model without unknowns does not carry it.
     if unknowns.isEmpty then base
     else
       base("unknowns") = ujson.Obj.from(equations.unknowns.zip(unknowns).map((n, v) => n -> ujson.Num(v)))

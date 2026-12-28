@@ -145,7 +145,7 @@ enum EventKind(val wire: String, val newModel: Boolean = false) extends EventTyp
   case ModelSwapped extends EventKind("model-swapped", newModel = true)
   /** The old model kept after a re-learning. */
   case ModelKept extends EventKind("model-kept")
-  // The PID (another kind's are its own, AIACE F_0201).
+  // The PID (another kind's are its own).
   /** The loops' tuning refused. */
   case TuningRefused extends EventKind("tuning-refused")
   /** A loop failed to step. */

@@ -5,17 +5,17 @@ import java.nio.file.Path
 
 import Sources.{SourceFile, Violation}
 
-/** The library seam of AIACE DesignNotes Q8 as a check that fails: what the controllers, the contract and the
+/** The library seam as a check that fails: what the controllers, the contract and the
  *  plant models may reach.
  *
  *  A controller may reach only the contract, its own packages, the expression helper, Leonardo, ujson and the
  *  standard library, so that the controllers can later leave as a library; the contract, which would leave with
  *  them, the same less the controllers and the helper plus upickle (its codecs); the expression helper, which
- *  would leave too, Leonardo and the standard library only (AIACE F_0033, AIACE Q50: a controller's structural hypothesis and
- *  the plant models parse Leonardo expressions alike); a plant model anything but a controller (AIACE O4: the controller never sees the
+ *  would leave too, Leonardo and the standard library only (a controller's structural hypothesis and
+ *  the plant models parse Leonardo expressions alike); a plant model anything but a controller (the controller never sees the
  *  plant model, and the plant model never drives a controller).
  *
- *  Textual, on [[Sources.codeOnly]] (AIACE DesignNotes Q33). Each file's package comes from its package clauses;
+ *  Textual, on [[Sources.codeOnly]]. Each file's package comes from its package clauses;
  *  what a name means comes from the packages and top-level definitions the sources declare, resolved
  *  innermost scope first as the compiler does. Checked: every `import` and `export`, selector lists
  *  included, and every qualified name in code (`plantmodel.UfTest.load()`, `java.sql.DriverManager`), and a
@@ -33,8 +33,8 @@ object ImportSeam:
 
   private val Root     = "it.grypho.scala.aiace"
   private val Leonardo = "it.grypho.scala.leonardo"
-  // "The standard library" (AIACE Q19, AIACE Q30), read as Scala's and the JDK's java.lang / java.util: the parts that
-  // compute. java.io, java.nio, java.net, java.sql are the server's and the database's (AIACE Q33).
+  // "The standard library", read as Scala's and the JDK's java.lang / java.util: the parts that
+  // compute. java.io, java.nio, java.net, java.sql are the server's and the database's.
   private val StandardLibrary = Vector("scala", "java.lang", "java.util")
 
   private def within(name: String, prefix: String) = name == prefix || name.startsWith(prefix + ".")
@@ -43,16 +43,16 @@ object ImportSeam:
   /** The seams, each with its rule. */
   val Seams: Vector[Seam] = Vector(
     Seam(s"$Root.controller",
-         "a controller reaches only the contract, its own packages, the expression helper, Leonardo, ujson and the standard library (AIACE Q8, AIACE Q50)",
+         "a controller reaches only the contract, its own packages, the expression helper, Leonardo, ujson and the standard library",
          only(Vector(s"$Root.contract", s"$Root.controller", s"$Root.expression", Leonardo, "ujson") ++ StandardLibrary)),
     Seam(s"$Root.expression",
-         "the expression helper reaches only itself, Leonardo and the standard library: it leaves with the controllers (AIACE Q50)",
+         "the expression helper reaches only itself, Leonardo and the standard library: it leaves with the controllers",
          only(Vector(s"$Root.expression", Leonardo) ++ StandardLibrary)),
     Seam(s"$Root.contract",
-         "the contract reaches only itself, Leonardo, ujson / upickle and the standard library: it leaves with the controllers (AIACE Q8)",
+         "the contract reaches only itself, Leonardo, ujson / upickle and the standard library: it leaves with the controllers",
          only(Vector(s"$Root.contract", Leonardo, "ujson", "upickle") ++ StandardLibrary)),
     Seam(s"$Root.plantmodel",
-         "a plant model never reaches a controller (AIACE O4)",
+         "a plant model never reaches a controller",
          name => !within(name, s"$Root.controller"))
   )
 
@@ -182,7 +182,7 @@ object ImportSeam:
     }
 
   /** What each line of a set of sources reaches, by the resolution above: one resolver for every guard that judges
-   *  names (AIACE F_0202's `checkOpenSeam` too).
+   *  names.
    *
    *  @param files the sources: the names they declare are what resolves
    *  @return each line past the package clauses that reaches a name, with the file, the line's index and the names

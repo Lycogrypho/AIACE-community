@@ -107,7 +107,7 @@ object ArxJson:
       r <- v.objOpt.flatMap(_.get("rows")).flatMap(_.numOpt).map(_.toInt)
       c <- v.objOpt.flatMap(_.get("cols")).flatMap(_.numOpt).map(_.toInt)
       d <- v.objOpt.flatMap(_.get("data")).flatMap(_.arrOpt).map(_.toVector.flatMap(_.numOpt))
-      if r > 0 && c > 0 && d.size.toLong == r.toLong * c   // in Long: an Int product wraps round (AIACE F_0131)
+      if r > 0 && c > 0 && d.size.toLong == r.toLong * c   // in Long: an Int product wraps round
     yield _MatrixValue(r, c, d.toArray)
 
   /** The model as JSON, as [[read]] reads it.

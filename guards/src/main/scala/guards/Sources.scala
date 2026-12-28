@@ -5,7 +5,7 @@ import java.nio.file.{Files, Path}
 import scala.jdk.CollectionConverters.*
 import scala.util.Using
 
-/** What the guards scan and the text they match: the one definition of both (METHODOLOGY 12.3).
+/** What the guards scan and the text they match: the one definition of both.
  *
  *  Three copies of a scan list drift - in SIGMA whole source trees went unscanned for months - so every
  *  guard of AIACE's sources reads [[mainSources]], and matches against [[codeOnly]], so that prose and

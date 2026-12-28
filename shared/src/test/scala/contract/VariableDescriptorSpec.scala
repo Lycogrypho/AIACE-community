@@ -29,13 +29,13 @@ class VariableDescriptorSpec extends AnyFlatSpec:
              Left(DescriptorFailure.InitialOutOfRange("P1", 101, ValueRange(0, 100))))
   }
 
-  it should "take a positive rate limit, or none, on an MV and refuse one elsewhere (AIACE Q11.10, AIACE F_0169)" in {
+  it should "take a positive rate limit, or none, on an MV and refuse one elsewhere" in {
     assert(VariableDescriptor.check(pump.copy(rate = None)) == Right(pump.copy(rate = None)))
     assert(VariableDescriptor.check(pump.copy(rate = Some(0))) == Left(DescriptorFailure.InvalidRate("P1", 0)))
     assert(VariableDescriptor.check(ft2.copy(rate = Some(1))) == Left(DescriptorFailure.UnexpectedRate("FT2")))
   }
 
-  it should "take a dead-band and a Learn band on an MV only, inside its range (AIACE F_0164)" in {
+  it should "take a dead-band and a Learn band on an MV only, inside its range" in {
     val banded = pump.copy(deadBand = 0.5, learnBand = Some(ValueRange(40, 80)))
     assert(VariableDescriptor.check(banded) == Right(banded))
     assert(banded.learnable == ValueRange(40, 80) && pump.learnable == pump.range)
@@ -48,7 +48,7 @@ class VariableDescriptorSpec extends AnyFlatSpec:
     assert(VariableDescriptor.check(ft2.copy(learnBand = Some(ValueRange(0, 1)))).isLeft)
   }
 
-  it should "read a descriptor written before AIACE F_0164 as one without bands" in {
+  it should "read a descriptor written before bands existed as one without bands" in {
     val old = """{"name":"P1","kind":"MV","unit":"%","range":{"lo":0,"hi":100},"initial":60,"rate":10}"""
     assert(upickle.default.read[VariableDescriptor](old) == pump)
   }

@@ -41,7 +41,7 @@ class SimulationSpec extends AnyFlatSpec:
     assert(cs.drop(20).forall(mv(_, "FCV2") == 100.0))
   }
 
-  it should "take a rate override from the settings (AIACE O35)" in {
+  it should "take a rate override from the settings" in {
     val s = command(command(simulation(Settings(rates = Map("FCV2" -> 50))), Process), SetManualMv("FCV2", 100))
     assert(runCycles(s, 2)._2.map(mv(_, "FCV2")) == Vector(50.0, 100.0))
   }
@@ -88,7 +88,7 @@ class SimulationSpec extends AnyFlatSpec:
     assert(cs.lastOption.map(_.applied).contains(Values.of("P1" -> 70.0, "FCV1" -> 60.0, "FCV2" -> 100.0)))
   }
 
-  "In Manual" should "apply the operator's MVs while the controller keeps stepping on them (AIACE Q12)" in {
+  "In Manual" should "apply the operator's MVs while the controller keeps stepping on them" in {
     val ctl  = FixedController(Values.of("P1" -> 70.0, "FCV1" -> 60.0, "FCV2" -> 80.0))
     val auto = runCycles(command(command(simulation(controller = Some(ctl)), Process), SetStation(Station.Auto)), 30)._1
     val man  = command(command(auto, SetStation(Station.Manual)), SetManualMv("FCV2", 50))
@@ -117,7 +117,7 @@ class SimulationSpec extends AnyFlatSpec:
     assert(refused(plain, SetOffset("FCV2", 1)).contains(CommandFailure.UnknownVariable("FCV2")))
   }
 
-  "A batch of setpoints" should "apply whole between two cycles, or be refused whole with every reason (AIACE F_0150)" in {
+  "A batch of setpoints" should "apply whole between two cycles, or be refused whole with every reason" in {
     val ctl = simulation(controller = Some(FixedController(Values.empty)))
     def refused(c: Command) = ctl.command(c, EventSource.User).left.toOption
     val applied = ctl.command(SetSetpoints(Map("FT2" -> 0.5)), EventSource.User).toOption
@@ -178,7 +178,7 @@ class SimulationSpec extends AnyFlatSpec:
     assert(simulation(plantModel = RefusingPlant).step.left.toOption.contains(SimulationFailure.Plant(StepFailure.NotFinite("x"))))
   }
 
-  "An MV in manual" should "take the operator's value in Auto while the others take the controller's (AIACE F_0032)" in {
+  "An MV in manual" should "take the operator's value in Auto while the others take the controller's" in {
     val ctl  = FixedController(Values.of("P1" -> 70.0, "FCV1" -> 60.0, "FCV2" -> 80.0))
     val auto = command(command(simulation(controller = Some(ctl)), Process), SetStation(Station.Auto))
     val (ramped, _) = runCycles(auto, 30)

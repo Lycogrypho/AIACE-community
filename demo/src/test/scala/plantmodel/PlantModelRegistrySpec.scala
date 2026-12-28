@@ -6,7 +6,7 @@ import org.scalatest.flatspec.AnyFlatSpec
 
 class PlantModelRegistrySpec extends AnyFlatSpec:
 
-  // A plug-in's plant model: uf-test's document under another id, its diagram the plug-in's own (AIACE F_0201).
+  // A plug-in's plant model: uf-test's document under another id, its diagram the plug-in's own.
   private final class Twin extends PlantModelProvider:
     def ids: Vector[String] = Vector("uf-twin")
     def load(id: String): Either[Vector[LoadFailure], PlantModelKind] =
@@ -21,7 +21,7 @@ class PlantModelRegistrySpec extends AnyFlatSpec:
 
   private val withTwin = PlantModelRegistry.of(Vector(BuiltInPlantModels(), Twin())).fold(fail(_), identity)
 
-  "The plant-model registry" should "hold the built-in plant models, their diagrams beside them (AIACE F_0201)" in {
+  "The plant-model registry" should "hold the built-in plant models, their diagrams beside them" in {
     val installed = PlantModelRegistry.installed
     assert(installed.ids == PlantModels.ids)
     assert(installed.load("uf-test").map(_.id) == Right("uf-test"))
@@ -35,7 +35,7 @@ class PlantModelRegistrySpec extends AnyFlatSpec:
     assert(twice.left.exists(_.contains("uf-twin offered twice")), twice)
   }
 
-  it should "run a plug-in's plant model: the page lists it, serves its diagram, and a run of it restores (AIACE F_0201)" in {
+  it should "run a plug-in's plant model: the page lists it, serves its diagram, and a run of it restores" in {
     val s = Session.open("uf-twin", plantModels = withTwin).fold(e => fail(e), identity)
     try
       val state = s.state.fold(e => fail(e), identity)

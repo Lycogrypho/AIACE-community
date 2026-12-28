@@ -105,7 +105,7 @@ final case class FollowKind(config: FollowConfig) extends ControllerKind:
   private[trivial] def follow(mvs: Vector[VariableDescriptor], in: StepInput): Values =
     val v = parameters.validate(in.parameters).getOrElse(parameters.defaults)
     Values(mvs.flatMap { d =>
-      // An input not measured (NaN, infinite) is no input: the output holds its applied value (AIACE F_0235).
+      // An input not measured (NaN, infinite) is no input: the output holds its applied value.
       val target = v.choice(s"source_${d.name}").flatMap(s => in.pv.get(s)).filter(_.isFinite)
         .map(x => v.number(s"gain_${d.name}") * x + v.number(s"offset_${d.name}"))
         .filter(_.isFinite).map(x => math.max(d.range.lo, math.min(d.range.hi, x)))

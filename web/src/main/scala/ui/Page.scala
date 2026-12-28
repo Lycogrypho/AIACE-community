@@ -51,9 +51,9 @@ object Page:
   private val seedText  = Var("0")
   private val noiseM    = Var("0")
   private val noiseA    = Var("0")
-  // The controller chosen for the next Reset, none until the user picks one: the bound one stands for it (AIACE F_0201).
+  // The controller chosen for the next Reset, none until the user picks one: the bound one stands for it.
   private val chosen    = Var(Option.empty[String])
-  // The plant model chosen for the next Reset, none until the user picks one: the run's stands for it (AIACE F_0201).
+  // The plant model chosen for the next Reset, none until the user picks one: the run's stands for it.
   private val chosenModel = Var(Option.empty[String])
   private val scenario  = Var("")
   private val saving    = Var(false)
@@ -236,25 +236,25 @@ object Page:
       button("Step", onClick --> (_ => send(Right(ClientCommand.Step)))),
       span(cls := "gap"),
       span("Ts"), field(tsText), span("seed"), field(seedText),
-      // The plant models the server offers, when it offers more than one (AIACE F_0201); rebuilt only when the list changes.
+      // The plant models the server offers, when it offers more than one; rebuilt only when the list changes.
       child.maybe <-- signal.map(_.run.toVector.flatMap(_.plantModels)).distinct.map(ms => Option.when(ms.size > 1)(
         select(cls := "plant-models", onChange.mapToValue --> (v => chosenModel.set(Some(v))),
           ms.map(m => option(value := m, m, selected <-- modelChoice.map(_ == m)))))),
-      // The kinds the server offers, in their order (AIACE F_0201); rebuilt only when the list changes, as the scenarios (AIACE F_0068).
+      // The kinds the server offers, in their order; rebuilt only when the list changes, as the scenarios.
       select(onChange.mapToValue --> (v => chosen.set(Some(v))),
         children <-- signal.map(_.run.toVector.flatMap(_.controllerKinds)).distinct.map(_.map(k =>
           option(value := k.id, k.label, selected <-- choice.map(_ == k.id)))),
         option(value := "", "no controller", selected <-- choice.map(_.isEmpty))),
-      // The choice applies only at Reset, which restarts the run: say so while it differs from the bound one (AIACE F_0049),
-      // or the plant model chosen from the run's (AIACE F_0201).
+      // The choice applies only at Reset, which restarts the run: say so while it differs from the bound one,
+      // or the plant model chosen from the run's.
       child.maybe <-- choice.combineWith(modelChoice, signal).map { (c, m, s) =>
         Option.when(s.run.exists(r => r.controller.getOrElse("") != c || r.plantModel != m))(span(cls := "pending", "press Reset to apply"))
       },
       button("Reset...", title := "a new run: asks what to keep of this one", onClick --> (_ => resetting.set(true))),
       span(cls := "gap"),
       // The options are rebuilt only when the list changes: rebuilt with every stream message, they dropped the
-      // choice back to "scenario..." ten times a second (AIACE F_0068). The selected one follows the choice.
-      // The library's scenarios follow the shipped ones (AIACE F_0153); one that no longer fits the run is greyed, its reason
+      // choice back to "scenario..." ten times a second. The selected one follows the choice.
+      // The library's scenarios follow the shipped ones; one that no longer fits the run is greyed, its reason
       // in its tooltip.
       select(onChange.mapToValue --> scenario.writer, option(value := "", "scenario..."),
         children <-- signal.map(_.run.toVector.flatMap(_.scenarios)).distinct.map(_.map(id =>
@@ -300,7 +300,7 @@ object Page:
       input(cls := "short", typ := "text", placeholder := "manual",
         disabled <-- signal.map(_.run.exists(r => !r.operates(d.name))),
         onChange.mapToValue --> (v => run.foreach(r => send(Commands.manualMv(r, d.name, v), Area.Plant)))),
-      // The MV's own station (AIACE F_0032): in manual it takes the operator's value while the others follow the controller.
+      // The MV's own station: in manual it takes the operator's value while the others follow the controller.
       button("M", cls <-- signal.map(s => onOff(s.run.exists(_.manualMvs.contains(d.name)))),
         title := s"${d.name} in manual: the operator's value, in Auto too",
         onClick --> (_ => run.foreach(r => send(Right(Commands.mvStation(r, d.name)), Area.Plant)))))
@@ -388,7 +388,7 @@ object Page:
       div(cls := "row", Station.values.toSeq.map(st =>
         button(st.toString, cls <-- signal.map(s => onOff(s.run.exists(_.station == st))),
           disabled <-- unbound, onClick --> (_ => send(Right(ClientCommand.SetStation(st)), Area.Controller))))),
-      // The PLC's two permissions (AIACE F_0163): what the controller may do by itself, and whether it may excite the MVs.
+      // The PLC's two permissions: what the controller may do by itself, and whether it may excite the MVs.
       div(cls := "row",
         button("Adaptation", cls <-- signal.map(s => onOff(s.run.exists(_.adaptation))), disabled <-- unbound,
           title := "allowed: Hybrid may update the model by itself; withheld: it controls as Control does",
@@ -396,7 +396,7 @@ object Page:
         button("Excitation", cls <-- signal.map(s => onOff(s.run.exists(_.excitation))), disabled <-- unbound,
           title := "allowed: Learn and re-learning may excite the MVs; withheld: they wait",
           onClick --> (_ => run.foreach(r => send(Right(ClientCommand.SetExcitation(!r.excitation)), Area.Controller))))),
-      // Autotune needs a model; why it is greyed out is on the button (AIACE F_0069).
+      // Autotune needs a model; why it is greyed out is on the button.
       div(cls := "row",
         button("Autotune",
           disabled <-- signal.map(s => s.run.flatMap(_.controller).isEmpty || s.modelReady.contains(false)),
@@ -406,7 +406,7 @@ object Page:
             else "tune the controller on its identified model, in the background"
           },
           onClick --> (_ => send(Right(ClientCommand.Autotune), Area.Controller))),
-        // A search may run for hours (AIACE F_0135): Stop keeps the tuning in force.
+        // A search may run for hours: Stop keeps the tuning in force.
         button("Stop", disabled <-- signal.map(!_.autotuning.exists(_.startsWith("running"))),
           title := "stop the autotuning under way; the tuning in force is kept",
           onClick --> (_ => send(Right(ClientCommand.StopAutotune), Area.Controller))),
@@ -415,7 +415,7 @@ object Page:
       notice(Area.Controller),
       h3("Setpoints"),
       div(children <-- signal.map(_.run.toVector.flatMap(_.cvs)).split(_.name)((_, cv, _) => setpointRow(cv))),
-      // The edits apply together, on one cycle (AIACE F_0150): an operator changing FT2 and FT1 for one production change.
+      // The edits apply together, on one cycle: an operator changing FT2 and FT1 for one production change.
       div(cls := "row",
         button("Apply", disabled <-- edits.signal.map(_.values.forall(_.trim.isEmpty)),
           title := "apply every setpoint edited, together; Enter in a field does the same", onClick --> (_ => applySetpoints())),

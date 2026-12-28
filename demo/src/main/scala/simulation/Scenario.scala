@@ -228,7 +228,7 @@ object Scenario:
    *  @return what was played, or why a cycle failed
    */
   def play(simulation: Simulation, scenario: Scenario, maxCycles: Int): Either[SimulationFailure, Played] =
-    // The scenario's cycles count from the simulation's (AIACE F_0067), as in the Runner; events keep the run's own cycle.
+    // The scenario's cycles count from the simulation's, as in the Runner; events keep the run's own cycle.
     val from = simulation.cycle
     @tailrec def loop(sim: Simulation, cycles: Vector[Cycle], events: Vector[(Long, Event)]): Either[SimulationFailure, Played] =
       if cycles.size >= maxCycles then Right(Played(sim, cycles, events, stopped = false))

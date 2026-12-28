@@ -123,7 +123,7 @@ class ScenarioSpec extends AnyFlatSpec:
     assert(ended.size == 1 && ended.forall(_.message.contains("ended at cycle 4")), ended)
   }
 
-  it should "say a scenario ended when another replaces it (AIACE F_0145)" in {
+  it should "say a scenario ended when another replaces it" in {
     val events = Vector.newBuilder[Event]
     val runner = Runner(simulation(), FakeClock(), Runner.Listener(_ => (), events += _, _ => ()))
     runner.load(scenario("""{"at": 0, "phase": "Process"}, {"at": 40, "stop": true}"""))
@@ -132,7 +132,7 @@ class ScenarioSpec extends AnyFlatSpec:
     assert(kinds == Vector("scenario", "scenario-ended", "scenario"), kinds)
   }
 
-  it should "count a scenario's cycles from the cycle it was loaded at, and say it is playing (AIACE F_0067)" in {
+  it should "count a scenario's cycles from the cycle it was loaded at, and say it is playing" in {
     val events = Vector.newBuilder[Event]
     val runner = Runner(simulation(), FakeClock(), Runner.Listener(_ => (), events += _, _ => ()))
     runner.speed = Speed.Unthrottled
@@ -148,7 +148,7 @@ class ScenarioSpec extends AnyFlatSpec:
     assert(playing.exists(e => e.source == EventSource.Scenario && e.message.contains("from cycle 10") && e.message.contains("14")), playing)
   }
 
-  "Playing a scenario headless" should "count its cycles from the simulation's (AIACE F_0067)" in {
+  "Playing a scenario headless" should "count its cycles from the simulation's" in {
     val later = runCycles(simulation(), 7)._1
     val played = Scenario.play(later, scenario("""{"at": 0, "phase": "Process"}, {"at": 3, "stop": true}"""), 20)
       .fold(f => fail(f.toString), identity)
@@ -156,7 +156,7 @@ class ScenarioSpec extends AnyFlatSpec:
     assert(played.events.headOption.map(_._1).contains(7L), "events keep the run's own cycle")
   }
 
-  "A guarded event" should "load its commands guarded, and be refused on a stop or with another guard (AIACE F_0152)" in {
+  "A guarded event" should "load its commands guarded, and be refused on a stop or with another guard" in {
     assert(scenario("""{"at": 0, "mode": "Learn", "unless": "model"}""").due(0) == Vector(UnlessModel(SetMode(Mode.Learn))))
     assert(failures("""{"at": 4, "stop": true, "unless": "model"}""").exists(_.isInstanceOf[BadValue]))
     assert(failures("""{"at": 0, "mode": "Learn", "unless": "tuning"}""").exists(_.isInstanceOf[BadValue]))
@@ -170,13 +170,13 @@ class ScenarioSpec extends AnyFlatSpec:
     assert(kinds(ctl) == Vector(EventKind.Mode.wire))
   }
 
-  "A scenario's size" should "be bounded: at most MaxEvents events, no cycle beyond MaxCycle (AIACE F_0152)" in {
+  "A scenario's size" should "be bounded: at most MaxEvents events, no cycle beyond MaxCycle" in {
     val many = Vector.fill(Scenario.MaxEvents + 1)("""{"at": 1, "phase": "Process"}""").mkString(", ")
     assert(failures(many).exists { case Malformed(d) => d.contains("at most"); case _ => false })
     assert(failures(s"""{"at": ${Scenario.MaxCycle + 1}, "phase": "Process"}""").exists(_.isInstanceOf[EventShape]))
   }
 
-  "A scenario's refusal" should "read as words, not as failure values (AIACE F_0067)" in {
+  "A scenario's refusal" should "read as words, not as failure values" in {
     val text = failures("""{"at": 0, "sp": {"XX": 1}}""").map(Scenario.describe)
     assert(text.exists(t => t.contains("event 1") && t.contains("no sp named XX")), text)
   }
