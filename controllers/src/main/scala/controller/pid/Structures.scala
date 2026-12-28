@@ -6,10 +6,10 @@ import identify.StepResponse
 import it.grypho.scala.leonardo.control.{MimoPiMethod, mimoPi, staticDecoupler}
 import it.grypho.scala.leonardo.core.{Environment, _MatrixValue}
 
-/** How the PID's setpoint loops share their MVs (AIACE F_0111, AIACE F_0115), the `structure` parameter's choices; its label is the
+/** How the PID's setpoint loops share their MVs, the `structure` parameter's choices; its label is the
  *  choice. Overrides and valve-position loops act the same in every one, after it. */
 enum Structure(val label: String):
-  /** One MV per loop, each loop on its own (AIACE decision A1). */
+  /** One MV per loop, each loop on its own. */
   case Decentralised extends Structure("decentralised")
   /** The loops through the static decoupler of the steady gains: each loop sees its own pair alone. */
   case Decoupled extends Structure("decoupled")
@@ -41,7 +41,7 @@ enum Coupling:
    */
   case Mimo(kp: Vector[Vector[Double]], ki: Vector[Vector[Double]])
 
-/** The structures' mathematics around Leonardo's (AIACE F_0115): the square part, the decoupler, the multivariable PI's
+/** The structures' mathematics around Leonardo's: the square part, the decoupler, the multivariable PI's
  *  gains and the time-shared turn. */
 object Structures:
 
@@ -89,14 +89,14 @@ object Structures:
         }
 
   /** The first Markov parameter `CB` of the square part: each step response's first non-zero sample, at the identified
-   *  model's delay `nk` - read at 1 whatever the delay, a model of `nk = 2` gave a zero, singular `CB` (AIACE F_0128). */
+   *  model's delay `nk` - read at 1 whatever the delay, a model of `nk = 2` gave a zero, singular `CB`. */
   private def markov(config: PidConfig, arx: identify.ArxModel): _MatrixValue =
     val n = config.loops.size
     val responses = config.loops.map(l => StepResponse.of(arx, config.mvs.indexOf(l.mv), arx.nk + 1))
     val rows      = config.loops.map(l => config.cvs.indexWhere(_.name == l.cv))
     _MatrixValue(n, n, Array.tabulate(n * n)(k => responses(k % n)(arx.nk)(rows(k / n))))
 
-  /** The time-shared turn (AIACE Q55): the loop with the largest error as a fraction of its range, ties in the
+  /** The time-shared turn: the loop with the largest error as a fraction of its range, ties in the
    *  candidates' order (their priority); the loop just served goes last unless it alone is outside the tolerance.
    *
    *  @param candidates each loop's key and error, fraction of range, in priority order

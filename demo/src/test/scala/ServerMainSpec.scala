@@ -2,7 +2,7 @@ package it.grypho.scala.aiace
 
 import org.scalatest.flatspec.AnyFlatSpec
 
-/** The server's command line (AIACE F_0177). */
+/** The server's command line. */
 class ServerMainSpec extends AnyFlatSpec:
 
   "The server" should "listen on loopback unless told --listen any, and refuse any other address" in {

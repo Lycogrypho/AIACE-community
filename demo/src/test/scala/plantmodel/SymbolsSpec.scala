@@ -9,7 +9,7 @@ import java.nio.file.{Files, Path}
 import javax.xml.parsers.{DocumentBuilder, DocumentBuilderFactory}
 import scala.util.Using
 
-/** The P&ID symbol library, `docs/pid/symbols.svg` (AIACE F_0035), holds to the conventions its header states: a live P&ID
+/** The P&ID symbol library, `docs/pid/symbols.svg`, holds to the conventions its header states: a live P&ID
  *  drawn from it reads them; and uf-test's drawing, `plantmodel/uf-test.svg`, gives the page every variable. */
 class SymbolsSpec extends AnyFlatSpec:
 
@@ -86,7 +86,7 @@ class SymbolsSpec extends AnyFlatSpec:
     Iterator.unfold(e: Node)(n => Option(n.getParentNode).map(p => (p, p)))
       .collect { case g: Element if g.getLocalName == "g" => g }.toVector
 
-  /** The variable a value placeholder shows, as the page binds it (AIACE DesignNotes 9.2): among the groups around it, up to
+  /** The variable a value placeholder shows, as the page binds it: among the groups around it, up to
    *  the nearest one with its own tag, the first whose tag or id names a variable.
    */
   private def bound(value: Element, names: Set[String]): Option[String] =

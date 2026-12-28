@@ -6,7 +6,7 @@ import plantmodel.{PlantModel, PlantModelFailure, PlantModels, PlantStep, StepFa
 import runtime.Clock
 
 /** A controller for the loop's tests: proposes fixed MVs and remembers every input it was given; `modelled` is what it
- *  answers to `hasModel` (AIACE F_0152).
+ *  answers to `hasModel`.
  *
  *  Published in aiace-demo's tests JAR (classifier `tests`): its public signatures stay within a major version.
  */
@@ -28,7 +28,7 @@ object RefusingPlant extends PlantModel:
   def withParameters(values: ParameterValues): Either[PlantModelFailure, PlantModel] = Right(this)
   def snapshot: ujson.Value = ujson.Null
 
-/** A plant model whose every step throws, as a bug would (AIACE F_0051).
+/** A plant model whose every step throws, as a bug would.
  *
  *  Published in aiace-demo's tests JAR (classifier `tests`): its public signatures stay within a major version.
  */
@@ -38,7 +38,7 @@ object ThrowingPlant extends PlantModel:
   def snapshot: ujson.Value = ujson.Null
 
 /** A plant model whose first step blocks, deaf to interruption, until `release` opens: a cycle longer than a runner's
- *  stop waits for (AIACE F_0126). `entered` opens when it blocks.
+ *  stop waits for. `entered` opens when it blocks.
  *
  *  Published in aiace-demo's tests JAR (classifier `tests`): its public signatures stay within a major version.
  */

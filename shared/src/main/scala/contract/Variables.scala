@@ -3,7 +3,7 @@ package contract
 
 import upickle.default.ReadWriter
 
-/** The role of a variable in the loop, ISA-style (AIACE DesignNotes Q3). */
+/** The role of a variable in the loop, ISA-style. */
 enum VariableKind derives ReadWriter:
   /** Manipulated variable: written by the controller, read by the plant model. */
   case MV
@@ -28,22 +28,22 @@ final case class ValueRange(lo: Double, hi: Double) derives ReadWriter:
    */
   def contains(x: Double): Boolean = lo <= x && x <= hi
 
-  /** The width `hi - lo`: the scale of the variable's noise (AIACE Q4) and of its weights (AIACE Q17). */
+  /** The width `hi - lo`: the scale of the variable's noise and of its weights. */
   def span: Double = hi - lo
 
 /** What the loop and the UI know of a variable: never more, so a controller cannot see the plant model's
- *  internals (AIACE O4).
+ *  internals.
  *
  *  @param name    the variable's name, an identifier (it is also a name in the plant model's equations)
  *  @param kind    its role
  *  @param unit    the engineering unit shown to the user
  *  @param range   the physical range: values are clipped to it, and noise is scaled by it
  *  @param initial the value at the start of a run, inside the range
- *  @param rate    the rate limit in units per second, positive, on an MV only (AIACE Q11.10); an MV without one moves
- *                 unbounded - a PLC's rate 0 (AIACE F_0169, contract 2.0) - and a plant model always gives one
+ *  @param rate    the rate limit in units per second, positive, on an MV only; an MV without one moves
+ *                 unbounded - a PLC's rate 0 - and a plant model always gives one
  *  @param deadBand  an MV's dead-band in units, 0 for none: a smaller move is dropped downstream, so a controller
- *                   does not propose one (AIACE F_0164) - knowledge, not enforcement
- *  @param learnBand where Learn may move an MV, inside its range; the range when absent (AIACE F_0164)
+ *                   does not propose one - knowledge, not enforcement
+ *  @param learnBand where Learn may move an MV, inside its range; the range when absent
  */
 final case class VariableDescriptor(name: String, kind: VariableKind, unit: String, range: ValueRange,
                                     initial: Double, rate: Option[Double], deadBand: Double = 0.0,
@@ -105,18 +105,18 @@ enum DescriptorFailure:
   case EmptyRange(name: String, range: ValueRange)
   /** The initial value lies outside the range. */
   case InitialOutOfRange(name: String, initial: Double, range: ValueRange)
-  /** An MV whose rate limit is not a positive finite number: no rate limit is written as none (AIACE F_0169). */
+  /** An MV whose rate limit is not a positive finite number: no rate limit is written as none. */
   case InvalidRate(name: String, rate: Double)
   /** A rate limit on a variable that is not an MV. */
   case UnexpectedRate(name: String)
-  /** A dead-band that is negative, not finite, not below the range's span, or on a variable that is not an MV (AIACE F_0164). */
+  /** A dead-band that is negative, not finite, not below the range's span, or on a variable that is not an MV. */
   case InvalidDeadBand(name: String, deadBand: Double)
-  /** A Learn band that is empty, outside the range, or on a variable that is not an MV (AIACE F_0164). */
+  /** A Learn band that is empty, outside the range, or on a variable that is not an MV. */
   case InvalidLearnBand(name: String, band: ValueRange)
   /** A CV that combines no PV. */
   case NoTerms(name: String)
 
-/** How a controller uses a CV (AIACE Q17). */
+/** How a controller uses a CV. */
 enum CvKind derives ReadWriter:
   /** Tracked to a setpoint. */
   case Setpoint
@@ -124,11 +124,12 @@ enum CvKind derives ReadWriter:
   case UpperLimit
   /** Kept above a limit. */
   case LowerLimit
-  /** Kept between two limits, by moving the MVs before it gets to either (AIACE decision E2, AIACE F_0162): a control objective,
-   *  not two CVs. Its limits travel as the references `<name>.lower` and `<name>.upper` ([[CvDescriptor.references]]). */
+  /** Kept between two limits, by moving the MVs before it gets to either: a control objective,
+   *  not two CVs. Its limits travel as the references `<name>.lower` and `<name>.upper`
+   *  ([[CvDescriptor.references]]). */
   case Within
 
-/** A controlled variable, declared by a controller as a linear combination of PVs (AIACE Q14 obs. 8), e.g.
+/** A controlled variable, declared by a controller as a linear combination of PVs, e.g.
  *  `dP = PT1 - PT2`.
  *
  *  @param name  the CV's name
@@ -141,7 +142,7 @@ final case class CvDescriptor(name: String, unit: String, range: ValueRange, kin
                               terms: Map[String, Double]) derives ReadWriter:
 
   /** The names its setpoint or limits travel under, wherever a setpoint travels by name - a cycle's setpoints, a
-   *  default, a scenario, a recording, the page (AIACE F_0162): its own name, or a `within` CV's lower and upper limit, in
+   *  default, a scenario, a recording, the page: its own name, or a `within` CV's lower and upper limit, in
    *  that order. No variable's name has a dot, so none collides. */
   def references: Vector[String] =
     if kind == CvKind.Within then Vector(CvDescriptor.lowerOf(name), CvDescriptor.upperOf(name)) else Vector(name)
@@ -180,20 +181,20 @@ final case class CvDescriptor(name: String, unit: String, range: ValueRange, kin
 /** Checks of the CVs a controller declares. */
 object CvDescriptor:
 
-  /** The name a `within` CV's lower limit travels under (AIACE F_0162).
+  /** The name a `within` CV's lower limit travels under.
    *
    *  @param cv the CV's name
    */
   def lowerOf(cv: String): String = s"$cv.lower"
 
-  /** The name a `within` CV's upper limit travels under (AIACE F_0162).
+  /** The name a `within` CV's upper limit travels under.
    *
    *  @param cv the CV's name
    */
   def upperOf(cv: String): String = s"$cv.upper"
 
   /** Every reference the CVs take - a setpoint or limit by the CV's name, a band's two limits by theirs - with the
-   *  range its value must lie in: the CV's (AIACE F_0162).
+   *  range its value must lie in: the CV's.
    *
    *  @param cvs the CVs
    */
@@ -212,7 +213,7 @@ object CvDescriptor:
       _ <- Either.cond(d.terms.nonEmpty, (), DescriptorFailure.NoTerms(d.name))
     yield d
 
-/** The values of a set of variables at one cycle, by name (AIACE Q30: every outside reader - JSON, scenarios,
+/** The values of a set of variables at one cycle, by name (every outside reader - JSON, scenarios,
  *  the database, the UI - addresses a variable by name).
  *
  *  @param byName each variable's value

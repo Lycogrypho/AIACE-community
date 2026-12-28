@@ -3,7 +3,7 @@ package contract
 
 import upickle.default.ReadWriter
 
-/** The type and admissible values of a parameter: what the UI builds its form from (AIACE Q3). */
+/** The type and admissible values of a parameter: what the UI builds its form from. */
 enum ParameterKind derives ReadWriter:
   /** A real number in `[min, max]`. */
   case Real(min: Double, max: Double)
@@ -32,7 +32,7 @@ enum ParameterValue derives ReadWriter:
   /** A choice, by name. */
   case Choice(value: String)
 
-/** Who sets a parameter of a controller (AIACE ACA-15, AIACE DesignNotes 13.5 D12, AIACE F_0165). */
+/** Who sets a parameter of a controller. */
 enum ParameterClass derives ReadWriter:
   /** Set by the configuration alone - in a deployment the PLC's file; an edit elsewhere would be overwritten. */
   case Engineered
@@ -46,7 +46,7 @@ enum ParameterClass derives ReadWriter:
   /** The class as the kinds' document writes it: `engineered`, `tuned`, `learnt`. */
   def label: String = toString.toLowerCase
 
-/** Which member a parameter belongs to (AIACE ACA-15, AIACE F_0165): the kind as a whole, or one CV or one MV of its
+/** Which member a parameter belongs to: the kind as a whole, or one CV or one MV of its
  *  configuration. A member's parameter is named `<base>_<member>`, e.g. `w_FT2`. */
 enum ParameterScope derives ReadWriter:
   /** The kind as a whole. */
@@ -63,8 +63,8 @@ enum ParameterScope derives ReadWriter:
  *  @param kind           its type and admissible values
  *  @param default        the value used when none is given, admissible by `kind`
  *  @param description    one line for the UI
- *  @param parameterClass who sets it (AIACE F_0165); engineered unless a controller says otherwise
- *  @param scope          the member it belongs to (AIACE F_0165); the kind unless a controller says otherwise
+ *  @param parameterClass who sets it; engineered unless a controller says otherwise
+ *  @param scope          the member it belongs to; the kind unless a controller says otherwise
  */
 final case class ParameterSpec(name: String, unit: String, kind: ParameterKind, default: ParameterValue,
                                description: String, parameterClass: ParameterClass = ParameterClass.Engineered,
@@ -167,7 +167,7 @@ final case class ParameterSchema(specs: Vector[ParameterSpec]) derives ReadWrite
   /** Every parameter at its default. */
   def defaults: ParameterValues = ParameterValues(specs.map(s => s.name -> s.default).toMap)
 
-  /** `values` completed with the defaults, or **every** failure found (AIACE Q30: a form shows all its
+  /** `values` completed with the defaults, or **every** failure found (a form shows all its
    *  problems at once).
    *
    *  @param values the values given, possibly partial
@@ -181,7 +181,7 @@ final case class ParameterSchema(specs: Vector[ParameterSpec]) derives ReadWrite
     if failures.isEmpty then Right(ParameterValues(checked.collect { case Right(p) => p }.toMap))
     else Left(failures)
 
-  /** `values` made complete and valid for a controller to run on (AIACE F_0232): each value the schema accepts is kept, each
+  /** `values` made complete and valid for a controller to run on: each value the schema accepts is kept, each
    *  missing or refused one is at its default - one bad value resets no other -, an unknown name is dropped.
    *
    *  @param values the values given, possibly partial or invalid

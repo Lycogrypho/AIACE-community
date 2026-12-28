@@ -6,17 +6,17 @@ import contract.*
 import identify.{Excitation, HybridPhase, HybridState, Identification, LearnSettings, Learner, LearningGuard, Record, Relearn}
 import tune.{ArxLoop, AutotuneSettings, Autotuned, Score, ScoreWeights, Script, Search, Trajectory, TuningScript, Variable}
 
-/** Hybrid in progress (AIACE F_0116): the time-shared machinery's state, and the step tests when Hybrid re-learns by them.
+/** Hybrid in progress: the time-shared machinery's state, and the step tests when Hybrid re-learns by them.
  *
  *  @param state the window, or the re-learning PRBS and its records
  *  @param steps the step tests, when the model was learnt by them
  */
 final case class PidRelearn(state: HybridState, steps: Option[Experiment])
 
-/** The PID's time-shared Hybrid (AIACE F_0116, AIACE decision C1): AIACE F_0112's machinery - the window's one-step error against the
+/** The PID's time-shared Hybrid: the window's one-step error against the
  *  threshold, a re-learning by the last model-based Learn method around the MVs held, the candidate kept only if it
- *  predicts the re-learning's records better (AIACE Q17) and its steady gains stay near the model in force's (AIACE F_0125) - then the FOPDTs and the tuning read off the model in force, as
- *  after Learn; the loops start again at rest, so a swap is bumpless.
+ *  predicts the re-learning's records better and its steady gains stay near the model in force's - then the FOPDTs and
+ *  the tuning read off the model in force, as after Learn; the loops start again at rest, so a swap is bumpless.
  */
 object PidHybrid:
 
@@ -136,8 +136,8 @@ object PidHybrid:
                out.copy(status = out.status.copy(message = s"window checked: one-step error $error of range, within $limit")))
             case Left(_) => (after.copy(hybrid = Some(controlling)), out)
 
-/** The PID's autotuning (AIACE F_0116, AIACE decision D2): AIACE F_0112's search over the PID's tuning, each candidate's closed loop run
- *  on the identified ARX model (never the plant model, AIACE O4) through the test case, with the same noise for every one.
+/** The PID's autotuning: the search over the PID's tuning, each candidate's closed loop run
+ *  on the identified ARX model (never the plant model) through the test case, with the same noise for every one.
  *  The variables follow the structure: each tuned loop's closed-loop time (SIMC's or IMC's), time-shared also its turn,
  *  the multivariable PI its two factors.
  */
@@ -172,7 +172,7 @@ object PidAutotune:
                   Option.when(structure == Structure.TimeShared)(Variable("shift_cycles", ShiftRange._1, ShiftRange._2, integer = true)))
 
   /** A closed-loop time's lower bound, for a loop with an FOPDT: its dead time plus half a sample - SIMC's tight
-   *  tuning, the fastest it holds robust (AIACE F_0255). A faster loop scores better only on the identified model, which
+   *  tuning, the fastest it holds robust. A faster loop scores better only on the identified model, which
    *  Learn's PRBS, its bits several cycles long, hardly excites near the sample rate: on uf-test the search went to
    *  0.1 s for a score 0.3 % lower, and the plant model then rang every other cycle at the valves' rate limit.
    *

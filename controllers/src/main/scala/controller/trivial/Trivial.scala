@@ -39,7 +39,7 @@ private object Trivial:
     if in.mode == Mode.Off then ControllerStatus(Common.Off, None, Common.OffMessage, ready = true)
     else ControllerStatus(phase, None, message, ready = true)
 
-/** The kind `hold` (AIACE ACA-54, AIACE F_0176): it proposes the outputs the PLC applied, so commissioning can check the whole
+/** The kind `hold`: it proposes the outputs the PLC applied, so commissioning can check the whole
  *  chain - the link, the handshakes, the record - without moving anything. No CVs, no parameters.
  *
  *  @param mvs the MVs it holds, in order
@@ -78,9 +78,9 @@ final case class HoldController(mvs: Vector[VariableDescriptor], mode: Mode) ext
  */
 final case class FollowConfig(mvs: Vector[String], inputs: Vector[String])
 
-/** The kind `follow` (AIACE ACA-54, AIACE F_0176): each output follows an input, scaled - `gain * input + offset`, clamped to the
- *  output's range - so commissioning sees a value travel from the PLC through the controller and back. No CVs. In Off, or
- *  when its input is missing or not measured (NaN, infinite: AIACE F_0235), an output holds its applied value.
+/** The kind `follow`: each output follows an input, scaled - `gain * input + offset`, clamped to the
+ *  output's range - so commissioning sees a value travel from the PLC through the controller and back. No CVs. In Off,
+ *  or when its input is missing or not measured (NaN, infinite), an output holds its applied value.
  *
  *  @param config its MVs and inputs
  */

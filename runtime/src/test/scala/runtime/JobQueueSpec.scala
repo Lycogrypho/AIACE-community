@@ -6,7 +6,7 @@ import org.scalatest.flatspec.AnyFlatSpec
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.{CountDownLatch, TimeUnit}
 
-/** The job queue (AIACE F_0161, AIACE decision E3): a fit never waits behind autotuning, autotuning runs one at a time. */
+/** The job queue: a fit never waits behind autotuning, autotuning runs one at a time. */
 class JobQueueSpec extends AnyFlatSpec:
 
   "JobQueue" should "run a shared task while an exclusive one is busy" in {

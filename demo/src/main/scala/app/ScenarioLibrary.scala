@@ -8,7 +8,7 @@ import java.util.concurrent.ConcurrentHashMap
 import scala.jdk.CollectionConverters.*
 import scala.util.{Try, Using}
 
-/** The operator's scenario library (AIACE F_0153): scenarios saved from the page, one `<name>.json` each in a directory
+/** The operator's scenario library: scenarios saved from the page, one `<name>.json` each in a directory
  *  beside the database, read whenever they are listed or played - so a file put there by hand is listed too. A name
  *  is what [[ScenarioLibrary.valid]] admits, so it is a plain file name and never a path.
  *
@@ -25,7 +25,7 @@ final class ScenarioLibrary(val dir: Path):
       .filter(Files.isRegularFile(_)).map(_.getFileName.toString).filter(_.endsWith(".json"))
       .map(_.stripSuffix(".json")).filter(ScenarioLibrary.valid).sorted
 
-  /** A scenario's text, at most [[ScenarioLibrary.MaxBytes]] (AIACE F_0229): a file put there by hand is capped as an
+  /** A scenario's text, at most [[ScenarioLibrary.MaxBytes]]: a file put there by hand is capped as an
    *  upload is.
    *
    *  @param name its name
@@ -44,7 +44,7 @@ final class ScenarioLibrary(val dir: Path):
 
   private val checks = ConcurrentHashMap[String, Checked]()
 
-  /** Every scenario's name and why it does not fit, if it does not (AIACE F_0229): a file is read and checked again only when
+  /** Every scenario's name and why it does not fit, if it does not: a file is read and checked again only when
    *  its modification time, its size or `key` - what it is checked against - changed since its last check; one that
    *  cannot be read, or over the cap, does not fit. Safe to call from several threads.
    *
@@ -65,7 +65,7 @@ final class ScenarioLibrary(val dir: Path):
     }
 
   /** Saves a scenario, replacing one of the same name whole: written beside it, then moved over it atomically, so a
-   *  reader sees the old text or the new, never part of one (AIACE F_0226).
+   *  reader sees the old text or the new, never part of one.
    *
    *  @param name its name
    *  @param text the document
@@ -101,10 +101,10 @@ object ScenarioLibrary:
   /** The longest name. */
   val MaxName: Int = 64
 
-  /** The largest scenario, bytes: an upload's cap and a library file's (AIACE F_0229). */
+  /** The largest scenario, bytes: an upload's cap and a library file's. */
   val MaxBytes: Int = 1024 * 1024
 
-  /** Windows' device names, lower case: a file of one of them, whatever its extension, is the device (AIACE F_0226). */
+  /** Windows' device names, lower case: a file of one of them, whatever its extension, is the device. */
   val Devices: Set[String] = Set("con", "prn", "aux", "nul") ++ (0 to 9).flatMap(i => Vector(s"com$i", s"lpt$i"))
 
   private def device(name: String): Boolean = Devices(name.toLowerCase(Locale.ROOT))

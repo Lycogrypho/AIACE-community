@@ -5,7 +5,7 @@ package trivial
 import contract.*
 import configuration.{ConfigurationFailure, EntryReader, KindProvider}
 
-/** The hold kind as the configuration knows it (AIACE F_0201): commissioning's (AIACE ACA-54, AIACE F_0176); it computes nothing, so it
+/** The hold kind as the configuration knows it: commissioning's; it computes nothing, so it
  *  declares no least sample time. */
 final class HoldProvider extends KindProvider("hold", 40):
 
@@ -15,7 +15,7 @@ final class HoldProvider extends KindProvider("hold", 40):
 
   def placeholder: ControllerKind = HoldKind(Vector("mv"))
 
-/** The follow kind as the configuration knows it (AIACE F_0201): commissioning's (AIACE ACA-54, AIACE F_0176), each output following one
+/** The follow kind as the configuration knows it: commissioning's, each output following one
  *  of the inputs. */
 final class FollowProvider extends KindProvider("follow", 50):
 

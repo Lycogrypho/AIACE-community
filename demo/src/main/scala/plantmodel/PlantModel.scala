@@ -3,9 +3,9 @@ package plantmodel
 
 import contract.{ParameterFailure, ParameterSchema, ParameterValues, PhaseDescriptor, RestoreFailure, Values, VariableDescriptor}
 
-/** A kind of plant model: its variables, parameters and phases, and how to make one (AIACE Q19, AIACE Q20).
+/** A kind of plant model: its variables, parameters and phases, and how to make one.
  *
- *  The equation-defined kind of AIACE F_0019 is the first; `uf-test` is one of its documents.
+ *  The equation-defined kind ([[EquationKind]]) is the first; `uf-test` is one of its documents.
  */
 trait PlantModelKind:
 
@@ -27,7 +27,7 @@ trait PlantModelKind:
   /** Its phases of operation, in order; empty when it has none. */
   def phases: Vector[PhaseDescriptor]
 
-  /** The name of its P&ID image, shown beside it in the UI (AIACE Q26), if it has one. */
+  /** The name of its P&ID image, shown beside it in the UI, if it has one. */
   def diagram: Option[String]
 
   /** A plant model at its initial state.
@@ -37,7 +37,7 @@ trait PlantModelKind:
    */
   def instantiate(config: ParameterValues): Either[PlantModelFailure, PlantModel]
 
-  /** A plant model from a snapshot taken by this kind (AIACE Q23).
+  /** A plant model from a snapshot taken by this kind.
    *
    *  @param snapshot what [[PlantModel.snapshot]] returned
    *  @param config   its parameter values
@@ -46,10 +46,10 @@ trait PlantModelKind:
   def restore(snapshot: ujson.Value, config: ParameterValues): Either[RestoreFailure, PlantModel]
 
 /** A plant model: an immutable value whose `step` returns the next one. It is always ideal - noise
- *  belongs to the link (AIACE Q4). */
+ *  belongs to the link. */
 trait PlantModel:
 
-  /** Integrates over one cycle with the MVs held (zero-order hold, AIACE Q3).
+  /** Integrates over one cycle with the MVs held (zero-order hold).
    *
    *  @param applied the MVs the actuators deliver, after their rate limits
    *  @param dt      the cycle's plant time in seconds, `Ts`
@@ -57,7 +57,7 @@ trait PlantModel:
    */
   def step(applied: Values, dt: Double): Either[StepFailure, PlantStep]
 
-  /** The same plant model with some parameters changed, for the steps that follow (AIACE F_0021: a scenario's
+  /** The same plant model with some parameters changed, for the steps that follow (a scenario's
    *  `parameter` event, or the user's change during a run).
    *
    *  @param values the parameters to change, by name; the others keep their values
@@ -83,7 +83,7 @@ enum PlantModelFailure:
   /** Anything else, said in one line. */
   case Invalid(detail: String)
 
-/** Why a plant model step was refused (AIACE Q30: a step that leaves the finite numbers is a refusal, not a
+/** Why a plant model step was refused (a step that leaves the finite numbers is a refusal, not a
  *  value). */
 enum StepFailure:
   /** The time step is not a positive finite number. */
@@ -92,5 +92,5 @@ enum StepFailure:
   case MissingInput(name: String)
   /** A variable left the finite numbers. */
   case NotFinite(variable: String)
-  /** The algebraic unknowns have no certified root (AIACE F_0037); `detail` names them and says why. */
+  /** The algebraic unknowns have no certified root; `detail` names them and says why. */
   case NotSolved(detail: String)

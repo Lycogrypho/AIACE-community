@@ -4,14 +4,14 @@ package ui
 import contract.*
 import protocol.*
 
-/** How the chart shows the run (AIACE O41): one overlaid plot in % of range, or one plot per variable. */
+/** How the chart shows the run: one overlaid plot in % of range, or one plot per variable. */
 enum ChartView:
   /** Every trace on one 0-100 % axis: the default. */
   case Overlay
   /** One axis per variable, in its engineering unit. */
   case SmallMultiples
 
-/** Where on the page a command came from, so its answer is shown there (AIACE F_0069: every answer went under the chart). */
+/** Where on the page a command came from, so its answer is shown there (every answer went under the chart). */
 enum Area:
   /** The top bar and the chart: running, resetting, scenarios, noise, recording, import. */
   case Run
@@ -21,7 +21,7 @@ enum Area:
   case Controller
   /** The Parameters drawer. */
   case Parameters
-  /** The Compare drawer (AIACE F_0034). */
+  /** The Compare drawer. */
   case Compare
 
 /** A refusal, with the area that asked.
@@ -31,7 +31,7 @@ enum Area:
  */
 final case class Notice(area: Area, text: String)
 
-/** A CV as the controller panel shows it (AIACE F_0150).
+/** A CV as the controller panel shows it.
  *
  *  @param value its value, if a cycle has run
  *  @param error setpoint minus value, or the margin to a limit (negative when passed); none without a setpoint
@@ -41,7 +41,7 @@ final case class CvReading(value: Option[Double], error: Option[Double], limit: 
   /** Whether a limit is passed. */
   def violated: Boolean = limit && error.exists(_ < 0)
 
-/** What the page shows: the last state served and the cycles streamed since (AIACE DesignNotes Q38). A pure value,
+/** What the page shows: the last state served and the cycles streamed since. A pure value,
  *  so it is tested without a browser; the page only renders it.
  *
  *  @param run     the last `/api/state`, if one arrived
@@ -52,25 +52,25 @@ final case class CvReading(value: Option[Double], error: Option[Double], limit: 
  *  @param failure why the run stopped, if a step was refused
  *  @param error   the reason for the last refused command, with the area that sent it
  *  @param view    the chart's view
- *  @param offline whether the event stream has lost the server, which it retries (AIACE F_0145)
- *  @param epoch   the run the window belongs to, [[protocol.RunState.epoch]] (F_0020)
+ *  @param offline whether the event stream has lost the server, which it retries
+ *  @param epoch   the run the window belongs to, [[protocol.RunState.epoch]]
  */
 final case class PageState(run: Option[RunState], window: Vector[CycleSample], events: Vector[Event], running: Boolean,
                            skipped: Long, failure: Option[String], error: Option[Notice], view: ChartView,
                            offline: Boolean = false, epoch: Long = 0L):
 
-  /** Autotuning as its last event tells it: running, or how it ended (AIACE F_0069). */
+  /** Autotuning as its last event tells it: running, or how it ended. */
   def autotuning: Option[String] =
     events.reverseIterator.find(_.kind.startsWith("autotune-")).map { e =>
       if e.is(EventKind.AutotuneStarted) then s"running - ${e.message}" else e.message
     }
 
-  /** The scenario playing, as its start event tells it (AIACE F_0067); none once its end is told (AIACE F_0145). */
+  /** The scenario playing, as its start event tells it; none once its end is told. */
   def scenarioPlaying: Option[String] =
     events.reverseIterator.find(e => e.source == EventSource.Scenario && (e.is(EventKind.Scenario) || e.is(EventKind.ScenarioEnded)))
       .filter(_.is(EventKind.Scenario)).map(_.message)
 
-  /** A CV as the operator reads it beside its setpoint (AIACE F_0150): its value from the latest transmitted PVs, and its
+  /** A CV as the operator reads it beside its setpoint: its value from the latest transmitted PVs, and its
    *  error - setpoint minus value for a setpoint CV, the margin to the limit for a limit CV, negative when passed.
    *
    *  @param name the CV
@@ -91,7 +91,7 @@ final case class PageState(run: Option[RunState], window: Vector[CycleSample], e
   def modelReady: Option[Boolean] = window.lastOption.flatMap(_.status).map(_.ready)
 
   /** With a new state from the server. A new run - a later epoch: a Reset, an import, a restarted server - starts the
-   *  window and the count of cycles not drawn again (F_0020: an import's cycle may lie anywhere in the window). A state of
+   *  window and the count of cycles not drawn again (an import's cycle may lie anywhere in the window). A state of
    *  an earlier epoch, fetched before the run was replaced and answered after, changes nothing.
    *
    *  @param r the state
@@ -102,7 +102,7 @@ final case class PageState(run: Option[RunState], window: Vector[CycleSample], e
     else copy(run = Some(r), running = r.running)
 
   /** With one stream message folded in: a later epoch's starts the window again, an earlier epoch's - still in the
-   *  inbox when the run was replaced - is dropped whole (F_0020).
+   *  inbox when the run was replaced - is dropped whole.
    *
    *  @param m the message
    */
@@ -121,14 +121,14 @@ final case class PageState(run: Option[RunState], window: Vector[CycleSample], e
 /** The page's starting point and bounds. */
 object PageState:
 
-  /** Cycles kept for the chart: AIACE Q24's scrolling window; the full history is in the database. */
+  /** Cycles kept for the chart, a scrolling window; the full history is in the database. */
   val Window = 600
 
   /** Events kept for the log. */
   val Events = 50
 
   /** A CV's error at a value: setpoint minus value, or the margin to its limit - to the nearer limit of a band
-   *  (AIACE F_0162) - negative when passed; none while a reference it reads is missing.
+   *   - negative when passed; none while a reference it reads is missing.
    *
    *  @param cv    the CV
    *  @param value its value

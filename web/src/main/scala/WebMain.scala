@@ -2,7 +2,7 @@ package it.grypho.scala.aiace
 
 import org.scalajs.dom
 
-/** The browser client's entry point: renders the page into the `#app` element (AIACE F_0023). */
+/** The browser client's entry point: renders the page into the `#app` element. */
 object WebMain:
 
   /** Starts the page, or says why it cannot.

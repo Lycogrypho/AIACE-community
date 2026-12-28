@@ -9,7 +9,7 @@ import it.grypho.scala.leonardo.optimize.{Acquisition, DerivativeFreeFailure, De
                                           minimizeDerivativeFree}
 import it.grypho.scala.leonardo.probability.{DistKind, _Distribution, drawSamples}
 
-/** Autotuning's test case (AIACE Q18, AIACE Q43): what the closed loop on the identified model is driven by. The controller
+/** Autotuning's test case: what the closed loop on the identified model is driven by. The controller
  *  defines it - a scenario is the server's - and the application converts its shipped `tuning-test` into one.
  *
  *  @param cycles    the cycles simulated
@@ -18,15 +18,15 @@ import it.grypho.scala.leonardo.probability.{DistKind, _Distribution, drawSample
  */
 final case class TuningScript(cycles: Int, setpoints: Vector[ScriptPoint], offsets: Vector[ScriptPoint])
 
-/** A level a test case sets: a CV's setpoint, or the offset on its measurement (AIACE F_0059: was a triple).
+/** A level a test case sets: a CV's setpoint, or the offset on its measurement (was a triple).
  *
  *  @param cycle from which cycle
- *  @param cv    the CV - for a setpoint, its reference: a `within` CV's `<cv>.lower` or `<cv>.upper` (AIACE F_0162)
+ *  @param cv    the CV - for a setpoint, its reference: a `within` CV's `<cv>.lower` or `<cv>.upper`
  *  @param value the level
  */
 final case class ScriptPoint(cycle: Int, cv: String, value: Double)
 
-/** The weights of the score's five terms (AIACE Q18).
+/** The weights of the score's five terms.
  *
  *  @param tracking   setpoint tracking
  *  @param move       move effort
@@ -39,17 +39,16 @@ final case class ScoreWeights(tracking: Double, move: Double, constraint: Double
 /** One closed-loop run of the test case.
  *
  *  @param y      the CVs at the start of each cycle as the controller is asked to hold them: the true value plus the
- *                script's offset on its measurement, without the noise (AIACE F_0084) - scored on the true value alone,
- *                design (a) learnt to distrust its sensors, an observer frozen against the offset that left the
- *                process off its setpoints
+ *                script's offset on its measurement, without the noise - scored on the true value alone,
+ *                a search favours a controller that ignores its sensors, and so leaves an offset on them uncorrected
  *  @param u      the MVs applied in each cycle
  *  @param sp     the setpoints and limits in force in each cycle, one per reference of the CVs in order
- *                ([[contract.CvDescriptor.references]]: a `within` CV has two, AIACE F_0162)
+ *                ([[contract.CvDescriptor.references]]: a `within` CV has two)
  *  @param failed whether the candidate failed in some cycle
  */
 final case class Trajectory(y: Vector[Vector[Double]], u: Vector[Vector[Double]], sp: Vector[Vector[Double]], failed: Boolean)
 
-/** What autotuning found (AIACE Q18): a tuning **best found**, never optimal.
+/** What autotuning found: a tuning **best found**, never optimal.
  *
  *  @param values      the tuned parameters' values, to apply as the controller's parameters
  *  @param before      the score of the tuning in force
@@ -66,13 +65,13 @@ final case class Autotuned(values: ParameterValues, before: Double, after: Doubl
  *  @param evaluations the search's budget of closed-loop simulations
  *  @param weights     the score's weights
  *  @param afterLearn  whether to autotune when Learn identifies a model
- *  @param afterSwap   whether to autotune when Hybrid swaps the model (AIACE Q18: off by default)
- *  @param search      the search's method (AIACE F_0191): the pattern search unless a measurement says otherwise
+ *  @param afterSwap   whether to autotune when Hybrid swaps the model (off by default)
+ *  @param search      the search's method: the pattern search unless a measurement says otherwise
  */
 final case class AutotuneSettings(evaluations: Int, weights: ScoreWeights, afterLearn: Boolean, afterSwap: Boolean,
                                   search: SearchMethod = SearchMethod.Pattern):
 
-  /** Whether the controller autotunes by itself (AIACE DesignNotes 13.5 D8, E5): after Learn identified a model or Hybrid
+  /** Whether the controller autotunes by itself: after Learn identified a model or Hybrid
    *  swapped one, as the flags say, and only while adaptation is allowed - what a controller does by itself waits for
    *  it; an explicit request does not.
    *
@@ -83,7 +82,7 @@ final case class AutotuneSettings(evaluations: Int, weights: ScoreWeights, after
   def selfStarted(identified: Boolean, swapped: Boolean, adaptation: Boolean): Boolean =
     adaptation && ((identified && afterLearn) || (swapped && afterSwap))
 
-/** Autotuning's parameters, as every kind lists them (AIACE F_0143). */
+/** Autotuning's parameters, as every kind lists them. */
 object AutotuneSettings:
   import Common.*
 
@@ -122,7 +121,7 @@ object AutotuneSettings:
  */
 final case class Variable(name: String, lo: Double, hi: Double, integer: Boolean)
 
-/** A controller that can be autotuned (AIACE F_0112): what the server needs of it, whatever its kind - the session runs
+/** A controller that can be autotuned: what the server needs of it, whatever its kind - the session runs
  *  the search off the run's thread and applies a better tuning as parameters.
  */
 trait Tunable:
@@ -138,7 +137,7 @@ trait Tunable:
    */
   def autotuneSettings(values: ParameterValues): AutotuneSettings
 
-  /** Autotuning (AIACE Q18): the best tuning found on the test case, with the scores before and after.
+  /** Autotuning: the best tuning found on the test case, with the scores before and after.
    *
    *  @param values   the parameters in force
    *  @param script   the test case
@@ -150,14 +149,14 @@ trait Tunable:
   def autotune(values: ParameterValues, script: TuningScript, noise: Double, seed: Long,
                settings: AutotuneSettings): Either[String, Autotuned]
 
-  /** The performance monitor's window and margin for this kind (AIACE F_0180).
+  /** The performance monitor's window and margin for this kind.
    *
    *  @param values the parameters in force
    */
   def monitorSettings(values: ParameterValues): MonitorSettings
 
   /** The kind's score of a window the loop achieved, with autotuning's weights: the same as its test case's, so the
-   *  two compare (AIACE F_0180).
+   *  two compare.
    *
    *  @param t      the window
    *  @param values the parameters in force
@@ -170,7 +169,7 @@ trait Tunable:
   /** The setpoints and limits the configuration gives, by reference: in force where a cycle gives none. */
   def defaultSetpoints: Map[String, Double]
 
-  /** Autotuning as a job (AIACE F_0161, AIACE F_0172): minutes long, it waits in the runtime queue's autotuning lane, one at a
+  /** Autotuning as a job: minutes long, it waits in the runtime queue's autotuning lane, one at a
    *  time, while the controller keeps controlling; its result comes back as [[Tunable.Outcome]].
    *
    *  @param id       the job's ticket
@@ -219,7 +218,7 @@ object Script:
       }
     }.drop(1).toVector
 
-  /** The test case's setpoints by cycle, one per reference of the CVs ([[contract.CvDescriptor.references]], AIACE F_0162):
+  /** The test case's setpoints by cycle, one per reference of the CVs ([[contract.CvDescriptor.references]]):
    *  the script's latest at or before it, else the configuration's, else the starting CV.
    *
    *  @param cvs       the CVs
@@ -265,7 +264,7 @@ object Script:
         d   <- drawSamples(n01, cycles * cvs, seed).left.map(f => s"noise: $f")
       yield d
 
-/** The closed loop of a candidate on an identified ARX model (AIACE Q18): the model, in deviations around the controller's
+/** The closed loop of a candidate on an identified ARX model: the model, in deviations around the controller's
  *  last CVs and applied MVs, is the plant; each CV is measured with noise of `noise` x its range plus the script's
  *  offsets; the candidate steps on the measurements, and its MVs are applied in full - its move bounds already
  *  respect the actuators' rates.
@@ -328,16 +327,16 @@ object ArxLoop:
           loop(k + 1, next, yd :+ (auto ++ ins).foldLeft(zeroY)(plus), ud1)
     loop(0, start, Vector(zeroY), Vector.empty)
 
-/** AIACE Q18's score of a trajectory. */
+/** The score of a trajectory. */
 object Score:
 
-  /** The band, fraction of range, a CV settles within (AIACE Q18). */
+  /** The band, fraction of range, a CV settles within. */
   val SettleBand = 0.02
 
-  /** AIACE Q18's score of a trajectory, lower is better; `+inf` for a failed one. Every term is normalised and divided
+  /** The score of a trajectory, lower is better; `+inf` for a failed one. Every term is normalised and divided
    *  by the length: tracking is the mean squared setpoint error weighted by the configuration's CV weights (the
    *  user's preference, not the candidate's), **in units of the CV's largest setpoint step** - its range when it
-   *  has none - so that an error of a whole step costs as much as a whole step of overshoot (AIACE F_0048: in range
+   *  has none - so that an error of a whole step costs as much as a whole step of overshoot (in range
    *  units it was 0.04 % of J); move effort the mean squared move, in ranges; constraint the mean squared excess
    *  over the limits, in ranges; overshoot and settling the mean over the setpoint steps, as a fraction of the
    *  step and in units of `settleUnit` cycles.
@@ -394,16 +393,16 @@ object Score:
       weights.tracking * tracking + weights.move * move + weights.constraint * constraint +
         weights.overshoot * overshoot + weights.settling * settling
 
-/** How autotuning searches (AIACE F_0191). */
+/** How autotuning searches. */
 enum SearchMethod:
-  /** Leonardo's pattern search (AIACE L_0004) from the tuning in force: stops on its own when it converges. */
+  /** Leonardo's pattern search from the tuning in force: stops on its own when it converges. */
   case Pattern
-  /** Leonardo's Bayesian optimisation (AIACE L_0006): a Gaussian-process surrogate of the score spends each evaluation where it
+  /** Leonardo's Bayesian optimisation: a Gaussian-process surrogate of the score spends each evaluation where it
    *  expects the most improvement. It starts from a seeded Latin hypercube, not from the tuning in force, and runs its
    *  whole budget, at most `Limit.MaxGpPoints` evaluations. */
   case Bayesian
 
-/** Autotuning's search (AIACE Q18, AIACE F_0028, AIACE F_0191): a pattern search or Bayesian optimisation over the tuned variables. */
+/** Autotuning's search: a pattern search or Bayesian optimisation over the tuned variables. */
 object Search:
 
   /** A point of the search as parameters: integers rounded, log10 coordinates raised.
@@ -431,7 +430,7 @@ object Search:
 
   /** The search over the variables' bounds, at most `evaluations` evaluations of `f`; the budget reached still gives
    *  the best point found. Its thread interrupted, it stops at the next evaluation with an `InterruptedException` - a
-   *  search of 100 000 evaluations is hours, and a reset or the operator stops it (AIACE F_0135).
+   *  search of 100 000 evaluations is hours, and a reset or the operator stops it.
    *
    *  @param vars        the variables
    *  @param x0          the start of a pattern search

@@ -17,7 +17,7 @@ import scala.scalajs.js.JSConverters.*
  *  @param dash    Plotly's dash style
  *  @param opacity 1 for true values, less for transmitted ones
  *  @param axis    the y axis, from 1
- *  @param color   its colour, if not Plotly's next one: the same variable of two compared runs shares one (AIACE F_0034)
+ *  @param color   its colour, if not Plotly's next one: the same variable of two compared runs shares one
  */
 final case class Trace(name: String, x: Vector[Double], y: Vector[Double], hover: Vector[Double], unit: String,
                        dash: String, opacity: Double, axis: Int, color: Option[String] = None)
@@ -30,16 +30,16 @@ final case class Trace(name: String, x: Vector[Double], y: Vector[Double], hover
  */
 final case class Figure(traces: Vector[Trace], layout: ujson.Obj, view: ChartView)
 
-/** The chart as data (AIACE Q6, AIACE Q24, AIACE Q26): traces built from the run's descriptors and its window of cycles, and
+/** The chart as data: traces built from the run's descriptors and its window of cycles, and
  *  Plotly's figure from them. Pure, so the browser only hands the figure to `Plotly.react`.
  */
 object Chart:
 
-  /** `v` in % of `r`: the scale every variable shares in the overlay (AIACE Q26), the one the noise uses (AIACE Q4). */
+  /** `v` in % of `r`: the scale every variable shares in the overlay, the one the noise uses. */
   def percent(v: Double, r: ValueRange): Double = 100 * (v - r.lo) / r.span
 
   /** A number at four significant digits, built from `%f` so it reads the same on the JVM and in the
-   *  browser (METHODOLOGY 12.4: a `Double`'s own rendering differs on Scala.js). */
+   *  browser (a `Double`'s own rendering differs on Scala.js). */
   def render(v: Double): String =
     if v == 0 || !v.isFinite then if v == 0 then "0" else v.toString
     else
@@ -50,9 +50,9 @@ object Chart:
                                   dash: String, opacity: Double, axisOf: String)
 
   /** The traces of a window: per MV its position, the commanded value and, while the MV is the operator's - in Manual,
-   *  or in manual in Auto (AIACE F_0032) - the controller's proposal (dotted, AIACE Q24); per PV its true value and its transmitted one (faint); per CV that is no PV (dP =
-   *  PT1 - PT2) its value from the PVs it combines, true and transmitted, beside its limit (AIACE F_0072: the controller
-   *  reads it, the chart showed only its limit); per CV with a setpoint, the setpoint (dashed).
+   *  or in manual in Auto - the controller's proposal (dotted); per PV its true value and its transmitted one (faint);
+   *  per CV that is no PV (dP = PT1 - PT2) its value from the PVs it combines, true and transmitted, beside its limit
+   *  (the controller reads it, the chart showed only its limit); per CV with a setpoint, the setpoint (dashed).
    *
    *  @param run    the run's descriptors and station
    *  @param window the cycles to draw
@@ -95,7 +95,7 @@ object Chart:
 
   /** A trace's hover: its variable, the value in engineering units at four significant digits, the unit. Plotly
    *  formats it from numbers - in the overlay from `customdata`, since `y` is in % of range there - so no string is
-   *  built per point (AIACE F_0073: about 60 000 a second at 10 Hz).
+   *  built per point (about 60 000 a second at 10 Hz).
    *
    *  @param t    the trace
    *  @param view overlay or small multiples
@@ -104,7 +104,7 @@ object Chart:
     val value = if view == ChartView.Overlay then "%{customdata:.4g}" else "%{y:.4g}"
     s"${t.name.takeWhile(_ != ' ')} $value ${t.unit}".trim + "<extra></extra>"
 
-  /** Plotly's trace object, from JS arrays: no JSON text in between (AIACE F_0073). SVG `scatter`, not WebGL's
+  /** Plotly's trace object, from JS arrays: no JSON text in between. SVG `scatter`, not WebGL's
    *  `scattergl`: a few hundred points a line need no WebGL, whose buffers live outside the JS heap. A `NaN` is a gap.
    *
    *  @param t    the trace
@@ -119,7 +119,7 @@ object Chart:
     trace
 
   /** Whether `after` draws differently from `before`: another window of cycles, run state or view. The window is
-   *  compared by reference - only a stream message makes a new one - not point by point (AIACE F_0073).
+   *  compared by reference - only a stream message makes a new one - not point by point.
    *
    *  @param before the state drawn last
    *  @param after  the state now

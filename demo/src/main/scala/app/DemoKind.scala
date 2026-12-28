@@ -7,7 +7,7 @@ import controller.configuration.{Configured, ControllerKinds}
 import java.util.ServiceLoader
 import scala.jdk.CollectionConverters.*
 
-/** What a controller kind brings to this application beyond its provider (AIACE F_0201): the shipped
+/** What a controller kind brings to this application beyond its provider: the shipped
  *  documents an entry's `hypothesis` may name - a structural hypothesis of the process, say - and the
  *  kind its entry configures, made ready for the page, and that entry itself ([[entries]]). One class with no
  *  parameters per kind that has any, listed in `META-INF/services` beside it and found by [[DemoKinds]]:
@@ -25,7 +25,7 @@ abstract class DemoKind(val id: String):
   def document(name: String): Option[Either[String, String]]
 
   /** Its entries for uf-test, as a classpath resource in [[Controllers.File]]'s format, read only while the kind is
-   *  installed (AIACE F_0201): none by default. */
+   *  installed: none by default. */
   def entries: Option[String] = None
 
   /** The kind as this application runs it, from its entry: as configured by default.
@@ -35,7 +35,7 @@ abstract class DemoKind(val id: String):
    */
   def prepared(configured: Configured): Either[String, ControllerKind] = Right(configured.kind)
 
-/** The kinds' plug-ins to this application, only those of kinds installed (AIACE F_0201).
+/** The kinds' plug-ins to this application, only those of kinds installed.
  *
  *  @param all the plug-ins, in the kinds' order
  */

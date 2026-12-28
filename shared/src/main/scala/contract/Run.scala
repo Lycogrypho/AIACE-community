@@ -3,9 +3,9 @@ package contract
 
 import upickle.default.ReadWriter
 
-/** What a controller does with its knowledge; the meaning is the same for every controller kind (AIACE Q8). */
+/** What a controller does with its knowledge; the meaning is the same for every controller kind. */
 enum Mode derives ReadWriter:
-  /** Off (AIACE F_0163, the PLC's mode 0): the controller holds the applied MVs and neither learns nor adapts; its learned
+  /** Off (the PLC's mode 0): the controller holds the applied MVs and neither learns nor adapts; its learned
    *  state is kept, and leaving Off starts from the applied MVs, as a controller just bound does. */
   case Off
   /** Acquire a model and a tuning. */
@@ -15,14 +15,14 @@ enum Mode derives ReadWriter:
   /** Control, and refine them. */
   case Hybrid
 
-/** Who drives the MVs: the Auto / Manual station, orthogonal to [[Mode]] (AIACE Q12). */
+/** Who drives the MVs: the Auto / Manual station, orthogonal to [[Mode]]. */
 enum Station derives ReadWriter:
   /** The controller's MVs are applied. */
   case Auto
   /** The operator's MVs are applied; the controller keeps stepping and tracks them. */
   case Manual
 
-/** Who caused an event (AIACE Q22). */
+/** Who caused an event. */
 enum EventSource derives ReadWriter:
   /** The user, from the UI. */
   case User
@@ -41,7 +41,7 @@ enum EventSource derives ReadWriter:
  *  @param detail  structured data for the record, `ujson.Null` when there is none
  */
 final case class Event(source: EventSource, kind: String, message: String, detail: ujson.Value) derives ReadWriter:
-  /** Whether this event is of a kind: how a reactor compares, never with a literal (AIACE F_0142).
+  /** Whether this event is of a kind: how a reactor compares, never with a literal.
    *
    *  @param k the kind
    */
@@ -49,7 +49,7 @@ final case class Event(source: EventSource, kind: String, message: String, detai
 
 /** Making events. */
 object Event:
-  /** An event of a known kind: the only way the server makes one, so a kind is never misspelt (AIACE F_0142).
+  /** An event of a known kind: the only way the server makes one, so a kind is never misspelt.
    *
    *  @param source  who caused it
    *  @param kind    its kind
@@ -60,21 +60,20 @@ object Event:
   def of(source: EventSource, kind: EventType, message: String, detail: ujson.Value = ujson.Null): Event =
     Event(source, kind.wire, message, detail)
 
-/** A kind of event, one definition for who makes them and who reacts to them - the server's session, the page
- *  (AIACE F_0142): a kind compared as a string, misspelt, silently never matched. The wire form, the recorded runs and the
- *  exports keep the strings. The run's own and those every controller may emit are [[EventKind]]; a controller kind
- *  declares its own beside it, as its provider's `events` (AIACE F_0201).
+/** A kind of event, one definition for who makes them and who reacts to them - the server's session, the page: a kind
+ *  compared as a string, misspelt, silently never matched. The wire form, the recorded runs and the exports keep the
+ *  strings. The run's own and those every controller may emit are [[EventKind]]; a controller kind declares its own
+ *  beside it, as its provider's `events`.
  */
 trait EventType:
 
   /** The kind as the stream, the database and the exports write it. */
   def wire: String
 
-  /** Whether a controller's event of this kind puts a new model in force: the server records the model with it
-   *  (AIACE F_0103). */
+  /** Whether a controller's event of this kind puts a new model in force: the server records the model with it. */
   def newModel: Boolean
 
-/** The run's event kinds, and those every controller may emit (AIACE F_0142, AIACE F_0201).
+/** The run's event kinds, and those every controller may emit.
  *
  *  @param wire     the kind as the stream, the database and the exports write it
  *  @param newModel whether a controller's event of this kind puts a new model in force
@@ -89,7 +88,7 @@ enum EventKind(val wire: String, val newModel: Boolean = false) extends EventTyp
   case Station extends EventKind("station")
   /** Off, Learn, Control or Hybrid. */
   case Mode extends EventKind("mode")
-  /** The adaptation or excitation permission given or withheld (AIACE F_0163). */
+  /** The adaptation or excitation permission given or withheld. */
   case Permission extends EventKind("permission")
   /** A setpoint set. */
   case Setpoint extends EventKind("setpoint")
@@ -105,13 +104,13 @@ enum EventKind(val wire: String, val newModel: Boolean = false) extends EventTyp
   case Alarm extends EventKind("alarm")
   /** A scenario started. */
   case Scenario extends EventKind("scenario")
-  /** A scenario ended: at its stop, which pauses the run, or replaced by another (AIACE F_0145). */
+  /** A scenario ended: at its stop, which pauses the run, or replaced by another. */
   case ScenarioEnded extends EventKind("scenario-ended")
-  /** A scenario's guarded event skipped: the controller has a model (AIACE F_0152). */
+  /** A scenario's guarded event skipped: the controller has a model. */
   case ScenarioSkipped extends EventKind("scenario-skipped")
-  /** A scenario saved to the operator's library, or deleted from it (AIACE F_0153). */
+  /** A scenario saved to the operator's library, or deleted from it. */
   case ScenarioLibrary extends EventKind("scenario-library")
-  /** The loop scored worse than its tuning promised, by more than the kind's margin (AIACE F_0180): autotuning starts by
+  /** The loop scored worse than its tuning promised, by more than the kind's margin: autotuning starts by
    *  itself where adaptation is allowed, and is advised otherwise. */
   case PerformanceDegraded extends EventKind("performance-degraded")
   /** A run imported. */
@@ -125,7 +124,7 @@ enum EventKind(val wire: String, val newModel: Boolean = false) extends EventTyp
   case AutotuneDone extends EventKind("autotune-done")
   /** A search refused or failed. */
   case AutotuneRefused extends EventKind("autotune-refused")
-  /** A search stopped before its budget (AIACE F_0135). */
+  /** A search stopped before its budget. */
   case AutotuneStopped extends EventKind("autotune-stopped")
   // Learn and Hybrid (every learning controller).
   /** Learn's excitation paused at a learning limit. */
@@ -140,7 +139,7 @@ enum EventKind(val wire: String, val newModel: Boolean = false) extends EventTyp
   case PairingRefused extends EventKind("pairing-refused")
   /** A re-learning started. */
   case Relearning extends EventKind("relearning")
-  /** A re-learning abandoned: Manual, or a CV unmeasured (AIACE F_0127). */
+  /** A re-learning abandoned: Manual, or a CV unmeasured. */
   case RelearningAbandoned extends EventKind("relearning-abandoned")
   /** A re-learnt model replaced the old. */
   case ModelSwapped extends EventKind("model-swapped", newModel = true)
@@ -167,7 +166,7 @@ object EventKind:
    */
   def of(wire: String): Option[EventKind] = values.find(_.wire == wire)
 
-/** What a controller reports each cycle, for the UI (AIACE Q8, AIACE Q19).
+/** What a controller reports each cycle, for the UI.
  *
  *  @param phase   what it is doing: approaching, exciting, identifying, tuning, controlling, holding,
  *                 refusing - each kind may name its own
@@ -178,7 +177,7 @@ object EventKind:
 final case class ControllerStatus(phase: String, quality: Option[Double], message: String, ready: Boolean)
   derives ReadWriter
 
-/** A plant-side phase of operation, moved through by the user (AIACE Q20, AIACE O37).
+/** A plant-side phase of operation, moved through by the user.
  *
  *  @param name             the phase, e.g. `Start`
  *  @param presets          MVs the phase sets on entry

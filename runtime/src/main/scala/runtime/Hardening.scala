@@ -6,19 +6,19 @@ import com.sun.net.httpserver.HttpExchange
 import java.nio.charset.StandardCharsets
 import java.util.concurrent.{ExecutorService, Executors, ThreadFactory}
 
-/** The hardening of an HTTP server on the JDK's `com.sun.net.httpserver` (AIACE F_0056, AIACE F_0100, AIACE F_0110; METHODOLOGY 9: cap
- *  anything a client can drive). Defined once, for the demonstration server and the Advanced Controller Application
- *  alike (AIACE F_0160).
+/** The hardening of an HTTP server on the JDK's `com.sun.net.httpserver`: whatever a
+ *  client can drive is capped. Defined once, for the demonstration server and the Advanced Controller Application
+ *  alike.
  */
 object Hardening:
 
   /** The JDK's system property bounding the time to read one request. */
   val RequestTimeProperty = "sun.net.httpserver.maxReqTime"
 
-  /** The headers every response carries: take the content type as given, never guess one (AIACE F_0056); never be
-   *  framed - a page on another site could frame this one and lure a click (clickjacking, AIACE F_0110); and run no script
+  /** The headers every response carries: take the content type as given, never guess one; never be
+   *  framed - a page on another site could frame this one and lure a click (clickjacking); and run no script
    *  but the server's own files - no inline code, no `eval`, no `javascript:` link, whatever a served drawing
-   *  carries (AIACE F_0247). No `default-src` in the policy: it would bind a page's inline styles too.
+   *  carries. No `default-src` in the policy: it would bind a page's inline styles too.
    *
    *  @param exchange the exchange whose response gets them
    */
@@ -38,7 +38,7 @@ object Hardening:
     Option.when(bytes.length <= max)(String(bytes, StandardCharsets.UTF_8))
 
   /** A handler's failure: the answer, generic - an exception's text can carry file paths or SQL - and the line for
-   *  the server's log, which has the details (AIACE F_0100).
+   *  the server's log, which has the details.
    *
    *  @param server the server's name, prefixing the log line
    *  @param where  the request, e.g. `GET /api/csv`
@@ -50,7 +50,7 @@ object Hardening:
 
   /** Bounds the time to read one request, unless the command line gave a value. The JDK reads the property once, when
    *  its first server starts in this JVM: call this before that. A response's time stays unlimited - a stream is one
-   *  long response (AIACE F_0100).
+   *  long response.
    *
    *  @param seconds the limit
    */

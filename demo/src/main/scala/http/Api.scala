@@ -16,27 +16,27 @@ import scala.jdk.CollectionConverters.*
 import scala.util.Try
 import scala.util.control.NonFatal
 
-/** The HTTP side of the server (AIACE DesignNotes Q24, AIACE Q37), on the JDK's `com.sun.net.httpserver` as SIGMA's:
+/** The HTTP side of the server, on the JDK's `com.sun.net.httpserver` as SIGMA's:
  *
  *  - `GET /api/state` - the [[protocol.RunState]];
  *  - `POST /api/command` - one [[protocol.ClientCommand]]; 400 with the reason when refused;
  *  - `GET /api/stream` - server-sent events, one [[protocol.StreamMessage]] per redraw tick (at most 10 Hz);
  *  - `GET /api/diagram` - the plant model's P&ID;
- *  - `GET /api/csv?run=` - a recorded run as CSV (AIACE F_0024);
+ *  - `GET /api/csv?run=` - a recorded run as CSV;
  *  - `GET /api/runs` - the recorded runs; `GET /api/runs/<id>/series?names=a,b` - chosen variables of one, by cycle,
- *    at most [[Session.SeriesPoints]] cycles and [[Api.MaxColumns]] names (AIACE F_0034);
- *  - `GET /api/export`, `POST /api/import` - the run's whole state as a JSON document, and back (AIACE F_0025);
- *  - `POST /api/scenario` - a scenario the operator wrote, checked and played (AIACE F_0152); with `?save=<file name>`, also
- *    saved into the scenario library (AIACE F_0153);
+ *    at most [[Session.SeriesPoints]] cycles and [[Api.MaxColumns]] names;
+ *  - `GET /api/export`, `POST /api/import` - the run's whole state as a JSON document, and back;
+ *  - `POST /api/scenario` - a scenario the operator wrote, checked and played; with `?save=<file name>`, also
+ *    saved into the scenario library;
  *  - `/` and `/aiace-ui/...` - the page and its bundle, from the classpath.
  *
  *  The data contexts refuse a request whose `Host` is not this server's loopback address or whose `Origin`
  *  is another site: binding to loopback keeps the network out, not a web page in a browser on the same
  *  machine (cross-site requests, DNS rebinding). Bound to every interface, they also refuse a peer on another
- *  machine unless the network is trusted (AIACE F_0217).
+ *  machine unless the network is trusted.
  *
  *  @param session    the session it serves
- *  @param host       the address to bind, loopback by default (AIACE O1)
+ *  @param host       the address to bind, loopback by default
  *  @param port       the port; 0 lets the system choose, read it back from [[boundPort]]
  *  @param maxStreams the stream clients served at once; one more is refused with 503
  *  @param trusted    whether a peer on another machine may reach the data (`--trusted-network`)
@@ -268,27 +268,26 @@ object Api:
   /** The port when none is given. */
   val DefaultPort = 8080
 
-  /** The redraw tick (AIACE Q24: at most 10 Hz, independent of the cycle rate). */
+  /** The redraw tick (at most 10 Hz, independent of the cycle rate). */
   private val TickMillis = 100L
 
-  /** The most cycles one message carries: an unthrottled run computes ~1400 cycles per tick (0.07 ms each, AIACE Q35),
-   *  more than a chart can show; the rest are counted as skipped (the database keeps them all, AIACE F_0024). */
+  /** The most cycles one message carries: an unthrottled run computes ~1400 cycles per tick (0.07 ms each),
+   *  more than a chart can show; the rest are counted as skipped (the database keeps them all). */
   val MaxCyclesPerMessage = 200
 
   private val KeepaliveSeconds = 30L
 
-  /** The largest command body: a command is a few hundred bytes; a body is read no further than this (AIACE F_0056,
-   *  METHODOLOGY 9: cap anything a user can drive). */
+  /** The largest command body: a command is a few hundred bytes; a body is read no further than this. */
   val MaxCommandBytes: Int = 64 * 1024
 
   /** The largest import: an export is a few KiB (measured in ApiSpec, which holds this cap above 100 times one). */
   val MaxImportBytes: Int = 16 * 1024 * 1024
 
-  /** The largest uploaded scenario (AIACE F_0152): [[simulation.Scenario.MaxEvents]] events of about 60 bytes each fit. */
+  /** The largest uploaded scenario: [[simulation.Scenario.MaxEvents]] events of about 60 bytes each fit. */
   val MaxScenarioBytes: Int = app.ScenarioLibrary.MaxBytes
 
   /** The messages a stream client may have waiting - five seconds of ticks; a client that stops reading loses the
-   *  oldest, as a slow page already loses cycles (AIACE F_0056). */
+   *  oldest, as a slow page already loses cycles. */
   val MaxQueued: Int = 50
 
   /** A stream client's queue, bounded. */
@@ -302,7 +301,7 @@ object Api:
   private def body(exchange: HttpExchange, max: Int): Option[String] = Hardening.body(exchange, max)
 
   /** The headers every response carries ([[runtime.Hardening.secure]]): no sniffing, no framing - a page on another
-   *  site could frame this one and lure a click on Reset or a setpoint (AIACE F_0110). */
+   *  site could frame this one and lure a click on Reset or a setpoint. */
   private def noSniff(exchange: HttpExchange): Unit = Hardening.secure(exchange)
 
   private val NoUiPage =
@@ -311,9 +310,9 @@ object Api:
       |<a href="/api/state">/api/state</a> shows the run.</p></body></html>""".stripMargin
 
   /** Whether a request may reach the data: its `Host` is this server's loopback name and port - or the port the host
-   *  publishes it on, for a container (AIACE F_0217) - its `Origin`, if any, is the same, and its `Sec-Fetch-Site`, if the
+   *  publishes it on, for a container - its `Origin`, if any, is the same, and its `Sec-Fetch-Site`, if the
    *  browser sends one, says the page itself or the user asked - a foreign page's `<img>` or no-cors fetch carries the
-   *  right `Host` and no `Origin`, and held the stream's slots (AIACE F_0137). The headers guard against a browser only: any
+   *  right `Host` and no `Origin`, and held the stream's slots. The headers guard against a browser only: any
    *  other client sets them, which [[admitted]] answers.
    *
    *  @param host       the `Host` header
@@ -330,7 +329,7 @@ object Api:
       fetchSite.forall(s => s == "same-origin" || s == "none")
 
   /** Whether a peer may reach the data: one on this machine always, any other only on a network the operator
-   *  declared trusted (`--trusted-network`, AIACE F_0217) - listening on every interface must not hand the run to whoever
+   *  declared trusted (`--trusted-network`) - listening on every interface must not hand the run to whoever
    *  sends a loopback `Host`.
    *
    *  @param peer    the peer's address; an unresolved one is not loopback
@@ -356,7 +355,7 @@ object Api:
       case _            => "application/octet-stream"
 
   /** A handler's failure: the answer, generic - an exception's text can carry file paths or SQL - and the line for
-   *  the server's log, which has the details (AIACE F_0100).
+   *  the server's log, which has the details.
    *
    *  @param where the request, e.g. `GET /api/csv`
    *  @param e     what was thrown
@@ -367,11 +366,10 @@ object Api:
     (error(message), log)
 
   /** The stream clients served at once: a page opens one, and a browser opens at most six connections to a host.
-   *  Each holds a thread for its life, so one more is refused with 503 (AIACE F_0100). */
+   *  Each holds a thread for its life, so one more is refused with 503. */
   val MaxStreams = 8
 
-  /** The most variables one series request names: a comparison chart's, kept small so a request stays cheap
-   *  (AIACE F_0034). */
+  /** The most variables one series request names: a comparison chart's, kept small so a request stays cheap. */
   val MaxColumns = 8
 
   private val SeriesPath = """/api/runs/(\d{1,18})/series""".r
@@ -394,7 +392,7 @@ object Api:
   /** How long reading one request may take, in seconds (the JDK's `sun.net.httpserver.maxReqTime`, unlimited by
    *  default): a client that connects and sends nothing, or a request slowly, no longer holds a thread for ever. A
    *  16 MiB import over loopback takes well under a second. The response's time stays unlimited - a stream is one
-   *  long response, and the JDK times a body-less GET only until its headers are read (AIACE F_0100). */
+   *  long response, and the JDK times a body-less GET only until its headers are read. */
   val MaxRequestSeconds = 20
 
   /** Sets [[MaxRequestSeconds]] unless the command line gave a value. The JDK reads it once, when its first server

@@ -13,7 +13,7 @@ import scala.util.{Try, Using}
 object Artifacts:
 
   /** The compiled classes and resources of every project the JAR bundles from this repository - the demonstration's
-   *  (`buildUi` copies the page there too), the controllers', the runtime's and the shared ones (AIACE F_0160) - those that
+   *  (`buildUi` copies the page there too), the controllers', the runtime's and the shared ones - those that
    *  are directories. */
   def classes: Vector[Path] =
     of(classOf[http.Api], classOf[controller.pid.PidController], classOf[runtime.Clock], classOf[protocol.RunState])
@@ -33,7 +33,7 @@ object Artifacts:
     val exe = if sys.props.getOrElse("os.name", "").toLowerCase.contains("win") then "java.exe" else "java"
     sys.props.get("java.home").fold(exe)(h => Paths.get(h, "bin", exe).toString)
 
-  /** Why `artifact` is not the build of the code in `classes`, if a file there is newer (AIACE F_0058): a stale JAR or
+  /** Why `artifact` is not the build of the code in `classes`, if a file there is newer: a stale JAR or
    *  image would pass or fail for code that is not the code under test.
    *
    *  @param artifact the JAR, or the image's copy of it

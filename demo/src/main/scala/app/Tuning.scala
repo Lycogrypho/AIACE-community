@@ -5,7 +5,7 @@ import contract.*
 import controller.tune.{ScriptPoint, TuningScript}
 import simulation.{Command, Scenario, Simulation}
 
-/** Autotuning's test case as the application ships it (AIACE Q18, AIACE Q43): the scenario `tuning-test`, converted into the
+/** Autotuning's test case as the application ships it: the scenario `tuning-test`, converted into the
  *  controller's [[controller.tune.TuningScript]] - a scenario belongs to the server, which a controller cannot reach.
  */
 object Tuning:

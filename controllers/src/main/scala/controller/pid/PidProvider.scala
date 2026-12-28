@@ -5,7 +5,7 @@ package pid
 import contract.*
 import configuration.{ConfigurationFailure, EntryReader, FileFormat, KindProvider, KindRule, Matching, MinimumTs, Placeholders, Settings}
 
-/** The PID kind as the configuration knows it (AIACE F_0201): its structure read from an entry - loops, overrides, valve
+/** The PID kind as the configuration knows it: its structure read from an entry - loops, overrides, valve
  *  positions, learning point -, its configuration parameters and their rules. */
 final class PidProvider extends KindProvider("pid", 20):
 

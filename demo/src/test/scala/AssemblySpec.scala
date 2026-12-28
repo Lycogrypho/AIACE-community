@@ -11,7 +11,7 @@ import java.time.Duration
 import java.util.jar.JarFile
 import scala.util.Using
 
-/** The demonstration's runnable JAR (AIACE D_0040): `aiace.jar`. Skipped unless `sbt dist` has built `demo/target/aiace.jar`:
+/** The demonstration's runnable JAR: `aiace.jar`. Skipped unless `sbt dist` has built `demo/target/aiace.jar`:
  *  the JAR is a distribution step, not part of every test run. Run `sbt dist`, then this suite.
  */
 class AssemblySpec extends AnyFlatSpec:

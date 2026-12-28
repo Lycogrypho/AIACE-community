@@ -6,7 +6,7 @@ import it.grypho.scala.leonardo.parser.Parser
 import it.grypho.scala.leonardo.scalar.{Sum, compile}
 
 /** The few things AIACE asks of Leonardo's expressions, in one place: the plant model's loader and a
- *  controller's structural hypothesis (AIACE F_0033, AIACE DesignNotes Q50) parse and compile them alike. */
+ *  controller's structural hypothesis parse and compile them alike. */
 object Expressions:
 
   /** An empty environment: every name an expression uses is one of the compiled variables. */
@@ -36,7 +36,7 @@ object Expressions:
     }
 
   /** The names Leonardo never reads as one variable: its reserved words and named constants (`max`, `pi`, `inf`...),
-   *  sorted - the list the `CM_AC` contract publishes beside the alias pattern (AIACE F_0158), so SIGMA validates aliases
+   *  sorted - the list the `CM_AC` contract publishes beside the alias pattern, so SIGMA validates aliases
    *  without copying it. Derived from the parser of the Leonardo in use, so it grows with Leonardo, never by hand.
    */
   val reserved: Vector[String] =
@@ -51,7 +51,7 @@ object Expressions:
     case _Variable(n) => Vector(n)
     case other        => other.children.toVector.flatMap(names).distinct
 
-  /** The size of `e` once names are substituted, measured without substituting (AIACE F_0241): its nodes - a definition
+  /** The size of `e` once names are substituted, measured without substituting: its nodes - a definition
    *  counted at every use, as a walker pays it - saturating far below `Long`'s range, and its depth.
    *
    *  @param e     a parsed expression, so no deeper than Leonardo's limit
@@ -68,7 +68,7 @@ object Expressions:
   private val SizeCap = Long.MaxValue / 4
 
   /** The additive terms of `e` as written, not expanded: `a - b - c` is three terms, `a * (b + c)` one. What a
-   *  residual's terms are measured against when its root is certified (AIACE F_0037).
+   *  residual's terms are measured against when its root is certified.
    *
    *  @param e an expression
    *  @return its terms, at least one

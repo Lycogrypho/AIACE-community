@@ -3,7 +3,7 @@ package controller
 
 import contract.*
 
-/** What every controller kind writes the same way (AIACE F_0143): its parameters' specs, the readers of a validated set
+/** What every controller kind writes the same way: its parameters' specs, the readers of a validated set
  *  of values, the MVs clipped to their ranges. */
 private[controller] object Common:
 
@@ -50,14 +50,14 @@ private[controller] object Common:
     /** A flag parameter's value, false when absent. */
     def on(n: String): Boolean = v.flag(n).contains(true)
 
-  /** The status phase of a controller in [[contract.Mode.Off]] (AIACE F_0163): one spelling for every kind. */
+  /** The status phase of a controller in [[contract.Mode.Off]]: one spelling for every kind. */
   val Off = "off"
 
   /** The status message in Off. */
   val OffMessage = "off: the MVs applied are held; nothing is learnt or adapted"
 
-  /** A proposal with each MV whose move from its applied value is below its dead-band held at the applied value
-   *  (AIACE F_0164): the PLC would drop the move, so it is not proposed.
+  /** A proposal with each MV whose move from its applied value is below its dead-band held at the applied value: the
+   *  PLC would drop the move, so it is not proposed.
    *
    *  @param mvs      the MVs
    *  @param proposal the MVs proposed, by name
@@ -69,7 +69,7 @@ private[controller] object Common:
       n -> held.getOrElse(v)
     })
 
-  /** MVs and CVs under new ranges (AIACE F_0164), each checked as a descriptor: an initial value outside its new range is
+  /** MVs and CVs under new ranges, each checked as a descriptor: an initial value outside its new range is
    *  brought inside it. With the factor that re-expresses a quality - a fraction of the worst CV's range - in the new
    *  ranges: the largest old / new span of a CV, an upper bound.
    *
@@ -91,7 +91,7 @@ private[controller] object Common:
     val factor = cvs.zip(newCvs).map((o, n) => o.range.span / n.range.span).maxOption.getOrElse(1.0)
     Either.cond(refused.isEmpty, (newMvs, newCvs, factor), refused.mkString("; "))
 
-  /** A number formatted for a message, the same in every locale (AIACE F_0195): Scala's `f` interpolator and `format` use the
+  /** A number formatted for a message, the same in every locale: Scala's `f` interpolator and `format` use the
    *  machine's, which wrote `0,4216` on an Italian one.
    *
    *  @param pattern a `java.util.Formatter` pattern for one number, e.g. `%.4g`

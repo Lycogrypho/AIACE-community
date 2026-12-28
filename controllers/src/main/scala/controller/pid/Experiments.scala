@@ -6,9 +6,9 @@ import contract.*
 import identify.{Excitation, LearnPhase, LearningGuard, Record}
 import it.grypho.scala.leonardo.control.{RelayState, relayAnalyze, relayStep}
 
-/** How the PID learns (AIACE F_0111, AIACE F_0114), the `learn_method` parameter's choices; its label is the choice. */
+/** How the PID learns, the `learn_method` parameter's choices; its label is the choice. */
 enum LearnMethod(val label: String):
-  /** `controller.identify`'s experiment: a PRBS per MV, then an ARX model (AIACE decision B1). */
+  /** `controller.identify`'s experiment: a PRBS per MV, then an ARX model. */
   case Prbs extends LearnMethod("prbs")
   /** Step tests, one MV at a time, then an ARX model of their records. */
   case Steps extends LearnMethod("steps")
@@ -17,7 +17,7 @@ enum LearnMethod(val label: String):
   /** Ziegler and Nichols' closed-loop experiment on each loop in turn: an ultimate point per pair. */
   case Ziegler extends LearnMethod("zn-closed-loop")
 
-/** One pair's ultimate point, from a relay or the closed-loop experiment (AIACE F_0114).
+/** One pair's ultimate point, from a relay or the closed-loop experiment.
  *
  *  @param cv   the CV
  *  @param mv   the MV
@@ -41,7 +41,7 @@ final case class PairUltimate(cv: String, mv: String, ku: Double, pu: Double, si
 final case class ExperimentSettings(amplitude: Double, hysteresis: Double, cycles: Int, stepHold: Int, factor: Double,
                                     hold: Int, ts: Double, guard: Double)
 
-/** An experiment in progress (AIACE F_0114).
+/** An experiment in progress.
  *
  *  @param method   which experiment
  *  @param stage    the step (steps) or the pair (relay, closed loop) under way
@@ -91,7 +91,7 @@ enum ExperimentOutcome:
    */
   case Refused(why: String)
 
-/** The experiments other than the PRBS (AIACE F_0114): the step tests, the relay and the closed-loop experiment, each within
+/** The experiments other than the PRBS: the step tests, the relay and the closed-loop experiment, each within
  *  the learning limits. */
 object Experiments:
 
@@ -263,7 +263,7 @@ object Experiments:
    *  cycles) or growing: its last quarter's swing 5 % over its third quarter's, each quarter a period long at least.
    *  The cycles are read from the last ones, so the transient of the setpoint's bump at the window's start does not
    *  count. A tenth of the band: uf-test's permeate flow oscillates at FCV2's rate limit every two samples, its
-   *  transmitter's damping leaving 0.0014 m3/h of it against a band of 0.01 (measured, AIACE F_0037).
+   *  transmitter's damping leaving 0.0014 m3/h of it against a band of 0.01 (measured).
    *
    *  @param window the CV's samples since the gain was last raised
    *  @param ts     the sample time, seconds

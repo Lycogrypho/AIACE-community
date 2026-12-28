@@ -11,7 +11,7 @@ import java.time.Duration
 import scala.jdk.CollectionConverters.*
 import scala.util.Using
 
-/** The self-contained image (AIACE D_0042): AIACE's JAR with its own Java runtime and a native launcher. Skipped unless
+/** The self-contained image: AIACE's JAR with its own Java runtime and a native launcher. Skipped unless
  *  `sbt distImage` has built `demo/target/image/` on this machine's OS.
  */
 class ImageSpec extends AnyFlatSpec:

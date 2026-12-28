@@ -13,7 +13,7 @@ import configuration.Json.*
  */
 final case class Input(alias: String, role: String, unit: String)
 
-/** A CV of an entry, a combination of its inputs (AIACE decision A7).
+/** A CV of an entry, a combination of its inputs.
  *
  *  @param alias its alias
  *  @param kind  its role's kind
@@ -29,8 +29,8 @@ final case class Cv(alias: String, kind: CvKind, unit: String, terms: Map[String
  */
 final case class Output(alias: String, unit: String)
 
-/** One controller of the file (AIACE DesignNotes 13.11). What only a deployment reads - the PLC, the checksum, the addresses - is
- *  optional here, so the demo's file, which has no PLC, has the same format less those (AIACE decision D14); a deployment's
+/** One controller of the file. What only a deployment reads - the PLC, the checksum, the addresses - is
+ *  optional here, so the demo's file, which has no PLC, has the same format less those; a deployment's
  *  validation requires them.
  *
  *  @param identity    its identity, a UUID
@@ -44,10 +44,10 @@ final case class Output(alias: String, unit: String)
  *  @param cvs         its CVs, in order
  *  @param outputs     its outputs, in order
  *  @param parameters  its parameters by name, as the file writes them
- *  @param hypothesis  design (c)'s hypothesis, if any: a template's name, or a file beside the configuration
+ *  @param hypothesis  the document the kind carries, if any: a template's name, or a file beside the configuration
  *  @param addresses   each reference's PLC address
- *  @param hypothesisNames the hypothesis's names bound to the entry's aliases, template name to alias (contract 1.1,
- *                         AIACE F_0173); a name not bound is the alias itself
+ *  @param hypothesisNames that document's names bound to the entry's aliases, template name to alias; a name not bound
+ *                         is the alias itself
  */
 final case class Entry(identity: Option[String], name: String, plc: Option[String], kind: String, kindVersion: Int,
                        ts: Double, checksum: Option[Int], inputs: Vector[Input], cvs: Vector[Cv], outputs: Vector[Output],
@@ -110,7 +110,7 @@ object Entry:
       }.left.map(unknown ++ _).flatMap(e => Either.cond(unknown.isEmpty, e, unknown))
     }
 
-/** What the PLC's parameter set gives a controller (AIACE DesignNotes 13.11): each CV's range and learning limit(s), and the
+/** What the PLC's parameter set gives a controller: each CV's range and learning limit(s), and the
  *  setpoints it starts from - the demo's file carries one in its stead.
  *
  *  @param ranges      each CV's range, by alias

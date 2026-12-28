@@ -5,7 +5,7 @@ package configuration
 import contract.*
 import org.scalatest.Assertions.fail
 
-/** What the configuration's suites share (AIACE F_0202: the open `ConfigurationSpec` and the kinds' own configuration
+/** What the configuration's suites share (the open `ConfigurationSpec` and the kinds' own configuration
  *  specs): an entry on uf-test's names, a parameter set, and the readers of the verdicts.
  *
  *  Published in aiace-demo's tests JAR (classifier `tests`): its public signatures stay within a major version.

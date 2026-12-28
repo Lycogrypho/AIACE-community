@@ -9,11 +9,11 @@ import it.grypho.scala.leonardo.core.{Environment, _MatrixValue}
 import it.grypho.scala.leonardo.probability.prbsSequence
 import simulation.{Command, Cycle, Fixtures, Settings, Simulation}
 
-/** `uf-test` as every kind's tests drive it (AIACE F_0202, the future `testkit`): the learning point, a simulation settled
- *  there, AIACE Q18's test case, and a model identified the way Learn identifies one (AIACE F_0027) - the plant model excited
- *  around the nominal Process point by a PRBS per MV, then `arxMimo` on the recorded pairs. Open: it names no kind,
- *  so the open and the pro suites share it. Tests may drive the real plant model; the import seam guards main code
- *  only (AIACE Q33).
+/** `uf-test` as every kind's tests drive it: the learning point, a simulation settled
+ *  there, autotuning's test case, and a model identified the way Learn identifies one - the plant model excited
+ *  around the nominal Process point by a PRBS per MV, then `arxMimo` on the recorded pairs. It names no kind,
+ *  so every kind's suites share it. Tests may drive the real plant model; the import seam guards main code
+ *  only.
  *
  *  Published in aiace-demo's tests JAR (classifier `tests`): its public signatures stay within a major version.
  */
@@ -22,12 +22,12 @@ object Rig:
   /** uf-test's CVs, as its controllers' file configures them for every kind. */
   val cvs: Vector[CvDescriptor] = app.Controllers.ufTestPid.cvs
 
-  /** The nominal Process point of AIACE Q15, settled: P1 68.2 %, FCV1 66.7 %, FCV2 85 % (room for +-10 %). */
+  /** The nominal Process point, settled: P1 68.2 %, FCV1 66.7 %, FCV2 85 % (room for +-10 %). */
   val point: Values = Values.of("P1" -> 68.2, "FCV1" -> 66.7, "FCV2" -> 85.0)
 
   /** uf-test's pump-speed lag and transmitter dampings at their least, 0.05 s: within a 1 s cycle the plant model is
    *  then quasi-static, as a structural hypothesis of it may describe it: the pump acting at once and the PVs the true
-   *  pressures and flows (AIACE F_0037, AIACE F_0214). Learn's ARX model refuses it:
+   *  pressures and flows. Learn's ARX model refuses it:
    *  its CVs are then static functions of each other. */
   val quasiStatic: Map[String, Double] = Map("tau_p" -> 0.05, "tau_ft" -> 0.05, "tau_pt" -> 0.05)
 
@@ -54,7 +54,7 @@ object Rig:
     val s2 = point.byName.foldLeft(s1)((s, nv) => Fixtures.command(s, Command.SetManualMv(nv._1, nv._2)))
     Fixtures.runCycles(s2, 120)._1
 
-  /** AIACE Q18's test case. */
+  /** Autotuning's test case. */
   val tuningTest: TuningScript = TuningScript(300,
     Vector(ScriptPoint(0, "FT2", 0.5), ScriptPoint(0, "FT1", 4.0), ScriptPoint(20, "FT2", 0.6), ScriptPoint(80, "FT1", 3.5),
            ScriptPoint(150, "FT2", 0.5)),
@@ -74,7 +74,7 @@ object Rig:
     cs.lastOption.flatMap(c => cvs.find(_.name == cv).flatMap(_.value(c.pv))).getOrElse(Double.NaN)
 
   /** The fitted model: 600 cycles of PRBS, +-5 % of range per MV, each bit held 4 cycles; its orders chosen as Learn
-   *  chooses them, by BIC over na 1 to 3 and nb 1 to 2 - an order the data cannot carry is skipped (AIACE F_0037: on
+   *  chooses them, by BIC over na 1 to 3 and nb 1 to 2 - an order the data cannot carry is skipped (on
    *  this experiment na 2 or more is rank-deficient, and BIC's ARX(1, 3) holds the loop in a 0.3 % limit cycle the
    *  at-rest tests refuse, where ARX(1, 2) comes to rest). */
   lazy val model: ArxModel = fitted(1 to 3, 1 to 2)

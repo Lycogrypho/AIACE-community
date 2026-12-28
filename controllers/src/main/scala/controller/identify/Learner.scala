@@ -6,7 +6,7 @@ import contract.*
 import it.grypho.scala.leonardo.control.ArxMimoModel
 import it.grypho.scala.leonardo.core._MatrixValue
 
-/** What one Learn cycle decided, whatever the kind (AIACE F_0111: every kind's Learn is one experiment, AIACE decision B1). */
+/** What one Learn cycle decided, whatever the kind (every kind's Learn is one experiment). */
 enum LearnOutcome:
   /** Learn goes on.
    *
@@ -21,7 +21,7 @@ enum LearnOutcome:
    */
   case Complete(next: Learning)
 
-/** Learn's experiment (AIACE Q17, AIACE Q42), whatever the kind: in Auto approach the learning point, excite it with a PRBS per MV
+/** Learn's experiment, whatever the kind: in Auto approach the learning point, excite it with a PRBS per MV
  *  under the learning limits; in Manual record the operator's moves. What is identified, and what the model becomes,
  *  is the kind's.
  */
@@ -47,8 +47,9 @@ object Learner:
    *  @param limits   each limit CV's learning limit, by name
    *  @param point    the learning point, per MV
    *  @param record   this cycle's record: the MVs applied, the CVs and PVs measured
-   *  @param excitation whether the MVs may be excited (AIACE F_0163): without it the approach holds the MVs and the
-   *                    excitation pauses at the learning point, as at a learning limit; recording is passive and goes on
+   *  @param excitation whether the MVs may be excited: without it the approach holds the MVs and the
+   *                    excitation pauses at the learning point, as at a learning limit; recording is passive and goes
+   *                    on
    *  @return what to do
    */
   def advance(l: Learning, settings: LearnSettings, mvs: Vector[VariableDescriptor], cvs: Vector[CvDescriptor],
@@ -79,7 +80,7 @@ object Learner:
         if next.records.size > settings.cycles then LearnOutcome.Complete(next) else LearnOutcome.Going(next, proposal, events)
       case _ => LearnOutcome.Going(l, point, Vector.empty)
 
-  /** Why an experiment waits while the PLC withholds `excitation.allowed` (AIACE F_0163): one spelling for the status and
+  /** Why an experiment waits while the PLC withholds `excitation.allowed`: one spelling for the status and
    *  the events. */
   val NotAllowed = "excitation is not allowed"
 
@@ -97,7 +98,7 @@ object Learner:
     case LearnPhase.Recording   => s"recording the operator's moves: ${l.records.size} of ${settings.cycles}"
     case _                      => l.message
 
-/** An identified model's JSON form, every block row-major: a snapshot's and a recorded run's (AIACE F_0103). */
+/** An identified model's JSON form, every block row-major: a snapshot's and a recorded run's. */
 object ArxJson:
   private def matrix(m: _MatrixValue): ujson.Value =
     ujson.Obj("rows" -> m.rows, "cols" -> m.cols, "data" -> ujson.Arr.from(m.toVector.map(ujson.Num(_))))
@@ -130,7 +131,7 @@ object ArxJson:
       b  <- blocks("b") if b.forall(_.isDefined) && b.nonEmpty
     yield ArxModel(ArxMimoModel(a.flatten, b.flatten), nk)
 
-/** A model's step responses (AIACE F_0111): what the PID's FOPDT per pair and its steady gains are read from. */
+/** A model's step responses: what the PID's FOPDT per pair and its steady gains are read from. */
 object StepResponse:
 
   /** The response of every CV to a unit step on one MV, applied from cycle 0, in deviations from rest: the model's

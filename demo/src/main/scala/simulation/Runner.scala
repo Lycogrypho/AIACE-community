@@ -8,7 +8,7 @@ import java.util.concurrent.ConcurrentLinkedQueue
 import scala.util.control.NonFatal
 import scala.util.{Failure, Success, Try}
 
-/** How fast a run goes in wall-clock time; independent of `Ts`, the plant time per cycle (AIACE Q3). */
+/** How fast a run goes in wall-clock time; independent of `Ts`, the plant time per cycle. */
 enum Speed:
   /** `cycles` per wall-clock second. */
   case PerSecond(cycles: Double)
@@ -17,7 +17,7 @@ enum Speed:
   /** No cycle runs but a single step asked for. */
   case Paused
 
-/** The schedule of a paced run (AIACE Q3): a cycle that finishes after its successor's deadline is an overrun,
+/** The schedule of a paced run: a cycle that finishes after its successor's deadline is an overrun,
  *  and the schedule re-bases on the late finish - the run goes late, never skips a cycle (which would
  *  change the control problem) and never bursts to catch up (which would change the wall-clock relation).
  */
@@ -42,11 +42,11 @@ object Pacing:
       if finished > due then Next(finished, overrun = true) else Next(due, overrun = false)
     case Speed.Unthrottled | Speed.Paused => Next(finished, overrun = false)
 
-/** Drives a [[Simulation]] in wall-clock time on one daemon thread (AIACE Q3, AIACE Q24): applies the queued commands
+/** Drives a [[Simulation]] in wall-clock time on one daemon thread: applies the queued commands
  *  between cycles, runs the cycles at the asked speed, counts overruns, and reports cycles, events and
  *  failures to its listener. A refused step pauses the run. Once stopped it reports nothing more, even from a cycle
- *  that outlasts the stop's wait (AIACE F_0126); the wait for a cycle's deadline is sliced, so a pause, a speed change or
- *  a command takes effect within a slice however slow the speed (AIACE F_0132).
+ *  that outlasts the stop's wait; the wait for a cycle's deadline is sliced, so a pause, a speed change or
+ *  a command takes effect within a slice however slow the speed.
  *
  *  @param initial  the simulation to start from
  *  @param clock    the clock
@@ -86,11 +86,11 @@ final class Runner(initial: Simulation, clock: Clock, listener: Runner.Listener,
    */
   def submit(command: Command, source: EventSource): Unit = queue.add(command -> source)
 
-  /** Tells the listener, unless the runner is stopped (AIACE F_0126). */
+  /** Tells the listener, unless the runner is stopped. */
   private def tell(report: Runner.Listener => Unit): Unit = gate.synchronized(if !retired then report(listener))
 
   /** Plays a scenario from the next cycle: its events are applied before their cycles, with the scenario as
-   *  source; its `stop` pauses the run and ends it. Live commands stay possible meanwhile (AIACE Q21).
+   *  source; its `stop` pauses the run and ends it. Live commands stay possible meanwhile.
    *
    *  @param scenario the scenario
    */
@@ -127,7 +127,7 @@ final class Runner(initial: Simulation, clock: Clock, listener: Runner.Listener,
         if next.overrun then overrun += 1
         deadline = next.deadline
 
-  /** Waits for the deadline in slices of at most [[Runner.Slice]], applying the commands queued meanwhile (AIACE F_0132).
+  /** Waits for the deadline in slices of at most [[Runner.Slice]], applying the commands queued meanwhile.
    *
    *  @param s the speed the deadline was set at
    *  @return whether the deadline came at that speed; if the speed changed, the schedule restarts from now
@@ -212,7 +212,7 @@ final class Runner(initial: Simulation, clock: Clock, listener: Runner.Listener,
       thread = Some(t)
   }
 
-  /** Stops the loop's thread: from its return nothing more is reported (AIACE F_0126); the thread is woken from a sleep and
+  /** Stops the loop's thread: from its return nothing more is reported; the thread is woken from a sleep and
    *  waited for, at most `stopWait` - a cycle still computing then ends unreported. */
   def stop(): Unit =
     gate.synchronized { retired = true }
@@ -226,7 +226,7 @@ final class Runner(initial: Simulation, clock: Clock, listener: Runner.Listener,
 /** The runner's listener. */
 object Runner:
 
-  /** The longest a paced runner sleeps at once, in clock nanoseconds (AIACE F_0132). */
+  /** The longest a paced runner sleeps at once, in clock nanoseconds. */
   val Slice: Long = 50_000_000L
 
   /** What a runner reports, on its own thread.

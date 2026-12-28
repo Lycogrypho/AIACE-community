@@ -7,20 +7,20 @@ import contract.*
 import java.util.ServiceLoader
 import scala.jdk.CollectionConverters.*
 
-/** A kind's least sample time, seconds (AIACE F_0159, AIACE DesignNotes 13.6): by default, and where a parameter's value changes
+/** A kind's least sample time, seconds: by default, and where a parameter's value changes
  *  it.
  *
  *  @param default the least Ts
  *  @param by      the least Ts by parameter, then by its value
  */
 final case class MinimumTs(default: Double, by: Map[String, Map[String, Double]] = Map.empty):
-  /** As `kinds.json` writes it: `{"default": 1, "design": {"c": 3}}`. */
+  /** As `kinds.json` writes it: `{"default": 1, "<parameter>": {"<value>": 3}}`. */
   def json: ujson.Obj =
     val o = ujson.Obj("default" -> default)
     by.toVector.sortBy(_._1).foreach((p, vs) => o(p) = ujson.Obj.from(vs.toVector.sortBy(_._1).map((v, ts) => v -> ujson.Num(ts))))
     o
 
-/** The placeholder members a kind's `kinds.json` schema is rendered on (AIACE F_0165): a CV `cv` on an input `pv`, an MV
+/** The placeholder members a kind's `kinds.json` schema is rendered on: a CV `cv` on an input `pv`, an MV
  *  `mv`, and a second MV `spare` where a structure needs one. */
 object Placeholders:
 
@@ -30,7 +30,7 @@ object Placeholders:
   /** The placeholder setpoint CV. */
   val cv: CvDescriptor = CvDescriptor("cv", "", ValueRange(0, 1), CvKind.Setpoint, Map("pv" -> 1.0))
 
-/** How a kind reads what an entry's `hypothesis` names (AIACE F_0173, AIACE F_0038), the kind's own document: a structural
+/** How a kind reads what an entry's `hypothesis` names, the kind's own document: a structural
  *  hypothesis of the process, say.
  *
  *  @param required whether an entry must name one
@@ -59,10 +59,10 @@ abstract class HypothesisReader(val required: Boolean, val carries: String, val 
   /** As `kinds.json` writes it. */
   def label: String = if required then "required" else "optional"
 
-/** A controller kind as the configuration knows it (AIACE F_0201): everything a file's entry of the
+/** A controller kind as the configuration knows it: everything a file's entry of the
  *  kind needs to become a configured kind, and everything `kinds.json` says of it. Each kind brings one, a class with
- *  no parameters listed in `META-INF/services` beside it, found by [[ControllerKinds]]: no other code names a kind, so a
- *  kind can be left out by leaving out its provider.
+ *  no parameters listed in `META-INF/services` beside it, found by [[ControllerKinds]]: no other code names a kind, so
+ *  a kind can be left out by leaving out its provider.
  *
  *  @param id    the kind's id, as a file's `kind` names it
  *  @param order its place among the kinds: in `kinds.json` and the page's selector
@@ -86,7 +86,7 @@ abstract class KindProvider(val id: String, val order: Int):
    */
   def settings(mvs: Vector[String], cvs: Vector[CvDescriptor]): Vector[ParameterSpec] = Vector.empty
 
-  /** Its structural rules (AIACE F_0234): none by default. */
+  /** Its structural rules: none by default. */
   def rules: Vector[KindRule] = Vector.empty
 
   /** How it reads an entry's `hypothesis`, if it carries one: none by default, and an entry naming one is refused. */
@@ -95,10 +95,11 @@ abstract class KindProvider(val id: String, val order: Int):
   /** The kind on its placeholder configuration ([[Placeholders]]), which `kinds.json` renders. */
   def placeholder: ControllerKind
 
-  /** The choices whose options the configuration makes, by template: what the options are, in words. None by default. */
+  /** The choices whose options the configuration makes, by template: what the options are, in words. None by
+   *  default. */
   def derived: Map[String, String] = Map.empty
 
-  /** Its declared least sample time (AIACE F_0159): none for a kind that computes nothing. */
+  /** Its declared least sample time: none for a kind that computes nothing. */
   def minimumTs: Option[MinimumTs] = None
 
   /** The event kinds only this kind emits, beside the open [[contract.EventKind]]: none by default. */

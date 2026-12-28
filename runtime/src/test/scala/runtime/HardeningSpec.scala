@@ -9,7 +9,7 @@ import java.net.http.{HttpClient, HttpRequest, HttpResponse}
 import java.nio.charset.StandardCharsets
 import java.util.concurrent.TimeUnit
 
-/** The hardening is what every AIACE server applies (AIACE F_0160): headers, a bounded read, a generic failure, daemon
+/** The hardening is what every AIACE server applies: headers, a bounded read, a generic failure, daemon
  *  threads. */
 class HardeningSpec extends AnyFlatSpec:
 

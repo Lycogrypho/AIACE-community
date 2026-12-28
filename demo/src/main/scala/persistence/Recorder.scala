@@ -9,19 +9,19 @@ import java.util.concurrent.{Executors, ScheduledExecutorService, TimeUnit}
 import scala.collection.mutable.ArrayBuffer
 import scala.util.Try
 
-/** Records one run into a [[RunStore]] (AIACE Q22): the cycles and events the run's listener reports are queued
+/** Records one run into a [[RunStore]]: the cycles and events the run's listener reports are queued
  *  and written on the recorder's own thread, one transaction per `batchCycles` cycles or `flushMillis`,
  *  whichever comes first - the run's thread never waits for the disk. A database slower than the run holds at most
  *  `maxBacklog` cycles queued, besides the batch it is writing - itself up to `maxBacklog` cycles, when the writer
- *  takes it late (AIACE F_0254): so at most twice `maxBacklog` in memory. The cycles beyond are dropped and the failure says
- *  how many (AIACE F_0140).
+ *  takes it late: so at most twice `maxBacklog` in memory. The cycles beyond are dropped and the failure says
+ *  how many.
  *
  *  @param store       where to write
  *  @param batchCycles cycles per transaction, at most
  *  @param flushMillis the longest a cycle waits to be written
  *  @param maxBacklog  the most cycles queued and not yet taken to be written (a batch being written is not queued)
- *  @param stopWait    the longest `stop` waits without a queued write finishing, in milliseconds: a slow database that goes
- *                     on writing is waited for to the end, one that is stuck is not (F_0046)
+ *  @param stopWait    the longest `stop` waits without a queued write finishing, in milliseconds: a slow database that
+ *                     goes on writing is waited for to the end, one that is stuck is not
  */
 final class Recorder(store: RunStore, batchCycles: Int = 100, flushMillis: Long = 1000, maxBacklog: Int = 20000,
                      stopWait: Long = 10000):
@@ -99,7 +99,7 @@ final class Recorder(store: RunStore, batchCycles: Int = 100, flushMillis: Long 
     hand(store.event(id, cycle, e).left.foreach(f => failure = Some(f)))
   }
 
-  /** Queues a model the run's controller identified, swapped in or updated (AIACE Q39, AIACE F_0103).
+  /** Queues a model the run's controller identified, swapped in or updated.
    *
    *  @param cycle        the cycle it came in
    *  @param controllerId the controller kind
@@ -114,7 +114,7 @@ final class Recorder(store: RunStore, batchCycles: Int = 100, flushMillis: Long 
   private def counted(body: => Unit): Runnable = () => try body finally written += 1
 
   /** Hands a task to the writer. One arriving while the recorder stops is dropped: it would be written after the run
-   *  ended, and it must never throw at the run's thread - the run halted (AIACE F_0094). */
+   *  ended, and it must never throw at the run's thread - the run halted. */
   private def hand(task: => Unit): Unit =
     Try(writer.execute(counted(task))).failed.foreach {
       case _: java.util.concurrent.RejectedExecutionException => ()

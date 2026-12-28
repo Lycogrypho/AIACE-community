@@ -5,7 +5,7 @@ import contract.*
 import protocol.*
 
 /** What each control of the page sends, checked against the descriptors before it is posted: the server
- *  checks again (AIACE Q24), but a value refused here is refused where the user typed it. Pure.
+ *  checks again, but a value refused here is refused where the user typed it. Pure.
  */
 object Commands:
 
@@ -27,7 +27,7 @@ object Commands:
       v <- number(name, text).flatMap(inRange(name, _, d.range))
     yield ClientCommand.SetManualMv(name, v)
 
-  /** An MV's station toggled (AIACE F_0032): into manual if it follows the controller, back to Auto if it is in manual.
+  /** An MV's station toggled: into manual if it follows the controller, back to Auto if it is in manual.
    *
    *  @param run  the run's MVs in manual
    *  @param name the MV
@@ -35,7 +35,7 @@ object Commands:
   def mvStation(run: RunState, name: String): ClientCommand =
     ClientCommand.SetMvStation(name, if run.manualMvs.contains(name) then Station.Auto else Station.Manual)
 
-  /** A CV's setpoint or limit, or one limit of a band (AIACE F_0162).
+  /** A CV's setpoint or limit, or one limit of a band.
    *
    *  @param run  the run's CVs
    *  @param name the reference: the CV, or `<cv>.lower` / `<cv>.upper` for a `within` CV
@@ -48,7 +48,7 @@ object Commands:
     run.cvs.find(_.references.contains(name)).toRight(s"no CV reference $name")
       .flatMap(cv => number(name, text).flatMap(inRange(name, _, cv.range)))
 
-  /** The setpoints and limits edited, applied together (AIACE F_0150): every field is checked, and every mistake said.
+  /** The setpoints and limits edited, applied together: every field is checked, and every mistake said.
    *
    *  @param run   the run's CVs
    *  @param texts what was typed, by reference (a CV, or one limit of a band); empty fields are not edits
@@ -61,7 +61,7 @@ object Commands:
     else if wrong.nonEmpty then Left(wrong.mkString("; "))
     else Right(ClientCommand.SetSetpoints(checked.collect { case Right(nv) => nv }.toMap))
 
-  /** The noise levels, typed in % of range and sent as fractions (AIACE Q4), each at most 50 %.
+  /** The noise levels, typed in % of range and sent as fractions, each at most 50 %.
    *
    *  @param measurement the measurement level, in %
    *  @param actuator    the actuator level, in %
@@ -115,7 +115,7 @@ object Commands:
       s <- seed.trim.toLongOption.toRight(s"seed: '$seed' is not a whole number")
     yield ClientCommand.Reset(plantModel, t, s, controller, keep)
 
-  /** What marks a library scenario's choice under Play, apart from a shipped scenario's id (AIACE F_0153). */
+  /** What marks a library scenario's choice under Play, apart from a shipped scenario's id. */
   val LibraryPrefix = "library:"
 
   /** The choice under Play for a library scenario.
@@ -131,7 +131,7 @@ object Commands:
   def libraryName(choice: String): Option[String] =
     Option.when(choice.startsWith(LibraryPrefix))(choice.drop(LibraryPrefix.length)).filter(_.nonEmpty)
 
-  /** Play the scenario chosen: a shipped one, or one of the library (AIACE F_0153); nothing when none is chosen.
+  /** Play the scenario chosen: a shipped one, or one of the library; nothing when none is chosen.
    *
    *  @param choice the choice under Play
    */

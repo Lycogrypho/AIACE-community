@@ -6,9 +6,9 @@ import configuration.Json.*
 
 import scala.util.Try
 
-/** A whole configuration file (AIACE F_0166, AIACE DesignNotes 13.11): its contract version, then its controllers' entries. What
+/** A whole configuration file: its contract version, then its controllers' entries. What
  *  only a deployment checks - the PLCs, the capacity, the checksums - is left to it; the demo's file carries, beside
- *  each entry, the `parameterSet` the PLC would send (AIACE decision D14), which a deployment's never does.
+ *  each entry, the `parameterSet` the PLC would send, which a deployment's never does.
  */
 object ConfigurationFile:
 

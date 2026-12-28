@@ -5,7 +5,7 @@ import java.nio.ByteBuffer
 import java.nio.charset.StandardCharsets
 import scala.util.Using
 
-/** The definitions shipped as classpath resources, `<folder>/<id>.json` (AIACE F_0232): the plant models, the
+/** The definitions shipped as classpath resources, `<folder>/<id>.json`: the plant models, the
  *  scenarios, and the documents the kinds' plug-ins ship. */
 object Shipped:
 

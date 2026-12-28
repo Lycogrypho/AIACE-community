@@ -8,7 +8,7 @@ import upickle.core.LinkedHashMap
 
 import java.time.Instant
 
-/** Why an imported document was refused (AIACE Q23: refused as a whole). `where` is the field's path. */
+/** Why an imported document was refused (refused as a whole). `where` is the field's path. */
 enum ExportFailure:
   /** Not this document's shape: not an object, a missing or mistyped field. */
   case Malformed(detail: String)
@@ -33,18 +33,18 @@ enum ExportFailure:
   /** A parameter refused by its schema. */
   case Parameter(where: String, failure: ParameterFailure)
 
-/** The whole state of a run at one cycle as one JSON document, and back (AIACE DesignNotes Q23, AIACE Q40). */
+/** The whole state of a run at one cycle as one JSON document, and back. */
 object Export:
 
-  /** The document format this version writes: 3 since AIACE F_0032 (the MVs in manual, `simulation.manualMvs`), so that an
-   *  older AIACE refuses a document whose MVs in manual it would put back in Auto; 2 since AIACE F_0053 (the seed as a string,
-   *  exact at 64 bits). */
+  /** The document format this version writes: 3 since it holds the MVs in manual (`simulation.manualMvs`), so that an
+   *  older AIACE refuses a document whose MVs in manual it would put back in Auto; 2 since the seed is a string,
+   *  exact at 64 bits. */
   val Format = 3
 
   /** The formats it reads: 2 has no MVs in manual, 1 a numeric seed too, exact below 2^53. */
   val Readable: Set[Double] = Set(1, 2, 3)
 
-  /** The largest cycle an imported run may stand at (AIACE F_0131): 10^12 cycles, 31 700 years at one a second, keeps the
+  /** The largest cycle an imported run may stand at: 10^12 cycles, 31 700 years at one a second, keeps the
    *  noise's draw index - the cycle times the variables drawn - exact for up to 9 000 variables. */
   val MaxCycle: Double = 1e12
 

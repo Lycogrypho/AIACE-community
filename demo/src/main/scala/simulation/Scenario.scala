@@ -7,7 +7,7 @@ import plantmodel.PlantModelKind
 import scala.annotation.tailrec
 import scala.util.Try
 
-/** Why a scenario document was refused (AIACE Q21: unknown kinds or names refuse it at load). `index` is the
+/** Why a scenario document was refused (unknown kinds or names refuse it at load). `index` is the
  *  event's position in `events`, from 0.
  */
 enum ScenarioFailure:
@@ -30,8 +30,8 @@ enum ScenarioFailure:
   /** An event earlier than the one before it: `events` are in order of `at`. */
   case OutOfOrder(index: Int)
 
-/** A timed script of what the user could do by hand, plus scripted link offsets (AIACE DesignNotes Q21, AIACE Q36):
- *  repeatable runs, and autotuning's fixed test case (AIACE Q18). Made by [[Scenario.load]].
+/** A timed script of what the user could do by hand, plus scripted link offsets:
+ *  repeatable runs, and autotuning's fixed test case. Made by [[Scenario.load]].
  *
  *  @param name        its name
  *  @param description one line for the UI
@@ -78,7 +78,7 @@ object Scenario:
     case Commands(commands: Vector[Command])
     case Stop
 
-  /** The most events a scenario may hold: a document from the page is untrusted input (AIACE F_0152, as AIACE F_0131's import);
+  /** The most events a scenario may hold: a document from the page is untrusted input (as an import is);
    *  the shipped ones hold a few dozen. */
   val MaxEvents = 10000
 
@@ -86,7 +86,7 @@ object Scenario:
    *  28 800. */
   val MaxCycle = 100000000L
 
-  /** A refusal in words, for the page (AIACE F_0067: it showed `UnknownName(4,sp,FT2)`); events counted from 1.
+  /** A refusal in words, for the page (it showed `UnknownName(4,sp,FT2)`); events counted from 1.
    *
    *  @param f the failure
    */
@@ -150,7 +150,7 @@ object Scenario:
           case Vector(k)       => kind(k, o(k), i, ctx).flatMap(guarded(_, o.get("unless"), i)).map(p => (at.getOrElse(0L), p))
           case ks              => Left(Vector(EventShape(i, s"one kind per event, found ${ks.mkString(", ")}")))
 
-  /** An event's commands under its guard (AIACE F_0152): `"unless": "model"` applies them only while the controller has
+  /** An event's commands under its guard: `"unless": "model"` applies them only while the controller has
    *  no model - a scenario that learns on a fresh run goes on with the model in force when played after another. */
   private def guarded(p: Parsed, unless: Option[ujson.Value], i: Int): Either[Vector[ScenarioFailure], Parsed] =
     import ScenarioFailure.*
@@ -218,7 +218,7 @@ object Scenario:
           .map(Command.SetParameter(t, name, _))
       case _ => Left(UnknownName(i, "parameter", key))
 
-  /** A scenario played on a simulation without a clock - what autotuning runs (AIACE Q18). Before each cycle the
+  /** A scenario played on a simulation without a clock - what autotuning runs. Before each cycle the
    *  scenario's events for it are applied; a refused one is recorded and the run goes on; `stop` ends it
    *  before its cycle runs.
    *

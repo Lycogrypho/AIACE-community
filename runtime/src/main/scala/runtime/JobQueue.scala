@@ -9,7 +9,7 @@ enum Lane:
   case Shared
   /** Long work (autotuning): one at a time, never ahead of the shared lane's. */
   case Exclusive
-/** One queue of heavy work per application (AIACE F_0161, AIACE decision E3): the controllers' jobs run here, off their cycles.
+/** One queue of heavy work per application: the controllers' jobs run here, off their cycles.
  *  The shared lane has its own workers, so a minutes-long exclusive task never delays a fit; the exclusive lane runs
  *  one task at a time. Every thread is a daemon. Generic - the JDK alone, a task is a function.
  *

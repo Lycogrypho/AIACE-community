@@ -4,7 +4,7 @@ package contract
 import org.scalatest.flatspec.AnyFlatSpec
 import plantmodel.{PlantModel, PlantModelFailure, PlantModelKind, PlantStep, StepFailure}
 
-/** The traits of AIACE Q19 are implementable as pure values, and what they promise holds for an implementation:
+/** The contract's traits are implementable as pure values, and what they promise holds for an implementation:
  *  a mismatch refused at bind, bumpless return to Auto through `applied`, snapshot / restore, purity. */
 class ContractSpec extends AnyFlatSpec:
 

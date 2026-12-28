@@ -34,12 +34,12 @@ private[plantmodel] final case class CompiledAlarm(name: String, lhs: Array[Doub
       case CompareOp.Ne => l != r
 
 /** The equations of a loaded model, compiled once over one positional vector
- *  `(states, mvs, parameters, unknowns, algebra)` (AIACE DesignNotes Q34).
+ *  `(states, mvs, parameters, unknowns, algebra)`.
  *
  *  The algebra entries are evaluated in order into their own slots, so an entry, a derivative or a PV
  *  reads an earlier entry as a variable and no expression is substituted into another. The parameters are
  *  in the vector too, so an alarm's effect - or a parameter changed during a run - needs no recompilation.
- *  The unknowns (AIACE F_0037) are solved first at every evaluation, with Leonardo's `nsolve` over the compiled
+ *  The unknowns are solved first at every evaluation, with Leonardo's `nsolve` over the compiled
  *  residuals, each residual's terms compiled apart so the root is certified against their size.
  */
 private[plantmodel] final class Equations(val states: Vector[String], val mvs: Vector[String],
@@ -114,7 +114,7 @@ private[plantmodel] final class Equations(val states: Vector[String], val mvs: V
                  guess: Array[Double]): Either[String, (Array[Double], Array[Double])] =
     vector(y, u, q, guess).map(x => (derivatives.map(_(x)).toArray, unknownsOf(x)))
 
-  /** One cycle of classical Runge-Kutta, the MVs and the parameters held (zero-order hold, AIACE Q3); each evaluation's
+  /** One cycle of classical Runge-Kutta, the MVs and the parameters held (zero-order hold); each evaluation's
    *  solve warm-started from the one before.
    *
    *  @param y0       the states at the start
@@ -152,7 +152,8 @@ private[plantmodel] object Equations:
   val Floor: Double = 1e-9
 
   /** A function of a point that remembers its value at the last point asked, so asking there again computes nothing:
-   *  one solve's, never shared between threads. Each answer is a copy, so a caller writing into it changes nothing kept.
+   *  one solve's, never shared between threads. Each answer is a copy, so a caller writing into it changes nothing
+   *  kept.
    *
    *  @param f the function
    */
@@ -167,7 +168,7 @@ private[plantmodel] object Equations:
       }
       value.clone
 
-/** The equation-defined plant model kind (AIACE DesignNotes Q20): a JSON document whose equations are Leonardo
+/** The equation-defined plant model kind: a JSON document whose equations are Leonardo
  *  expressions, checked as a whole when loaded. Made by [[EquationKind.load]] only.
  *
  *  @param id          the document's identifier
@@ -188,7 +189,7 @@ final class EquationKind private (val id: String, val name: String, val paramete
                                   private[plantmodel] val maxStep: Option[Double])
   extends PlantModelKind:
 
-  /** The steps of a cycle of `dt` seconds (F_0019): the document's substeps, or more when they would be longer than its
+  /** The steps of a cycle of `dt` seconds: the document's substeps, or more when they would be longer than its
    *  `maxStep`; none when that is more than [[EquationKind.MaxSteps]].
    *
    *  @param dt the cycle, in seconds
@@ -235,10 +236,10 @@ object EquationKind:
 
   /** The shortest `maxStep` a document may give, s. */
   val LeastStep: Double = 1e-6
-  /** The most steps one cycle may take (F_0019): past it the cycle is refused, not run for minutes. */
+  /** The most steps one cycle may take: past it the cycle is refused, not run for minutes. */
   val MaxSteps: Int = 1000000
 
-  /** A plant model kind from its JSON document, or every fault found in it (AIACE Q20: refused as a whole).
+  /** A plant model kind from its JSON document, or every fault found in it (refused as a whole).
    *
    *  @param json the document
    *  @return the kind, or the failures, never empty

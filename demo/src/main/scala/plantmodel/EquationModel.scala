@@ -4,13 +4,13 @@ package plantmodel
 import contract.*
 
 /** An equation-defined plant model at one instant: an immutable value whose `step` returns the next one.
- *  Always ideal - noise belongs to the link (AIACE Q4).
+ *  Always ideal - noise belongs to the link.
  *
  *  @param kind       the kind it was made by
  *  @param states     the states, in the document's order
  *  @param parameters the parameters in force, alarm effects included, in the document's order
  *  @param latched    the latching alarms raised so far in the run
- *  @param unknowns   the algebraic unknowns' last solution, the next solve's warm start (AIACE F_0037)
+ *  @param unknowns   the algebraic unknowns' last solution, the next solve's warm start
  */
 final case class EquationModel(kind: EquationKind, states: Vector[Double], parameters: Vector[Double],
                                latched: Set[String], unknowns: Vector[Double]) extends PlantModel:
@@ -73,7 +73,7 @@ object EquationModel:
   /** The snapshot format this version writes and reads. */
   val SnapshotFormat = 1
 
-  /** The parameters after the effects of the given alarms (AIACE Q20: an effect sets a parameter for the rest of
+  /** The parameters after the effects of the given alarms (an effect sets a parameter for the rest of
    *  the run).
    *
    *  @param equations the model's equations

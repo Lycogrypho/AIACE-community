@@ -9,7 +9,7 @@ import it.grypho.scala.leonardo.control.{AntiWindup, DiscretisationMethod, Fopdt
   TuningRule, UltimatePoint, fopdtFit, niederlinski, pidStep, pidTrack, rga, tunePid, pid as makePid}
 import it.grypho.scala.leonardo.core.{Environment, _MatrixValue}
 
-/** A setpoint loop (AIACE decision A1): a setpoint CV held by one MV.
+/** A setpoint loop: a setpoint CV held by one MV.
  *
  *  @param cv the CV
  *  @param mv the MV that holds it
@@ -17,7 +17,7 @@ import it.grypho.scala.leonardo.core.{Environment, _MatrixValue}
 final case class PidLoop(cv: String, mv: String)
 
 /** An override: a limit CV kept within its limit by an MV, through a min / max selector on that MV's candidates. A
- *  `within` CV's override is two loops, one per limit, each under its reference's name (AIACE F_0162).
+ *  `within` CV's override is two loops, one per limit, each under its reference's name.
  *
  *  @param cv the limit CV
  *  @param mv the MV it overrides
@@ -33,7 +33,7 @@ final case class PidOverride(cv: String, mv: String)
  */
 final case class ValvePosition(mv: String, valve: String, target: Double)
 
-/** What a PID is configured to control (AIACE F_0111): data an application supplies, so the kind names no plant model (AIACE Q8).
+/** What a PID is configured to control: data an application supplies, so the kind names no plant model.
  *
  *  @param mvs            the MVs it drives, in order
  *  @param cvs            its CVs, in order, as combinations of PVs
@@ -42,7 +42,7 @@ final case class ValvePosition(mv: String, valve: String, target: Double)
  *  @param overrides      the overrides
  *  @param valvePositions the valve-position loops
  *  @param learnPoint     where Learn excites around
- *  @param learnLimits    the learning limit of each limit CV (AIACE O31)
+ *  @param learnLimits    the learning limit of each limit CV
  */
 final case class PidConfig(mvs: Vector[String], cvs: Vector[CvDescriptor], setpoints: Map[String, Double],
                            loops: Vector[PidLoop], overrides: Vector[PidOverride] = Vector.empty,
@@ -70,12 +70,12 @@ final case class PidConfig(mvs: Vector[String], cvs: Vector[CvDescriptor], setpo
       valvePositions.filterNot(v => loops.exists(_.mv == v.valve)).map(v => PidConfig.unmoved(v.valve))
 
   /** The names a loop's state is kept under: a setpoint loop by its CV, an override by its CV's references (a
-   *  `within` CV's two, AIACE F_0162), a valve-position loop as `position:<valve>`. */
+   *  `within` CV's two), a valve-position loop as `position:<valve>`. */
   def keys: Vector[String] =
     loops.map(_.cv) ++ overrides.flatMap(o => cvs.find(_.name == o.cv).fold(Vector(o.cv))(_.references)) ++
       valvePositions.map(v => s"position:${v.valve}")
 
-/** The PID configuration's refusals that `kinds.json` states as rules (AIACE F_0234). */
+/** The PID configuration's refusals that `kinds.json` states as rules. */
 object PidConfig:
 
   /** A setpoint loop on a CV that is not a setpoint CV.
@@ -96,13 +96,13 @@ object PidConfig:
    */
   def unmoved(valve: String): String = s"valve position of $valve: no loop moves it"
 
-  /** A `position_<mv>` without its target (AIACE F_0234: a rule of `kinds.json`).
+  /** A `position_<mv>` without its target (a rule of `kinds.json`).
    *
    *  @param mv the output
    */
   def noTarget(mv: String): String = s"position_$mv needs its target"
 
-  /** A `position_target_<mv>` without its `position_<mv>` (AIACE F_0234: a rule of `kinds.json`).
+  /** A `position_target_<mv>` without its `position_<mv>` (a rule of `kinds.json`).
    *
    *  @param mv the output
    */
@@ -116,7 +116,7 @@ object PidConfig:
  */
 final case class PairModel(cv: String, mv: String, fopdt: Fopdt)
 
-/** What the PID learns (AIACE F_0111, AIACE F_0114) - the snapshot's `model`, so a recorded run stores it (AIACE F_0103): after the PRBS
+/** What the PID learns - the snapshot's `model`, so a recorded run stores it: after the PRBS
  *  or the step tests, an ARX model, its steady gains and an FOPDT per tuned pair; after a relay or the closed-loop
  *  experiment, an ultimate point per tuned pair alone.
  *
@@ -200,8 +200,8 @@ object PidModel:
 
   /** The FOPDT of a response that moves within a sample: the gain its end, the dead time the whole samples before it
    *  answers, the time constant from the fraction `f` of the change the first answering sample reaches - `-ts /
-   *  ln(1 - f)`, a first-order lag sampled - and `ts / ln 100` (99 % in a sample, the resolution) when it reaches all of
-   *  it. None for a response that first moves against its end (an inverse response is no FOPDT).
+   *  ln(1 - f)`, a first-order lag sampled - and `ts / ln 100` (99 % in a sample, the resolution) when it reaches all
+   *  of it. None for a response that first moves against its end (an inverse response is no FOPDT).
    */
   private def subSample(r: Vector[Double], ts: Double): Option[Fopdt] =
     val k     = r.lastOption.getOrElse(0.0)
@@ -211,7 +211,7 @@ object PidModel:
       val f = r(first) / k
       Option.when(f > 0)(Fopdt(k, if f < 0.99 then -ts / math.log(1 - f) else ts / math.log(100), (first - 1) * ts))
 
-  /** The pairing's check (AIACE F_0111): with two setpoint loops or more, the relative gain of every pair and the Niederlinski
+  /** The pairing's check: with two setpoint loops or more, the relative gain of every pair and the Niederlinski
    *  index of the square part - the setpoint CVs from their MVs - must not be negative.
    *
    *  @param gain   the steady gains
@@ -266,7 +266,7 @@ object PidModel:
               "ultimates" -> ujson.Arr.from(m.ultimates.map(p => ujson.Obj("cv" -> p.cv, "mv" -> p.mv, "ku" -> p.ku, "pu" -> p.pu,
                                                                          "sign" -> p.sign))))
 
-  /** A model from JSON, whole or nothing (AIACE Q23): either an ARX model whose dimensions fit the configuration, finite
+  /** A model from JSON, whole or nothing: either an ARX model whose dimensions fit the configuration, finite
    *  gains and an FOPDT for every tuned pair with a non-zero finite gain, a positive time constant and a dead time not
    *  negative; or, without one, an ultimate point for every tuned pair with a positive finite gain and period and a
    *  sign of 1 or -1.
@@ -330,9 +330,9 @@ enum Rule(val label: String):
   case Imc extends Rule("imc")
   /** Ziegler and Nichols' reaction curve, for `0.1 <= theta / tau <= 1`. */
   case ZnReaction extends Rule("zn-reaction")
-  /** Ziegler and Nichols' ultimate-gain PID, on a pair's ultimate point (AIACE F_0114). */
+  /** Ziegler and Nichols' ultimate-gain PID, on a pair's ultimate point. */
   case ZnUltimate extends Rule("zn-ultimate")
-  /** Tyreus and Luyben's PID, on a pair's ultimate point (AIACE F_0114). */
+  /** Tyreus and Luyben's PID, on a pair's ultimate point. */
   case TyreusLuyben extends Rule("tyreus-luyben")
   /** The gains as the parameters give them. */
   case Manual extends Rule("manual")
@@ -347,7 +347,7 @@ enum Rule(val label: String):
  *  @param manual each loop's manual Kp, Ti (0 for no integral action) and Td, by its CV
  *  @param vpTime each valve-position loop's closed-loop time, by its valve
  *  @param derivative whether a rule's derivative action is kept; without it, its PI part alone
- *  @param structure  how the setpoint loops share their MVs (AIACE F_0115)
+ *  @param structure  how the setpoint loops share their MVs
  *  @param mimoMethod the multivariable PI's design
  *  @param epsilon    the multivariable PI's integral factor, per cycle
  *  @param delta      the multivariable PI's proportional factor
@@ -388,7 +388,7 @@ object Laws:
   /** The derivative's and integral's discretisation: backward Euler, whose derivative filter is stable at any `Ts`. */
   val Method: DiscretisationMethod = DiscretisationMethod.BackwardEuler
 
-  /** Whether an override's reference is an upper limit: an upper-limit CV's, or a `within` CV's upper one (AIACE F_0162).
+  /** Whether an override's reference is an upper limit: an upper-limit CV's, or a `within` CV's upper one.
    *
    *  @param cv  the override's CV
    *  @param ref the reference its law is keyed by
@@ -396,7 +396,7 @@ object Laws:
   def upper(cv: CvDescriptor, ref: String): Boolean =
     cv.kind == CvKind.UpperLimit || (cv.kind == CvKind.Within && ref == CvDescriptor.upperOf(cv.name))
 
-  /** Every loop of the configuration, tuned (AIACE F_0111): setpoint loops and overrides by the rule on their pair's FOPDT -
+  /** Every loop of the configuration, tuned: setpoint loops and overrides by the rule on their pair's FOPDT -
    *  its dead time plus half a sample, Skogestad's correction for a sampled controller, which also gives SIMC and IMC
    *  their default on a process with no dead time of its own - or by the manual gains; valve-position loops as an
    *  integral action on the valve's position, through the steady gains. Without a model a valve-position loop is
@@ -490,7 +490,7 @@ object Laws:
     }
 
 /** What a Control cycle prepares from the parameters and the model, kept by the controller while both are the same
- *  values (AIACE F_0141).
+ *  values.
  *
  *  @param parameters the parameter values it was prepared from
  *  @param model      the model it was prepared on
@@ -500,7 +500,7 @@ object Laws:
 final case class PidPrepared(parameters: ParameterValues, model: Option[PidModel], settings: PidSettings,
                              built: Either[String, (Vector[Law], Coupling)])
 
-/** The multivariable PID (AIACE F_0111): an immutable value whose `step` returns the next one.
+/** The multivariable PID: an immutable value whose `step` returns the next one.
  *
  *  @param kind       its kind, with the configuration
  *  @param mvs        the MVs' descriptors, in the configuration's order
@@ -508,17 +508,17 @@ final case class PidPrepared(parameters: ParameterValues, model: Option[PidModel
  *  @param quality    the model's validation error at identification, fraction of range
  *  @param mode       the mode of the last cycle
  *  @param learning   Learn in progress by the PRBS
- *  @param experiment Learn in progress by another method (AIACE F_0114)
+ *  @param experiment Learn in progress by another method
  *  @param states     each loop's state after the last cycle it ran; empty after a cycle that ran none
  *  @param overriding the overrides whose candidate the selectors chose last cycle
  *  @param saturated  the setpoint loops whose MV sat at a range limit last cycle
  *  @param refusal    why the tuning was refused last cycle, if it was
- *  @param turn       time-shared: the loop served last cycle, and the cycles it has been served (AIACE F_0115)
- *  @param hybrid     Hybrid in progress (AIACE F_0116)
+ *  @param turn       time-shared: the loop served last cycle, and the cycles it has been served
+ *  @param hybrid     Hybrid in progress
  *  @param relearnBy  how Hybrid re-learns: the Learn method that gave the model, prbs or steps
  *  @param last       the CVs and MVs applied of the last cycle: where autotuning's closed loop starts
  *  @param prepared   the settings, laws and coupling of the last Control cycle, kept while its parameters and model
- *                    are the same values (AIACE F_0141); not in the snapshot
+ *                    are the same values; not in the snapshot
  */
 final case class PidController(kind: PidKind, mvs: Vector[VariableDescriptor], model: Option[PidModel], quality: Option[Double],
                                mode: Mode, learning: Option[Learning] = None, states: Map[String, PidState] = Map.empty,
@@ -533,12 +533,12 @@ final case class PidController(kind: PidKind, mvs: Vector[VariableDescriptor], m
 
   def cvs: Vector[CvDescriptor] = config.cvs
 
-  /** A set is refused when Learn's or a re-learning's records would be too many to identify (F_0018). */
+  /** A set is refused when Learn's or a re-learning's records would be too many to identify. */
   override def check(values: ParameterValues): Either[Vector[ParameterFailure], Unit] =
     val failures = kind.oversized(values)
     Either.cond(failures.isEmpty, (), failures)
 
-  /** Under new ranges (AIACE F_0164): the model and the loops' states kept, the laws - whose MV limits and release margins
+  /** Under new ranges: the model and the loops' states kept, the laws - whose MV limits and release margins
    *  read the ranges - built again; the quality re-expressed. */
   override def withRanges(mvRanges: Map[String, ValueRange], cvRanges: Map[String, ValueRange]): Either[String, PidController] =
     Common.ranged(mvs, cvs, mvRanges, cvRanges).map { (m, c, factor) =>
@@ -562,7 +562,7 @@ final case class PidController(kind: PidKind, mvs: Vector[VariableDescriptor], m
     PidAutotune.run(this, values, script, noise, seed, settings)
 
   /** 10 x the settling unit, so 500 cycles, the margin
-   *  [[tune.Monitor.Margin]] (AIACE F_0180). */
+   *  [[tune.Monitor.Margin]]. */
   def monitorSettings(values: ParameterValues): tune.MonitorSettings =
     tune.MonitorSettings(tune.Monitor.Horizons * PidAutotune.SettleUnit, tune.Monitor.Margin)
 
@@ -636,7 +636,7 @@ final case class PidController(kind: PidKind, mvs: Vector[VariableDescriptor], m
           else "a CV is not measured"
         (next, out.copy(events = out.events :+ event(EventKind.RelearningAbandoned, s"re-learning abandoned: $why")))
 
-  /** One Learn cycle, by the method chosen when Learn started (AIACE F_0114). */
+  /** One Learn cycle, by the method chosen when Learn started. */
   private def learn(in: StepInput, y: Vector[Double], u: Vector[Double]): (PidController, StepOutput) =
     val method = experiment.map(_.method).orElse(learning.map(_ => LearnMethod.Prbs)).getOrElse(kind.learnMethod(in.parameters))
     if method == LearnMethod.Prbs then prbs(in, y, u) else explore(in, y, u, method)
@@ -651,7 +651,7 @@ final case class PidController(kind: PidKind, mvs: Vector[VariableDescriptor], m
                     .left.map(why => (EventKind.PairingRefused, why))
     yield (m, q, check)
 
-  /** One Learn cycle of the step tests, the relay or the closed-loop experiment (AIACE F_0114): in Auto only - they move the
+  /** One Learn cycle of the step tests, the relay or the closed-loop experiment: in Auto only - they move the
    *  MVs themselves. */
   private def explore(in: StepInput, y: Vector[Double], u: Vector[Double], method: LearnMethod): (PidController, StepOutput) =
     if in.station == Station.Manual then
@@ -688,7 +688,7 @@ final case class PidController(kind: PidKind, mvs: Vector[VariableDescriptor], m
           val said = PidModel.describe(m, config, None, None)
           ended(LearnPhase.Ready, said, EventKind.ModelIdentified, said, withModel(m, None))
 
-  /** One Learn cycle of the shared experiment (AIACE decision B1), then the model read off the identified one and its
+  /** One Learn cycle of the shared experiment, then the model read off the identified one and its
    *  pairing checked. */
   private def prbs(in: StepInput, y: Vector[Double], u: Vector[Double]): (PidController, StepOutput) =
     val settings = kind.learnSettings(in.parameters)
@@ -736,9 +736,10 @@ final case class PidController(kind: PidKind, mvs: Vector[VariableDescriptor], m
           else run(in, y, u, laws, s, coupling)
     (next.copy(prepared = Some(p)), out)
 
-  /** The loops' cycle (AIACE Q12): each loop's state follows the MV applied, then steps - its increment added to that MV,
-   *  within the MV's range and rate; the structure couples the setpoint loops (AIACE F_0115) - through the decoupler, as one
-   *  multivariable PI, or one at a time; each MV takes its loop's output, then the overrides' through their selectors. */
+  /** The loops' cycle: each loop's state follows the MV applied, then steps - its increment added to that MV,
+   *  within the MV's range and rate; the structure couples the setpoint loops - through the decoupler, as one
+   *  multivariable PI, or one at a time; each MV takes its loop's output, then the overrides' through their
+   *  selectors. */
   private def run(in: StepInput, y: Vector[Double], u: Vector[Double], laws: Vector[Law], s: PidSettings,
                   coupling: Coupling): (PidController, StepOutput) =
     def reference(l: Law) =
@@ -883,9 +884,9 @@ final case class PidController(kind: PidKind, mvs: Vector[VariableDescriptor], m
 /** What the PID controllers share. */
 object PidController:
   /** The snapshot format. It carries what Control reads - the model, the loops' states, the selectors' choices; Learn's
-   *  progress is not in it, so a run exported mid-Learn starts Learn again on import (AIACE Q52). */
+   *  progress is not in it, so a run exported mid-Learn starts Learn again on import. */
   val SnapshotFormat = 1
-  /** The longest time-shared turn, `shift_cycles`' maximum: a restored turn is younger (AIACE F_0242). */
+  /** The longest time-shared turn, `shift_cycles`' maximum: a restored turn is younger. */
   val MaxShift = 100000
   /** Controlling: its MVs are applied - `identify.HybridPhase`'s label. */
   val Controlling: String = identify.HybridPhase.Controlling.label
@@ -898,7 +899,7 @@ object PidController:
   /** How far clear of its limit, fraction of the CV's range, a limit CV must be for its override to be released. */
   val Release = 0.01
 
-/** The multivariable PID kind (AIACE F_0111), configured with what it controls; id `pid`.
+/** The multivariable PID kind, configured with what it controls; id `pid`.
  *
  *  @param config its loops, CVs, MVs and defaults
  */
@@ -985,21 +986,21 @@ final case class PidKind(config: PidConfig) extends ControllerKind:
    */
   def learnSettings(values: ParameterValues): LearnSettings = LearnSettings.from(complete(values))
 
-  /** Hybrid's settings from a set of parameter values (AIACE F_0116).
+  /** Hybrid's settings from a set of parameter values.
    *
    *  @param values the values, partial ones completed with the defaults
    *  @return what they give
    */
   def hybridSettings(values: ParameterValues): RelearnSettings = RelearnSettings.from(complete(values))
 
-  /** Autotuning's settings from a set of parameter values (AIACE F_0116).
+  /** Autotuning's settings from a set of parameter values.
    *
    *  @param values the values, partial ones completed with the defaults
    *  @return what they give
    */
   def autotuneSettings(values: ParameterValues): tune.AutotuneSettings = tune.AutotuneSettings.from(complete(values))
 
-  /** The Learn method a set of parameter values chooses (AIACE F_0114).
+  /** The Learn method a set of parameter values chooses.
    *
    *  @param values the values, partial ones completed with the defaults
    *  @return what they give
@@ -1007,7 +1008,7 @@ final case class PidKind(config: PidConfig) extends ControllerKind:
   def learnMethod(values: ParameterValues): LearnMethod =
     complete(values).choice("learn_method").flatMap(c => LearnMethod.values.find(_.label == c)).getOrElse(LearnMethod.Prbs)
 
-  /** The step tests', the relay's and the closed-loop experiment's settings from a set of parameter values (AIACE F_0114);
+  /** The step tests', the relay's and the closed-loop experiment's settings from a set of parameter values;
    *  `learn_cycles` bounds each loop's experiment.
    *
    *  @param values the values, partial ones completed with the defaults
@@ -1018,11 +1019,12 @@ final case class PidKind(config: PidConfig) extends ControllerKind:
     ExperimentSettings(v.number("learn_amplitude"), v.number("relay_hysteresis"), v.count("learn_cycles"), v.count("step_hold"),
                        v.number("zn_factor"), v.count("zn_hold"), v.number("ts"), v.number("learn_hysteresis"))
 
-  /** The parameters that would have identification refuse Learn's or a re-learning's records for their number (F_0018),
-   *  each with the largest value it may take here: past [[it.grypho.scala.aiace.controller.identify.Identification.maxRecords]] for this configuration's CVs and MVs,
+  /** The parameters that would have identification refuse Learn's or a re-learning's records for their number,
+   *  each with the largest value it may take here: past
+   *  [[it.grypho.scala.aiace.controller.identify.Identification.maxRecords]] for this configuration's CVs and MVs,
    *  Leonardo's order selection refuses them, which is known before a cycle is run. Learn by prbs records
-   *  `learn_cycles` + 1 (the relay's and the closed-loop experiment's bound identifies no records); the step tests, Learn's
-   *  or Hybrid's, at most `step_hold` + 1 a stage; Hybrid's re-learning by prbs `hybrid_cycles` + 1.
+   *  `learn_cycles` + 1 (the relay's and the closed-loop experiment's bound identifies no records); the step tests,
+   *  Learn's or Hybrid's, at most `step_hold` + 1 a stage; Hybrid's re-learning by prbs `hybrid_cycles` + 1.
    *
    *  @param values the values, partial ones completed with the defaults
    *  @return a failure per parameter past its largest value, none when the set fits

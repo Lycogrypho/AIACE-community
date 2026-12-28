@@ -5,18 +5,18 @@ import contract.*
 import plantmodel.{PlantModel, PlantModelFailure, PlantModelKind, StepFailure}
 import it.grypho.scala.leonardo.probability.{DistKind, _Distribution, drawSamples}
 
-/** How a run is simulated (AIACE Q3, AIACE Q4, AIACE O35).
+/** How a run is simulated.
  *
  *  @param ts               the sample time: plant time per cycle, in seconds
  *  @param measurementNoise the PVs' noise, sigma as a fraction of each PV's range; 0 is Ideal
  *  @param actuatorNoise    the MVs' noise on their way to the plant model, as a fraction of each MV's range
  *  @param seed             the run's seed: the noise is a function of it and the cycle, so a run replays exactly
- *  @param rates            rate limits overriding the MV descriptors', in units per second (AIACE O35)
+ *  @param rates            rate limits overriding the MV descriptors', in units per second
  */
 final case class Settings(ts: Double = 1.0, measurementNoise: Double = 0.0, actuatorNoise: Double = 0.0, seed: Long = 0L,
                           rates: Map[String, Double] = Map.empty)
 
-/** The bounds a run's settings keep, defined once (F_0019): a run starts, is Reset and is imported within the same ones, so
+/** The bounds a run's settings keep, defined once: a run starts, is Reset and is imported within the same ones, so
  *  every run exported imports again. */
 object Settings:
   /** The sample time, s: the PID's `ts` range. */
@@ -24,40 +24,40 @@ object Settings:
   /** A rate limit, in the MV's units per second. */
   val RateRange: ValueRange = ValueRange(1e-9, 1e9)
 
-/** Something the user or a scenario does to a run, applied between cycles (AIACE Q21, AIACE Q24). */
+/** Something the user or a scenario does to a run, applied between cycles. */
 enum Command:
-  /** Auto or Manual (AIACE Q12). */
+  /** Auto or Manual. */
   case SetStation(station: Station)
   /** Off, Learn, Control or Hybrid. */
   case SetMode(mode: Mode)
-  /** Whether the controller may change its model or tuning by itself (AIACE F_0163, the PLC's `adaptation.allowed`). */
+  /** Whether the controller may change its model or tuning by itself (the PLC's `adaptation.allowed`). */
   case SetAdaptation(allowed: Boolean)
-  /** Whether the controller may excite the MVs (AIACE F_0163, the PLC's `excitation.allowed`). */
+  /** Whether the controller may excite the MVs (the PLC's `excitation.allowed`). */
   case SetExcitation(allowed: Boolean)
   /** A setpoint or limit of one of the controller's CVs. */
   case SetSetpoint(name: String, value: Double)
-  /** Setpoints or limits of several CVs, applied together between two cycles: all or none (AIACE F_0150). */
+  /** Setpoints or limits of several CVs, applied together between two cycles: all or none. */
   case SetSetpoints(values: Map[String, Double])
-  /** A command applied only while the controller has no model: a scenario's `unless: model` (AIACE F_0152). */
+  /** A command applied only while the controller has no model: a scenario's `unless: model`. */
   case UnlessModel(command: Command)
   /** The operator's value of an MV, applied in Manual, or in Auto while that MV is in manual. */
   case SetManualMv(name: String, value: Double)
-  /** One MV's station (AIACE F_0032): in manual it takes the operator's value while the others follow the controller in
+  /** One MV's station: in manual it takes the operator's value while the others follow the controller in
    *  Auto. Beside the global station (decision 1): global Manual puts every MV in manual, these refine Auto. */
   case SetMvStation(name: String, station: Station)
-  /** Move to a phase of the plant model (AIACE O37). */
+  /** Move to a phase of the plant model. */
   case EnterPhase(name: String)
-  /** The two noise levels (AIACE Q4). */
+  /** The two noise levels. */
   case SetNoise(measurement: Double, actuator: Double)
-  /** An additive offset on a transmitted PV, in the link like noise: a scripted disturbance (AIACE Q21). */
+  /** An additive offset on a transmitted PV, in the link like noise: a scripted disturbance. */
   case SetOffset(name: String, value: Double)
-  /** A parameter of the plant model or of the controller, during the run (AIACE Q21). */
+  /** A parameter of the plant model or of the controller, during the run. */
   case SetParameter(target: ParameterTarget, name: String, value: ParameterValue)
   /** Several parameters at once, judged and applied together: a set valid as a whole may pass through invalid
-   *  intermediate sets one value at a time (autotuning's Np and Nc, AIACE F_0052). */
+   *  intermediate sets one value at a time (autotuning's Np and Nc). */
   case SetParameters(target: ParameterTarget, values: Map[String, ParameterValue])
 
-/** Whose parameter a [[Command.SetParameter]] changes: `plant.` or `controller.` in a scenario (AIACE Q21). */
+/** Whose parameter a [[Command.SetParameter]] changes: `plant.` or `controller.` in a scenario. */
 enum ParameterTarget:
   /** The plant model's. */
   case Plant
@@ -84,7 +84,7 @@ enum CommandFailure:
   case Plant(detail: String)
   /** A batch with nothing in it. */
   case Empty
-  /** A batch refused whole, with every reason (AIACE F_0150). */
+  /** A batch refused whole, with every reason. */
   case Several(failures: Vector[CommandFailure])
 
 /** Why a simulation could not start or step. */
@@ -96,7 +96,7 @@ enum SimulationFailure:
   /** The settings are not usable. */
   case Invalid(detail: String)
 
-/** One cycle as it happened: what the database records and the UI draws (AIACE Q6, AIACE Q22).
+/** One cycle as it happened: what the database records and the UI draws.
  *
  *  @param cycle       the cycle number, from 0
  *  @param time        the plant time at its end, in seconds
@@ -115,13 +115,12 @@ final case class Cycle(cycle: Long, time: Double, commanded: Values, applied: Va
                        transmitted: Values, sp: Values, alarms: Map[String, Boolean], status: Option[ControllerStatus],
                        proposed: Values, events: Vector[Event])
 
-/** A run of a plant model and, optionally, a controller: an immutable value; `step` returns the next one
- *  (AIACE DesignNotes Q3, AIACE Q35).
+/** A run of a plant model and, optionally, a controller: an immutable value; `step` returns the next one.
  *
  *  @param kind                 the plant model's kind: descriptors and phases
  *  @param plant                the plant model
  *  @param controller           the controller, if one is bound
- *  @param controllerId         its kind's id, which an export names (AIACE F_0025)
+ *  @param controllerId         its kind's id, which an export names
  *  @param settings             the simulation's settings
  *  @param cycle                the next cycle's number
  *  @param phase                the plant model's phase, if it has phases
@@ -132,16 +131,16 @@ final case class Cycle(cycle: Long, time: Double, commanded: Values, applied: Va
  *  @param manual               the operator's MVs
  *  @param sp                   the setpoints
  *  @param offsets              the link offsets on the PVs
- *  @param plantParameters      the plant model's parameters in force, for the export (AIACE F_0025)
+ *  @param plantParameters      the plant model's parameters in force, for the export
  *  @param controllerSchema     the controller's parameters, as its kind declares them, to validate changes
  *  @param controllerParameters the controller's parameters, live
  *  @param raised               the alarms raised at the last cycle, to report each rise once
  *  @param results              the jobs the controller handed back last cycle, run - synchronously, so a run is
- *                              reproducible - for the next cycle's input (AIACE F_0161); not in the export, as the
+ *                              reproducible - for the next cycle's input; not in the export, as the
  *                              controller's Learn and Hybrid progress are not
- *  @param adaptation           whether the controller may change its model or tuning by itself (AIACE F_0163)
- *  @param excitation           whether the controller may excite the MVs (AIACE F_0163)
- *  @param manualMvs            the MVs in manual (AIACE F_0032): in Auto each takes the operator's value from `manual`; kept
+ *  @param adaptation           whether the controller may change its model or tuning by itself
+ *  @param excitation           whether the controller may excite the MVs
+ *  @param manualMvs            the MVs in manual: in Auto each takes the operator's value from `manual`; kept
  *                              through global Manual and back
  */
 final case class Simulation private (kind: PlantModelKind, plant: PlantModel, controller: Option[Controller],
@@ -156,7 +155,7 @@ final case class Simulation private (kind: PlantModelKind, plant: PlantModel, co
   private def pvs = kind.pvs
   private def value(v: Values, d: VariableDescriptor) = v.get(d.name).getOrElse(d.initial)
 
-  /** One cycle in AIACE Q3's order: actuators ramp and hold; actuator noise; the plant model over `Ts`; measurement
+  /** One cycle, in order: actuators ramp and hold; actuator noise; the plant model over `Ts`; measurement
    *  noise and offsets; the controller on what it was sent.
    *
    *  @return the next simulation and the cycle's record, or why the cycle could not run
@@ -210,7 +209,7 @@ final case class Simulation private (kind: PlantModelKind, plant: PlantModel, co
 
   private def currentPhase: Option[PhaseDescriptor] = phase.flatMap(p => kind.phases.find(_.name == p))
 
-  /** A command applied between cycles, validated against the descriptors (AIACE Q24: the server never trusts the
+  /** A command applied between cycles, validated against the descriptors (the server never trusts the
    *  browser's values).
    *
    *  @param command what to do
@@ -303,7 +302,7 @@ final case class Simulation private (kind: PlantModelKind, plant: PlantModel, co
       case Command.SetParameters(target, vs)  => parameters(target, vs, source)
 
   /** Parameters set together: each value checked by its spec, then - for the controller - the whole set by the
-   *  controller itself, which alone knows its constraints across parameters (AIACE F_0052: Nc above Np had been kept and
+   *  controller itself, which alone knows its constraints across parameters (Nc above Np had been kept and
    *  silently ignored).
    */
   private def parameters(target: ParameterTarget, values: Map[String, ParameterValue],
@@ -333,7 +332,7 @@ final case class Simulation private (kind: PlantModelKind, plant: PlantModel, co
           _ <- controller.fold(Right(()))(_.check(merged)).left.map(CommandFailure.Parameters(_))
         yield copy(controllerParameters = merged) -> event(EventKind.Parameter, what, data)
 
-  /** The same run with another controller of the same kind: a Reset keeping the identified model (AIACE F_0152).
+  /** The same run with another controller of the same kind: a Reset keeping the identified model.
    *
    *  @param c the controller
    *  @return the run, nothing else changed
@@ -343,7 +342,7 @@ final case class Simulation private (kind: PlantModelKind, plant: PlantModel, co
 /** Starting a simulation. */
 object Simulation:
 
-  /** The highest noise level: sigma half a range already swamps every signal (AIACE Q4). */
+  /** The highest noise level: sigma half a range already swamps every signal. */
   val MaxNoise = 0.5
 
   private[simulation] val StandardNormal: Option[_Distribution] = _Distribution.of(DistKind.Normal, Vector(0.0, 1.0))
@@ -353,17 +352,17 @@ object Simulation:
   /** A permission as an event says it. */
   private[simulation] def allowed(on: Boolean): String = if on then "allowed" else "not allowed"
 
-  /** A simulation at a cycle of an earlier run, from an imported document (AIACE F_0025, AIACE Q23), every part already
-   *  checked by [[Export.restore]]. The actuators head for the document's commanded MVs (AIACE F_0089: in Auto the
+  /** A simulation at a cycle of an earlier run, from an imported document, every part already
+   *  checked by [[Export.restore]]. The actuators head for the document's commanded MVs (in Auto the
    *  controller's last proposal, which they were still ramping towards); a document without them resumes as before -
    *  in Manual towards the operator's MVs, in Auto holding until the controller's next proposal. The applied MVs are
-   *  the controller's previous move (AIACE Q19).
+   *  the controller's previous move.
    *
    *  @param commanded what the actuators ramp towards next cycle, if the document says
-   *  @param raised    the alarms raised at the export's last cycle, so their rise is not reported again (AIACE F_0093)
-   *  @param adaptation whether adaptation was allowed (AIACE F_0163)
-   *  @param excitation whether excitation was allowed (AIACE F_0163)
-   *  @param manualMvs  the MVs in manual (AIACE F_0032)
+   *  @param raised    the alarms raised at the export's last cycle, so their rise is not reported again
+   *  @param adaptation whether adaptation was allowed
+   *  @param excitation whether excitation was allowed
+   *  @param manualMvs  the MVs in manual
    */
   private[simulation] def resume(kind: PlantModelKind, plant: PlantModel, controller: Option[Controller],
                                  controllerId: Option[String], settings: Settings, cycle: Long, phase: Option[String],

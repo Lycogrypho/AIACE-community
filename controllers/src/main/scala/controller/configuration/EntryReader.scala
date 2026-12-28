@@ -5,7 +5,7 @@ package configuration
 import contract.*
 import configuration.Json.*
 
-/** What a kind's provider reads its configuration from (AIACE F_0201): the entry, its CVs on the PLC's parameter set, and
+/** What a kind's provider reads its configuration from: the entry, its CVs on the PLC's parameter set, and
  *  the readers of its configuration parameters, each failure placed at `<at>.parameters.<name>`.
  *
  *  @param at    where the entry is in the file, e.g. `controllers[0]`

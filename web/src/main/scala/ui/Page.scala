@@ -21,7 +21,7 @@ import scala.util.control.NonFatal
 private object Plotly extends js.Object:
   def react(root: dom.Element, data: js.Any, layout: js.Any, config: js.Any): js.Any = js.native
 
-/** How the page reaches the server: `fetch` in the browser, a stub in the render tests (AIACE F_0045), which run
+/** How the page reaches the server: `fetch` in the browser, a stub in the render tests, which run
  *  in jsdom with no server. Each call answers the status and the body.
  */
 private[ui] trait Http:
@@ -36,7 +36,7 @@ private[ui] object FetchHttp extends Http:
   def post(url: String, body: String): Future[(Int, String)] =
     future(dom.fetch(url, js.Dynamic.literal(method = "POST", body = body).asInstanceOf[dom.RequestInit])).flatMap(answer)
 
-/** The page (AIACE Q24 as amended by AIACE Q26): a top bar for the run, the plant panel with its P&ID, the chart, the
+/** The page: a top bar for the run, the plant panel with its P&ID, the chart, the
  *  controller panel, and the Parameters... drawer. A thin rendering of [[PageState]]: every value shown
  *  comes from the server's state or stream, every action is a [[protocol.ClientCommand]] built by
  *  [[Commands]].
@@ -92,7 +92,7 @@ object Page:
   private val modelChoice: Signal[String] =
     chosenModel.signal.combineWith(signal).map((c, s) => c.getOrElse(s.run.fold("")(_.plantModel)))
 
-  /** Whether the run has no controller: its modes and station mean nothing then (AIACE F_0049). */
+  /** Whether the run has no controller: its modes and station mean nothing then. */
   private val unbound = signal.map(_.run.flatMap(_.controller).isEmpty)
 
   /** Fetches `/api/state` into the page. */
@@ -101,7 +101,7 @@ object Page:
       Try(read[RunState](body)).foreach(r => state.update(_.withRun(r)))
     }.recover { case NonFatal(e) => unanswered(Area.Run, e) }
 
-  /** Shows, in the area that asked, that the server did not answer a request (AIACE F_0145: it was dropped). */
+  /** Shows, in the area that asked, that the server did not answer a request (it was dropped). */
   private def unanswered(area: Area, e: Throwable): Unit =
     state.update(_.copy(error = Some(Notice(area, s"the server did not answer: ${e.getMessage}"))))
 
@@ -117,7 +117,7 @@ object Page:
       case Failure(e)              => unanswered(area, e)
     }
 
-  /** Whether the event stream reaches the server: the browser retries a lost one by itself (AIACE F_0145).
+  /** Whether the event stream reaches the server: the browser retries a lost one by itself.
    *
    *  @param open whether it does
    */
@@ -126,7 +126,7 @@ object Page:
   /** Folds a stream message into the page, as `/api/stream` does. */
   private[ui] def receive(m: StreamMessage): Unit = state.update(_.fold(m))
 
-  /** Posts a command, or shows why it was refused - here or by the server - in the area that sent it (AIACE F_0069). */
+  /** Posts a command, or shows why it was refused - here or by the server - in the area that sent it. */
   private def send(command: Either[String, ClientCommand], area: Area = Area.Run, done: () => Unit = () => ()): Unit = command match
     case Left(reason) => state.update(_.copy(error = Some(Notice(area, reason))))
     case Right(c) =>
@@ -153,8 +153,8 @@ object Page:
       }
     }
 
-  /** Posts a scenario the operator wrote to `/api/scenario`, which checks it against the run and plays it (AIACE F_0152),
-   *  and saves it into the library under its file's name when "save to library" is ticked (AIACE F_0153). */
+  /** Posts a scenario the operator wrote to `/api/scenario`, which checks it against the run and plays it,
+   *  and saves it into the library under its file's name when "save to library" is ticked. */
   private def uploadScenario(chooser: dom.html.Input): Unit =
     Option(chooser.files).filter(_.length > 0).map(_(0)).foreach { file =>
       val url = if saving.now() then s"/api/scenario?save=${js.URIUtils.encodeURIComponent(file.name)}" else "/api/scenario"
@@ -178,7 +178,7 @@ object Page:
     source.onmessage = (e: dom.MessageEvent) =>
       Try(read[StreamMessage](e.data.toString)).foreach(m => inbox.update(_ :+ m))
 
-  /** The page's clock (AIACE Q24, AIACE F_0073): the stream is folded in and the chart redrawn at most this often, not on every
+  /** The page's clock: the stream is folded in and the chart redrawn at most this often, not on every
    *  message - at the stream's 10 Hz, panels and chart kept a browser a third to a half of a core busy. */
   private val TickMillis = 250.0
 
@@ -325,8 +325,8 @@ object Page:
       div(children <-- signal.map(_.run.toVector.flatMap(_.pvs)).split(_.name)((_, d, _) => pvRow(d))),
       diagram)
 
-  /** The plant model's P&ID (AIACE F_0035): an SVG drawing inlined and filled from every cycle, any other picture shown as
-   *  it is; nothing before the first state or for a plant model without a diagram (AIACE F_0227).
+  /** The plant model's P&ID: an SVG drawing inlined and filled from every cycle, any other picture shown as
+   *  it is; nothing before the first state or for a plant model without a diagram.
    */
   private def diagram: HtmlElement =
     div(child.maybe <-- signal.map(_.run.flatMap(_.diagram)).distinct.map(_.map(drawing)))
@@ -338,7 +338,7 @@ object Page:
         signal.combineWith(bound.signal) --> ((s, b) => b.foreach(Diagram.fill(_, s))))
     else img(cls := "pid", src := "/api/diagram", alt := "P&ID")
 
-  /** Fetches the SVG drawing into `box`, sanitised (AIACE F_0230), binds it once and fills it from the page's state. */
+  /** Fetches the SVG drawing into `box`, sanitised, binds it once and fills it from the page's state. */
   private def load(box: dom.Element, bound: Var[Option[Diagram.Binding]]): Unit =
     def failed(why: String): Unit = state.update(_.copy(error = Some(Notice(Area.Plant, s"the P&ID could not be loaded: $why"))))
     answered(Area.Plant, http.get("/api/diagram")) { (status, body) =>
@@ -352,16 +352,15 @@ object Page:
       else failed(Commands.reason(body))
     }
 
-  /** The setpoints typed and not yet applied, by CV (AIACE F_0150). */
+  /** The setpoints typed and not yet applied, by CV. */
   private val edits = Var(Map.empty[String, String])
 
   /** Sends every edited setpoint as one command, and clears the fields once the server took it. */
   private def applySetpoints(): Unit =
     run.foreach(r => send(Commands.setpoints(r, edits.now()), Area.Controller, () => edits.set(Map.empty)))
 
-  /** A CV beside its setpoint (AIACE F_0150): its value, the setpoint in force, the error or the margin to its limit -
-   *  flagged when passed - and the field to edit it; a `within` CV shows its band and has a field per limit
-   *  (AIACE F_0162). */
+  /** A CV beside its setpoint: its value, the setpoint in force, the error or the margin to its limit -
+   *  flagged when passed - and the field to edit it; a `within` CV shows its band and has a field per limit. */
   private def setpointRow(cv: CvDescriptor): HtmlElement =
     val reading = signal.map(_.reading(cv.name))
     val band    = cv.kind == CvKind.Within
@@ -433,9 +432,9 @@ object Page:
     case ParameterValue.Choice(c)  => c
   }
 
-  /** One parameter on the grid of the drawer (AIACE F_0071): name, value, field and unit aligned in columns, the
+  /** One parameter on the grid of the drawer: name, value, field and unit aligned in columns, the
    *  description last and as the name's tooltip - between them, its varying length pushed the values out of line. A
-   *  choice is picked from its options, not typed (AIACE F_0078: the priority's orders). */
+   *  choice is picked from its options, not typed (the priority's orders). */
   private def parameterRow(spec: ParameterSpec, current: Signal[Option[ParameterValue]], set: String => Unit): HtmlElement =
     val field = spec.kind match
       case ParameterKind.Choice(options) =>
@@ -449,10 +448,10 @@ object Page:
       span(cls := "unit", spec.unit),
       span(cls := "description", spec.description))
 
-  /** Whether the Reset dialog is open (AIACE F_0151). */
+  /** Whether the Reset dialog is open. */
   private val resetting = Var(false)
 
-  /** What Reset keeps of the run it replaces: all of it until unticked, remembered between Resets (AIACE F_0151). */
+  /** What Reset keeps of the run it replaces: all of it until unticked, remembered between Resets. */
   private val keeping = Var(Keep.values.toSet)
 
   private def keepLabel(k: Keep): String = k match
@@ -462,7 +461,7 @@ object Page:
     case Keep.PlantParameters      => "plant model parameters"
     case Keep.Model                => "identified model (same controller and Ts)"
 
-  /** Reset's dialog (AIACE F_0151): export the run first if wanted, choose what the new run keeps, then Reset or Cancel. */
+  /** Reset's dialog: export the run first if wanted, choose what the new run keeps, then Reset or Cancel. */
   private def resetDialog: HtmlElement =
     div(cls := "dialog", display <-- resetting.signal.map(if _ then "" else "none"),
       h3("Reset"),
@@ -508,7 +507,7 @@ object Page:
   /** The comparison drawn last, as the render tests read it. */
   private val compared = Var(Option.empty[Figure])
 
-  /** The comparison drawn last, if any (AIACE F_0034). */
+  /** The comparison drawn last, if any. */
   private[ui] def comparison: Option[Figure] = compared.now()
 
   private def refusedIn(area: Area, reason: String): Unit = state.update(_.copy(error = Some(Notice(area, reason))))
@@ -564,7 +563,7 @@ object Page:
       children <-- recorded.signal.map(_.map(r =>
         option(value := r.id.toString, Compare.label(r), selected <-- comparing.signal.map(get(_) == r.id.toString)))))
 
-  /** Two recorded runs on one chart (AIACE F_0034): listed from the database, aligned on each run's first cycle. */
+  /** Two recorded runs on one chart: listed from the database, aligned on each run's first cycle. */
   private def compareDrawer: HtmlElement =
     val noDatabase = signal.map(_.run.forall(_.database.isEmpty))
     div(cls := "drawer",
@@ -596,8 +595,7 @@ object Page:
   def app: HtmlElement =
     div(cls := "aiace", topBar, div(cls := "body", plantPanel, centre, controllerPanel), drawer, compareDrawer, resetDialog)
 
-  /** Renders the page into `root`, fetches the state, follows the stream and redraws the chart on a clock
-   *  (AIACE F_0073).
+  /** Renders the page into `root`, fetches the state, follows the stream and redraws the chart on a clock.
    *
    *  @param root the page's container
    */

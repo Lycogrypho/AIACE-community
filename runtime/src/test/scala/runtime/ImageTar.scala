@@ -6,7 +6,7 @@ import java.nio.file.{Files, Path}
 import java.util.zip.GZIPInputStream
 import scala.util.Using
 
-/** A container image as the tar Jib writes for this machine (AIACE F_0177): its manifest, its configuration, its layers.
+/** A container image as the tar Jib writes for this machine: its manifest, its configuration, its layers.
  *
  *  Published in aiace-runtime's tests JAR (classifier `tests`): its public signatures stay within a major version.
  *

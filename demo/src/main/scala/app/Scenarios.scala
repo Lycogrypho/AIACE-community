@@ -5,9 +5,9 @@ import contract.*
 import plantmodel.PlantModelRegistry
 import simulation.{Scenario, ScenarioFailure, Simulation}
 
-/** The scenarios shipped with AIACE (AIACE Q21), as classpath resources `scenario/<id>.json`, written for `uf-test` and
+/** The scenarios shipped with AIACE, as classpath resources `scenario/<id>.json`, written for `uf-test` and
  *  its controllers - they name the CVs both kinds share. `checkDefinitions` holds this list to the files shipped, and
- *  loads each against `uf-test` with every kind (AIACE F_0111).
+ *  loads each against `uf-test` with every kind.
  */
 object Scenarios:
 
@@ -29,7 +29,7 @@ object Scenarios:
     Scenario.Context(sim.kind, sim.controller.toVector.flatMap(_.cvs), sim.controllerSchema)
 
   /** The contexts the shipped scenarios must load against: `uf-test` with each controller kind, by its id, or why one
-   *  cannot be built (AIACE F_0111). */
+   *  cannot be built. */
   def shippedContexts: Either[String, Vector[(String, Scenario.Context)]] =
     PlantModelRegistry.installed.load("uf-test").left.map(_.mkString("; ")).flatMap { kind =>
       Controllers.kinds.toVector.sortBy(_._1).foldLeft(Right(Vector.empty): Either[String, Vector[(String, Scenario.Context)]]) {

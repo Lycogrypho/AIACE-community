@@ -1,9 +1,9 @@
 package it.grypho.scala.aiace
 package contract
 
-/** A kind of controller (AIACE Q8): what it needs, and how to make one.
+/** A kind of controller: what it needs, and how to make one.
  *
- *  A kind binds to a plant model through its descriptors only, never its equations (AIACE O4), and refuses a
+ *  A kind binds to a plant model through its descriptors only, never its equations, and refuses a
  *  plant model it cannot drive rather than controlling it badly.
  */
 trait ControllerKind:
@@ -18,10 +18,10 @@ trait ControllerKind:
   def parameters: ParameterSchema
 
   /** The kind's version, as a configuration names it (`kindVersion`): raised when its parameters change
-   *  incompatibly (AIACE F_0165). */
+   *  incompatibly. */
   def version: Int = 1
 
-  /** The CV roles it accepts (AIACE F_0165): every one unless the kind says otherwise. */
+  /** The CV roles it accepts: every one unless the kind says otherwise. */
   def cvKinds: Vector[CvKind] = CvKind.values.toVector
 
   /** A controller for a plant model with these variables.
@@ -34,7 +34,7 @@ trait ControllerKind:
   def bind(mvs: Vector[VariableDescriptor], pvs: Vector[VariableDescriptor],
            config: ParameterValues): Either[BindFailure, Controller]
 
-  /** A controller from a snapshot taken by this kind (AIACE Q23).
+  /** A controller from a snapshot taken by this kind.
    *
    *  @param snapshot what [[Controller.snapshot]] returned; its format is the kind's own
    *  @param mvs      the MVs, as for `bind`
@@ -66,12 +66,12 @@ trait Controller:
   /** Everything `step` needs next time - model, tuning, history - in the kind's own versioned format. */
   def snapshot: ujson.Value
 
-  /** Whether it holds a model of the process: a scenario's `unless: model` events are skipped then (AIACE F_0152). A
+  /** Whether it holds a model of the process: a scenario's `unless: model` events are skipped then. A
    *  controller that learns no model never has one. */
   def hasModel: Boolean = false
 
   /** Whether a whole set of parameter values is one this controller can run with - its constraints across
-   *  parameters, beyond each value's own range, which the schema checks (AIACE F_0052). The loop refuses a command that
+   *  parameters, beyond each value's own range, which the schema checks. The loop refuses a command that
    *  would leave the set invalid.
    *
    *  @param values the full set, as it would be after the command
@@ -79,7 +79,7 @@ trait Controller:
    */
   def check(values: ParameterValues): Either[Vector[ParameterFailure], Unit] = Right(())
 
-  /** The same controller under new ranges (AIACE F_0164): the PLC may change an output's or a CV's range while it runs. The
+  /** The same controller under new ranges: the PLC may change an output's or a CV's range while it runs. The
    *  model is kept, what derives from the ranges is rebuilt, and the model's quality is re-expressed in the new ranges.
    *  A kind that cannot refuses.
    *
@@ -96,23 +96,23 @@ trait Controller:
  *  @param pv         the PVs as transmitted (noise included)
  *  @param sp         the setpoints and limits
  *  @param applied    the MVs the plant model actually received - the operator's in Manual - so the
- *                    controller's previous move is always the real one: bumpless by construction (AIACE Q12)
+ *                    controller's previous move is always the real one: bumpless by construction
  *  @param station    Auto or Manual
  *  @param mode       the mode asked for
  *  @param parameters the controller's parameters, live: they may change between cycles
- *  @param results    the jobs finished since the last cycle, those of earlier outputs (AIACE F_0161)
+ *  @param results    the jobs finished since the last cycle, those of earlier outputs
  *  @param adaptation whether the controller may change its model or tuning by itself - Hybrid's updates, a
- *                    self-started autotuning - in any mode (AIACE F_0163); asked-for work and Learn run regardless
- *  @param excitation whether the controller may excite the MVs - Learn's and re-learning's experiments, a dither
- *                    (AIACE F_0163); without it they wait
- *  @param manual     the MVs the operator holds while the station is Auto (AIACE F_0032): the loop applies the operator's
+ *                    self-started autotuning - in any mode; asked-for work and Learn run regardless
+ *  @param excitation whether the controller may excite the MVs - Learn's and re-learning's experiments, a dither;
+ *                    without it they wait
+ *  @param manual     the MVs the operator holds while the station is Auto: the loop applies the operator's
  *                    value for them, so the controller treats each as a measured input it cannot move; in Manual
  *                    every MV is the operator's whatever this says
  */
 final case class StepInput(cycle: Long, pv: Values, sp: Values, applied: Values, station: Station, mode: Mode,
                            parameters: ParameterValues, results: Vector[JobResult] = Vector.empty,
                            adaptation: Boolean = true, excitation: Boolean = true, manual: Set[String] = Set.empty):
-  /** Whether an MV is the operator's this cycle: every MV in Manual, those in `manual` in Auto (AIACE F_0032).
+  /** Whether an MV is the operator's this cycle: every MV in Manual, those in `manual` in Auto.
    *
    *  @param mv the MV's name
    */
@@ -124,7 +124,7 @@ final case class StepInput(cycle: Long, pv: Values, sp: Values, applied: Values,
    */
   def heldInAuto(mvs: Vector[String]): Vector[String] = if station == Station.Auto then mvs.filter(manual.contains) else Vector.empty
 
-/** What a supervisory controller sends to the controller it drives (AIACE Q11.6): nothing builds one yet;
+/** What a supervisory controller sends to the controller it drives: nothing builds one yet;
  *  the field exists so that the first supervisor needs no contract change.
  *
  *  @param sp         setpoints for the child
@@ -138,12 +138,12 @@ final case class ChildCommand(sp: Values, parameters: ParameterValues)
  *  @param status what it is doing, for the UI
  *  @param events what happened this cycle: fallbacks, model updates, refusals
  *  @param child  commands for a driven controller, if it supervises one
- *  @param jobs   heavy work for the runtime to run off the cycle; their results come back in a later input (AIACE F_0161)
+ *  @param jobs   heavy work for the runtime to run off the cycle; their results come back in a later input
  */
 final case class StepOutput(mv: Values, status: ControllerStatus, events: Vector[Event], child: Option[ChildCommand],
                             jobs: Vector[Job] = Vector.empty)
 
-/** Heavy work a step hands back instead of doing it inside the cycle (AIACE F_0161, AIACE DesignNotes 13.5): an identification, a
+/** Heavy work a step hands back instead of doing it inside the cycle: an identification, a
  *  fit, an autotuning. A pure function of data the controller captured when it made the job, so it can run on any
  *  thread while the controller keeps stepping; the controller stays an immutable value.
  */
@@ -177,7 +177,7 @@ trait JobOutcome
  */
 final case class JobResult(id: Long, outcome: Either[String, JobOutcome])
 
-/** The lanes of the runtime's queue (AIACE decision E3): fits first; autotuning, minutes long, one at a time. */
+/** The lanes of the runtime's queue: fits first; autotuning, minutes long, one at a time. */
 enum JobLane:
   /** Identifications and fits: seconds, run first. */
   case Fit
@@ -193,7 +193,7 @@ enum BindFailure:
   /** Anything else the kind cannot handle, said in one line. */
   case Unsupported(detail: String)
 
-/** Why a snapshot was refused (AIACE Q23). */
+/** Why a snapshot was refused. */
 enum RestoreFailure:
   /** The snapshot's format is not one this version reads. */
   case UnknownFormat(found: String)

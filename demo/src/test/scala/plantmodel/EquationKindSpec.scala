@@ -5,7 +5,7 @@ import org.scalatest.flatspec.AnyFlatSpec
 
 import LoadFailure.*
 
-/** The loader's refusals (AIACE DesignNotes Q20): a document is refused as a whole, with every fault named. */
+/** The loader's refusals: a document is refused as a whole, with every fault named. */
 class EquationKindSpec extends AnyFlatSpec:
 
   private val text = PlantModels.text("uf-test").fold(f => fail(f.mkString), identity)

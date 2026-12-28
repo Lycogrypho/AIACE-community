@@ -8,8 +8,8 @@ import org.scalatest.flatspec.AnyFlatSpec
 import plantmodel.PlantModels
 import simulation.{Command, Cycle, Export, Fixtures, ParameterTarget, Settings, Simulation}
 
-/** The multivariable PID on `uf-test` (AIACE F_0111): driven on the plant model itself, as a user would - tests may, the
- *  import seam guards main code only (AIACE Q33). */
+/** The multivariable PID on `uf-test`: driven on the plant model itself, as a user would - tests may, the
+ *  import seam guards main code only. */
 class PidSpec extends AnyFlatSpec:
 
   private val config = app.Controllers.ufTestPid
@@ -244,7 +244,7 @@ class PidSpec extends AnyFlatSpec:
 
   /** Learn by `method` for `cycles` cycles, with the parameters given, on a membrane that does not foul: on FT2 by FCV2
    *  the relay's swing barely clears its band and a drift leaves it on one side, and the closed-loop experiment's
-   *  setpoint bump falls out of FCV2's reach (AIACE F_0215). */
+   *  setpoint bump falls out of FCV2's reach. */
   private def learnFrozen(method: LearnMethod, cycles: Int, extra: (String, ParameterValue)*): (Simulation, Vector[Cycle]) =
     val chosen = run(bound(), (parameter("learn_method", ParameterValue.Choice(method.label)) +: extra.map((n, v) => parameter(n, v)) :+
                      Command.SetParameter(ParameterTarget.Plant, "accel", ParameterValue.Real(0.0)))*)
@@ -270,9 +270,10 @@ class PidSpec extends AnyFlatSpec:
   }
 
   /** After 30 cycles at the learning point, Control at the setpoints the point then holds (the membrane fouls during a
-   *  long Learn: FT2 lower), then FT2 stepped down by 0.01 (FCV2 at 85 % has little room up): whether it is tracked on the ultimate points under `rule`, PI
-   *  part only, and the cycles. FCV2 alone moves FT2 - without steady gains the pump's valve-position loop is idle;
-   *  with derivative action the loops limit-cycle at the valves' rate (measured). */
+   *  long Learn: FT2 lower), then FT2 stepped down by 0.01 (FCV2 at 85 % has little room up): whether it is tracked on
+   *  the ultimate points under `rule`, PI part only, and the cycles. FCV2 alone moves FT2 - without steady gains the
+   *  pump's valve-position loop is idle; with derivative action the loops limit-cycle at the valves' rate
+   *  (measured). */
   private def tracksOnUltimates(learnt: Simulation, rule: Rule): (Boolean, Vector[Cycle]) =
     val (s, rest)  = Fixtures.runCycles(learnt, 30)
     val (ft2, ft1) = (cv(rest.last, "FT2"), cv(rest.last, "FT1"))

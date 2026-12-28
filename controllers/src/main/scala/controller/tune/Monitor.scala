@@ -4,7 +4,7 @@ package tune
 
 import contract.*
 
-/** The performance monitor's window and margin, one pair per kind (AIACE F_0180, AIACE DesignNotes 13.5 E8).
+/** The performance monitor's window and margin, one pair per kind.
  *
  *  @param window the cycles scored together
  *  @param margin how much worse than promised a window may score before it is degraded: 0.5 is 50 % worse
@@ -48,7 +48,7 @@ enum Verdict:
    */
   case Excused(reason: String)
 
-/** The performance monitor (AIACE F_0180): over windows of [[MonitorSettings.window]] cycles, the loop's achieved score -
+/** The performance monitor: over windows of [[MonitorSettings.window]] cycles, the loop's achieved score -
  *  the kind's own, with autotuning's weights - against the score the tuning in force promised on autotuning's test
  *  case. A window ends with a verdict and the next starts empty; without a promise, or once the model it was made on is
  *  replaced, there is none. Immutable: [[observe]] returns the next monitor.
@@ -105,14 +105,14 @@ object Monitor:
   /** How near a bound, a fraction of the range, an MV is saturated or a limit active. */
   val Near = 0.005
 
-  /** The margin of every kind shipped (decision 2 of AIACE F_0180): a window 50 % worse than promised is degraded. */
+  /** The margin of every kind shipped: a window 50 % worse than promised is degraded. */
   val Margin = 0.5
 
-  /** The window in prediction horizons, for a kind that has one (decision 2 of AIACE F_0180: the last 10 x Np cycles). */
+  /** The window in prediction horizons, for a kind that has one (the last 10 times its horizon, in cycles). */
   val Horizons = 10
 
   /** A cycle's sample, or the first value it lacks: every CV's, every MV's and every setpoint's, finite - a
-   *  reference the cycle does not give, or gives not finite, takes the configuration's default, if finite (AIACE F_0225). A
+   *  reference the cycle does not give, or gives not finite, takes the configuration's default, if finite. A
    *  limit without either is no limit - infinite, on its side; a setpoint without either is lacking.
    *
    *  @param cvs      the CVs
@@ -137,8 +137,8 @@ object Monitor:
       .toLeft(MonitorSample(y.flatMap(_._2), u.flatMap(_._2), s.flatMap(_._2)))
 
   /** Why a cycle is no tuning's fault, if it is not: an MV saturated - at a range bound while a setpoint CV is off its
-   *  setpoint by more than [[Score.SettleBand]]: an MV parked at a bound while the CVs are held is no saturation -, or a
-   *  limit CV at or past its limit.
+   *  setpoint by more than [[Score.SettleBand]]: an MV parked at a bound while the CVs are held is no saturation -, or
+   *  a limit CV at or past its limit.
    *
    *  @param s   the cycle
    *  @param cvs the CVs

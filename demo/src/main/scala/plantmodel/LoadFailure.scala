@@ -3,7 +3,7 @@ package plantmodel
 
 import contract.{DescriptorFailure, ParameterFailure}
 
-/** Why an equation-defined plant model document was refused (AIACE DesignNotes Q20). The loader reports every
+/** Why an equation-defined plant model document was refused. The loader reports every
  *  one it finds, not the first; `where` names the section and entry, e.g. `algebra Q_f`.
  */
 enum LoadFailure:
@@ -37,7 +37,7 @@ enum LoadFailure:
   case PresetOutOfRange(phase: String, name: String, value: Double)
   /** An integration method or sub-step count this version does not run. */
   case Integration(detail: String)
-  /** The unknowns have no certified root at the initial state (AIACE F_0037). */
+  /** The unknowns have no certified root at the initial state. */
   case Unsolved(detail: String)
   /** A section that must not be empty (MVs, PVs). */
   case Empty(section: String)

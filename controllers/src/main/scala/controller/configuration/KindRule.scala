@@ -2,7 +2,7 @@ package it.grypho.scala.aiace
 package controller
 package configuration
 
-/** How a [[KindRule.Requires]] finds the parameter it needs (AIACE F_0234). */
+/** How a [[KindRule.Requires]] finds the parameter it needs. */
 enum Matching:
   /** The same member's: `position_target_<mv>` beside `position_<mv>`. */
   case SameMember
@@ -15,7 +15,7 @@ enum Matching:
     case SameMember    => "sameMember"
     case ValueIsOutput => "valueIsOutput"
 
-/** A structural rule of a kind's configuration parameters (AIACE F_0234, contract 2.4): what the application refuses beyond each
+/** A structural rule of a kind's configuration parameters: what the application refuses beyond each
  *  parameter's own type, stated in `kinds.json` so that SIGMA refuses it first. A closed vocabulary - a new type is a
  *  contract minor issue. Each message is the application's own refusal text on the placeholders: `<cv>` and `<mv>` the
  *  member's alias, `<value>` the output the rule's parameter names. Each kind's are its provider's

@@ -10,7 +10,7 @@ import java.sql.{Connection, Statement}
 import java.time.Instant
 import scala.util.{Try, Using}
 
-/** The database engines a user chooses between at start-up (AIACE Q22): both embedded, one file each. */
+/** The database engines a user chooses between at start-up: both embedded, one file each. */
 enum Engine:
   /** SQLite through `org.xerial:sqlite-jdbc`: one file any SQLite tool opens. */
   case Sqlite
@@ -25,9 +25,9 @@ enum StoreFailure:
   case Sql(detail: String)
   /** No run of that id. */
   case NoRun(id: Long)
-  /** The database fell behind the run: cycles dropped, or the last writes unfinished at the stop (AIACE F_0140). */
+  /** The database fell behind the run: cycles dropped, or the last writes unfinished at the stop. */
   case Behind(detail: String)
-  /** Columns a run does not record (AIACE F_0034). */
+  /** Columns a run does not record. */
   case NoColumn(names: Vector[String])
 
 /** What the `run` row records of a run.
@@ -40,7 +40,7 @@ enum StoreFailure:
  */
 final case class RunMeta(plantModelId: String, controllerId: Option[String], parametersJson: String, seed: Long, ts: Double)
 
-/** A recorded variable, so the tables need nothing else to be read (AIACE O14).
+/** A recorded variable, so the tables need nothing else to be read.
  *
  *  @param name  its name
  *  @param kind  MV, PV or SP
@@ -56,12 +56,12 @@ final case class VariableRow(name: String, kind: String, unit: String, range: Va
  *  @param plantModelId its plant model
  *  @param controllerId the controller kind's id, if one was bound
  *  @param cycles       the cycles it recorded, from its first to its last
- *  @param scenario     the first scenario it played, if any (AIACE F_0034)
+ *  @param scenario     the first scenario it played, if any
  */
 final case class RunSummary(id: Long, startedAt: String, plantModelId: String, controllerId: Option[String] = None,
                             cycles: Long = 0, scenario: Option[String] = None)
 
-/** Chosen variables of a recorded run, by cycle, one cycle in `every` kept (AIACE F_0034).
+/** Chosen variables of a recorded run, by cycle, one cycle in `every` kept.
  *
  *  @param run     the run
  *  @param every   one cycle kept in so many
@@ -72,7 +72,7 @@ final case class RunSummary(id: Long, startedAt: String, plantModelId: String, c
 final case class Series(run: Long, every: Long, columns: Vector[(String, VariableRow)], cycles: Vector[Long],
                         values: Vector[Vector[Option[Double]]])
 
-/** Where runs are recorded (AIACE DesignNotes Q22, AIACE Q39): plain tables any SQL tool reads, the same on both engines.
+/** Where runs are recorded: plain tables any SQL tool reads, the same on both engines.
  *  Every method answers a failure as a value. Safe to call from several threads.
  */
 trait RunStore:
@@ -127,7 +127,7 @@ trait RunStore:
   def runs: Either[StoreFailure, Vector[RunSummary]]
 
   /** Chosen variables of a run, read from the result set one cycle at a time, one cycle kept in as many as hold
-   *  the run within `points` (AIACE F_0034).
+   *  the run within `points`.
    *
    *  @param run     the run
    *  @param columns the columns, named as the CSV's headers (`RunStore.column`)
@@ -151,7 +151,7 @@ trait RunStore:
 object RunStore:
 
   /** A variable's column in the CSV and in a series: its name, `<cv>_sp` for a setpoint, so a CV's setpoint and its
-   *  PV of the same name stay apart (AIACE F_0066).
+   *  PV of the same name stay apart.
    *
    *  @param name its name
    *  @param kind MV, PV or SP
@@ -167,7 +167,7 @@ object RunStore:
     case Engine.Sqlite => s"jdbc:sqlite:${path.toAbsolutePath}"
     case Engine.H2     => s"jdbc:h2:file:${path.toAbsolutePath.toString.replace('\\', '/')}"
 
-  /** An engine's JDBC driver: given to every connection, never looked up through `DriverManager` (AIACE F_0170).
+  /** An engine's JDBC driver: given to every connection, never looked up through `DriverManager`.
    *
    *  @param engine the engine
    */
@@ -187,7 +187,7 @@ object RunStore:
       .map(c => JdbcStore(c, s"$engine $path"))
       .left.map(e => StoreFailure.Open(s"$engine at $path: $e"))
 
-/** The schema, the same on both engines but for the id column (AIACE DesignNotes Q39). */
+/** The schema, the same on both engines but for the id column. */
 private object Schema:
 
   // BIGINT, DOUBLE PRECISION and VARCHAR rather than AIACE Q22's INTEGER, REAL and TEXT: in H2 REAL is single
@@ -211,7 +211,7 @@ private object Schema:
       "CREATE INDEX IF NOT EXISTS sample_by_cycle ON sample (run_id, cycle)",
       "CREATE INDEX IF NOT EXISTS sample_by_name ON sample (run_id, name)")
 
-  /** A database written before `sample.kind` (AIACE F_0066) gains the column, and its rows their kinds: a setpoint row is
+  /** A database written before `sample.kind` gains the column, and its rows their kinds: a setpoint row is
    *  the one without a transmitted value among those named like an SP of its run (MVs and PVs always have one), and
    *  every other row takes the kind of the MV or PV of its name - unique among MVs and PVs. Nothing for a database
    *  that has the column. The column is added last, so it stands where a new database has it.
@@ -382,7 +382,7 @@ private final class JdbcStore(c: Connection, val describe: String) extends RunSt
     yield series
 
   /** A series' cycles, ordered by cycle, folded one cycle at a time: the result set never whole in memory, only the
-   *  kept cycles (AIACE F_0100).
+   *  kept cycles.
    */
   private def kept(run: Long, chosen: Vector[(String, VariableRow)], first: Long, every: Long): Series =
     val keys    = chosen.map((_, v) => (v.name, v.kind))

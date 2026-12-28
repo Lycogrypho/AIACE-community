@@ -5,18 +5,12 @@ package configuration
 import contract.*
 import expression.Expressions
 
-/** The configuration file's format (AIACE DesignNotes 13.11): the `CM_AC` contract's version, the alias rule and the roles.
+/** The configuration file's format: the `CM_AC` contract's version, the alias rule and the roles.
  *  One definition, which the contract's released files state.
  */
 object FileFormat:
 
-  /** The contract's version, `MAJOR.MINOR`. 2.4 (AIACE F_0234): `kinds.json` states each kind's structural rules - no key
-   *  of the file changed; 2.3 (AIACE F_0208): `event.code` 20, performance degraded - no key of the file
-   *  changed; 2.2 (AIACE F_0169): a Modbus PLC entry's `unitId` and `wordOrder`, an
-   *  OPC UA entry's `security.user`; 2.1: the contract spells an address - a NodeId's text without the
-   *  namespace index, or a Modbus `<register>:<address>`; 2.0 (AIACE F_0193): a range is addressed as two values, `<path>.lo`
-   *  and `<path>.hi`, and a rate of 0 means none - a key replaced, so a major; 1.1 added an entry's `hypothesisNames`
-   *  (AIACE F_0173). */
+  /** The version of the contract read here, `MAJOR.MINOR`: a minor adds to the format, a major changes what it had. */
   val Version: String = "2.4"
 
   /** The major a file must carry to be read: a minor only adds. */

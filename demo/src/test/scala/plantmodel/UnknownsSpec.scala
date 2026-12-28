@@ -6,7 +6,7 @@ import org.scalatest.flatspec.AnyFlatSpec
 
 import LoadFailure.*
 
-/** A plant model's algebraic unknowns (AIACE F_0037): solved each evaluation with Leonardo's `nsolve`, warm-started. */
+/** A plant model's algebraic unknowns: solved each evaluation with Leonardo's `nsolve`, warm-started. */
 class UnknownsSpec extends AnyFlatSpec:
 
   // p is the positive root of p^2 = u; x follows p with a time constant of 1 s; q splits u with p's half (q = u - p).

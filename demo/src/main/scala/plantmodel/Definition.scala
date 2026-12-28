@@ -27,9 +27,9 @@ final case class ParameterDef(name: String, unit: String = "", default: Double, 
  *  @param unit    its unit
  *  @param range   `[lo, hi]`
  *  @param initial its value at the start of a run
- *  @param rate    its rate limit in units per second, applied by the simulation (AIACE Q20)
- *  @param deadBand  its dead-band in units, given to the controller (AIACE F_0164); 0 for none
- *  @param learnBand `[lo, hi]`, where Learn may move it (AIACE F_0164); its range when absent
+ *  @param rate    its rate limit in units per second, applied by the simulation
+ *  @param deadBand  its dead-band in units, given to the controller; 0 for none
+ *  @param learnBand `[lo, hi]`, where Learn may move it; its range when absent
  */
 @allowUnknownKeys(false)
 final case class MvDef(name: String, unit: String = "", range: (Double, Double), initial: Double, rate: Double,
@@ -46,7 +46,7 @@ final case class MvDef(name: String, unit: String = "", range: (Double, Double),
 @allowUnknownKeys(false)
 final case class StateDef(name: String, unit: String = "", initial: Double, derivative: String) derives ReadWriter
 
-/** An algebraic unknown, solved at every evaluation so that its residual is zero (AIACE F_0037): a quantity the
+/** An algebraic unknown, solved at every evaluation so that its residual is zero: a quantity the
  *  equations fix implicitly, such as a node's pressure where the flows in and out balance.
  *
  *  @param name     its name in the equations
@@ -94,7 +94,7 @@ final case class EffectDef(parameter: String, value: Double) derives ReadWriter
 final case class AlarmDef(name: String, condition: String, latch: Boolean = true, effects: Vector[EffectDef] = Vector.empty)
   derives ReadWriter
 
-/** A phase of operation, moved through by the user (AIACE O37).
+/** A phase of operation, moved through by the user.
  *
  *  @param name       its name
  *  @param mv         the MVs it presets on entry
@@ -107,7 +107,7 @@ final case class PhaseDef(name: String, mv: Map[String, Double] = Map.empty, con
  *
  *  @param method   `RK4`, the one method this version runs
  *  @param substeps steps per cycle, at least
- *  @param maxStep  the longest step, in seconds, if any (F_0019): a longer cycle takes more steps, as RK4 holds stable
+ *  @param maxStep  the longest step, in seconds, if any: a longer cycle takes more steps, as RK4 holds stable
  *                  only while a step is within about 2.8 times the fastest time constant
  */
 @allowUnknownKeys(false)
@@ -118,7 +118,7 @@ final case class IntegrationDef(method: String, substeps: Int, maxStep: Option[D
  *  @param format      the document format, 1
  *  @param id          a stable identifier, e.g. `uf-test`
  *  @param name        the name shown in the UI
- *  @param diagram     the P&ID image shipped beside the document (AIACE Q26), if any
+ *  @param diagram     the P&ID image shipped beside the document, if any
  *  @param parameters  the parameters
  *  @param mvs         the manipulated variables
  *  @param states      the states

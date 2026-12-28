@@ -4,7 +4,7 @@ package plantmodel
 import contract.*
 import org.scalatest.flatspec.AnyFlatSpec
 
-/** `uf-test` against the hand checks of AIACE DesignNotes Q15, recomputed exactly (the regularised square roots
+/** `uf-test` against hand checks, recomputed exactly (the regularised square roots
  *  and the channel drop included), with fouling frozen (`accel` 0) so each check is one operating point.
  */
 class UfTestSpec extends AnyFlatSpec:

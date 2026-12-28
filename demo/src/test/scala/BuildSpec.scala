@@ -4,7 +4,7 @@ import org.scalatest.flatspec.AnyFlatSpec
 
 import java.io.DataInputStream
 
-/** What the build promises (AIACE F_0016): class files for the JDK floor of AIACE O45. */
+/** What the build promises: class files for the JDK floor, Java 25. */
 class BuildSpec extends AnyFlatSpec:
 
   "A server class file" should "target the JDK floor, Java 25 (class-file major 69)" in {

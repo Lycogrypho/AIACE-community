@@ -4,7 +4,7 @@ package plantmodel
 import java.util.ServiceLoader
 import scala.jdk.CollectionConverters.*
 
-/** A source of plant models (AIACE F_0201): the ids it offers, each kind loaded and checked, and the
+/** A source of plant models: the ids it offers, each kind loaded and checked, and the
  *  diagram a kind names. One class with no parameters per source, listed in `META-INF/services` and gathered by
  *  [[PlantModelRegistry]]; the built-in plant models are one ([[BuiltInPlantModels]]), so a plant model can come from a
  *  plug-in without the demo naming it.

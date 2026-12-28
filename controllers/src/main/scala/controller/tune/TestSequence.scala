@@ -4,7 +4,7 @@ package tune
 
 import contract.*
 
-/** Autotuning's test case at the edge (AIACE F_0172, AIACE DesignNotes 13.5 D8): made per controller from the setpoints and limits
+/** Autotuning's test case at the edge: made per controller from the setpoints and limits
  *  in force, where the demonstration plays its shipped `tuning-test`. Autotuning moves nothing on the plant: the test
  *  case drives the closed loop on the identified model.
  */

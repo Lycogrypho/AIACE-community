@@ -6,7 +6,7 @@ import runtime.{ImageTar, TarEntry}
 
 import java.nio.file.{Files, Path, Paths}
 
-/** The demonstration's container image (AIACE F_0177), as the tar `sbt demoImage` writes for this machine. Cancelled unless
+/** The demonstration's container image, as the tar `sbt demoImage` writes for this machine. Cancelled unless
  *  the tar is there and newer than the code under test: the image is a distribution step, not part of every test run.
  */
 class ContainerImageSpec extends AnyFlatSpec:

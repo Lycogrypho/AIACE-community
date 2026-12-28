@@ -15,13 +15,13 @@ import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.{ConcurrentLinkedQueue, Executors}
 import scala.util.{Failure, Success, Try}
 
-/** The one run a single-user server holds (AIACE O1): its [[simulation.Runner]], and what the runner reported
- *  since the stream last asked (AIACE DesignNotes Q37). A reset replaces the run. Made by [[Session.open]].
+/** The one run a single-user server holds: its [[simulation.Runner]], and what the runner reported
+ *  since the stream last asked. A reset replaces the run. Made by [[Session.open]].
  *
  *  @param clock the runs' clock
- *  @param store   the database runs are recorded into, if the server has one (AIACE F_0024)
- *  @param library the operator's scenario library, if the server has one (AIACE F_0153)
- *  @param plantModels the plant models a run may use (AIACE F_0201)
+ *  @param store   the database runs are recorded into, if the server has one
+ *  @param library the operator's scenario library, if the server has one
+ *  @param plantModels the plant models a run may use
  */
 final class Session private (clock: Clock, store: Option[RunStore], library: Option[app.ScenarioLibrary],
                              plantModels: PlantModelRegistry):
@@ -72,7 +72,7 @@ final class Session private (clock: Clock, store: Option[RunStore], library: Opt
 
   private def note(e: Event): Unit = listener.event(e)
 
-  /** Records the model a cycle's controller identified, swapped in or updated (AIACE Q39, AIACE F_0103), from its snapshot - the
+  /** Records the model a cycle's controller identified, swapped in or updated, from its snapshot - the
    *  kind's own format, as an export carries it: its `model`, and its `quality` if it has one. Read on the run's
    *  thread, so the controller is the one that cycle left. */
   private def recordModel(c: Cycle): Unit =
@@ -88,8 +88,7 @@ final class Session private (clock: Clock, store: Option[RunStore], library: Opt
       do rec.model(c.cycle, id, model, snap.get("quality").flatMap(_.numOpt))
 
   /** Autotunes when the cycle's controller identified a model in Learn, or swapped one in Hybrid, as its
-   *  parameters ask (AIACE Q18: after Learn on, after a swap off), and only while adaptation is allowed (AIACE F_0172,
-   *  AIACE decision E5). */
+   *  parameters ask (after Learn on, after a swap off), and only while adaptation is allowed. */
   private def autotuneAfter(c: Cycle): Unit =
     val kinds = c.events.filter(_.source == EventSource.Controller).flatMap(e => EventKind.of(e.kind)).toSet
     if kinds(EventKind.ModelIdentified) || kinds(EventKind.ModelSwapped) then
@@ -102,7 +101,7 @@ final class Session private (clock: Clock, store: Option[RunStore], library: Opt
         }
       }
 
-  /** Steps the performance monitor on a cycle (AIACE F_0180): a cycle counts in Auto, every MV following the controller, in
+  /** Steps the performance monitor on a cycle: a cycle counts in Auto, every MV following the controller, in
    *  Control or Hybrid, the model judged good. A degraded window starts autotuning where adaptation is allowed, and
    *  only says so otherwise. */
   private def monitorAfter(c: Cycle): Unit =
@@ -134,7 +133,7 @@ final class Session private (clock: Clock, store: Option[RunStore], library: Opt
   /** The last verdict the monitor gave, for the tests and the logs. */
   @volatile private[http] var lastVerdict = Option.empty[Verdict]
 
-  /** Promises a score for the tuning in force, as an autotuning would: for the tests (AIACE F_0180).
+  /** Promises a score for the tuning in force, as an autotuning would: for the tests.
    *
    *  @param score the score promised
    *  @return nothing, or why there is no promise to make
@@ -146,7 +145,7 @@ final class Session private (clock: Clock, store: Option[RunStore], library: Opt
       model <- sim.controller.collect { case t: Tunable => t }.flatMap(_.tunedOn).toRight("no model")
     yield monitor.set(Monitor().promised(Promise(score, model, sim.controllerParameters)))
 
-  /** Starts autotuning the run's controller on its identified model (AIACE Q18): the search runs on its own thread, and
+  /** Starts autotuning the run's controller on its identified model: the search runs on its own thread, and
    *  a tuning better than the one in force is applied as controller parameters - bumplessly, since the tuning is
    *  read from them every cycle. Its start and end are events.
    *
@@ -280,14 +279,14 @@ final class Session private (clock: Clock, store: Option[RunStore], library: Opt
   private def checked(text: String, sim: Simulation): Either[String, Scenario] =
     Scenario.load(text, app.Scenarios.context(sim)).left.map(_.map(Scenario.describe).mkString("; "))
 
-  /** The library's scenarios, each checked against the run: one that does not fit carries why (AIACE F_0153). A file is read
-   *  and checked again only when it or the run's context changed (AIACE F_0229): the page asks for the state up to 10 times a
+  /** The library's scenarios, each checked against the run: one that does not fit carries why. A file is read
+   *  and checked again only when it or the run's context changed: the page asks for the state up to 10 times a
    *  second. */
   private def libraryState(sim: Simulation): Vector[LibraryScenario] =
     library.fold(Vector.empty)(_.checked(app.Scenarios.context(sim))(checked(_, sim).left.toOption).map(LibraryScenario(_, _)))
 
-  /** Plays a scenario the operator uploaded (AIACE F_0152): checked against the run exactly as a shipped one, it replaces
-   *  the one playing. Asked to, it is then saved into the library under its file's name (AIACE F_0153) - the name checked
+  /** Plays a scenario the operator uploaded: checked against the run exactly as a shipped one, it replaces
+   *  the one playing. Asked to, it is then saved into the library under its file's name - the name checked
    *  before it plays; a save that fails after it played is said as an event.
    *
    *  @param text the document
@@ -310,11 +309,11 @@ final class Session private (clock: Clock, store: Option[RunStore], library: Opt
         note(Event.of(EventSource.User, EventKind.ScenarioLibrary, said))
       }
 
-  /** The run's whole state as the AIACE Q23 document, indented for a human reader. */
+  /** The run's whole state as the export document, indented for a human reader. */
   def exportDocument: Either[String, String] =
     run.map(r => Export.document(r.runner.current, Build.version, recorder.isDefined).render(indent = 2))
 
-  /** A run from an exported document, replacing the current one - only once all of it checks (AIACE Q23). It arrives
+  /** A run from an exported document, replacing the current one - only once all of it checks. It arrives
    *  paused; recording is off and no scenario is resumed, which the `import` event says.
    *
    *  @param text the document
@@ -344,8 +343,8 @@ final class Session private (clock: Clock, store: Option[RunStore], library: Opt
       ()
   }
 
-  /** A recorded run as a wide CSV (AIACE Q22), written to a temporary file that is handed to `send` and then deleted: the
-   *  file holds the run, not memory, and the store is not held while a client reads it (AIACE F_0100).
+  /** A recorded run as a wide CSV, written to a temporary file that is handed to `send` and then deleted: the
+   *  file holds the run, not memory, and the store is not held while a client reads it.
    *
    *  @param run  the run's database id
    *  @param send what to do with the file, e.g. copy it to a response
@@ -358,12 +357,12 @@ final class Session private (clock: Clock, store: Option[RunStore], library: Opt
       finally Files.deleteIfExists(file)
     }
 
-  /** The recorded runs, oldest first, as the Compare drawer lists them (AIACE F_0034). */
+  /** The recorded runs, oldest first, as the Compare drawer lists them. */
   def runs: Either[String, Vector[RecordedRun]] =
     store.toRight("no database").flatMap(_.runs.left.map(_.toString)).map(_.map(r =>
       RecordedRun(r.id, r.startedAt, r.plantModelId, r.controllerId, r.cycles, r.scenario)))
 
-  /** Chosen variables of a recorded run, at most [[Session.SeriesPoints]] cycles of it (AIACE F_0034).
+  /** Chosen variables of a recorded run, at most [[Session.SeriesPoints]] cycles of it.
    *
    *  @param run     the run's database id
    *  @param columns the columns, named as the CSV's headers
@@ -376,7 +375,7 @@ final class Session private (clock: Clock, store: Option[RunStore], library: Opt
       })
     }
 
-  /** The plant model's P&ID, if it ships one, with its content type: from the provider that offers it (AIACE F_0201). */
+  /** The plant model's P&ID, if it ships one, with its content type: from the provider that offers it. */
   def diagram: Option[(Array[Byte], String)] =
     for
       r     <- current
@@ -465,10 +464,10 @@ final class Session private (clock: Clock, store: Option[RunStore], library: Opt
 /** Opening a session. */
 object Session:
 
-  /** The most cycles a run's series carries to the page: a chart's width in points (AIACE F_0034). */
+  /** The most cycles a run's series carries to the page: a chart's width in points. */
   val SeriesPoints = 2000
 
-  /** One step of the monitor held in `ref` (AIACE F_0180): the run's thread is the only one stepping it, so a step is lost
+  /** One step of the monitor held in `ref`: the run's thread is the only one stepping it, so a step is lost
    *  only to a promise made meanwhile on the tuner's thread - which starts a fresh window anyway.
    *
    *  @param ref  the monitor
@@ -486,8 +485,8 @@ object Session:
    *  @param plantModel  the plant model's id
    *  @param clock       the clock
    *  @param store       the database to record into, if any; the session closes it
-   *  @param library     the operator's scenario library, if any (AIACE F_0153)
-   *  @param plantModels the plant models a run may use: those installed by default (AIACE F_0201)
+   *  @param library     the operator's scenario library, if any
+   *  @param plantModels the plant models a run may use: those installed by default
    *  @return the session, or why the plant model cannot run
    */
   def open(plantModel: String, clock: Clock = Clock.system, store: Option[RunStore] = None,
@@ -496,11 +495,11 @@ object Session:
     val s = Session(clock, store, library, plantModels)
     s.reset(plantModel, 1.0, 0L).map(_ => s)
 
-  /** The new run with what a Reset keeps of the old one (AIACE F_0151): each value applied as the command that sets it, so
+  /** The new run with what a Reset keeps of the old one: each value applied as the command that sets it, so
    *  that the new run validates it - one that no longer fits (another controller's CVs, a range) is refused there with
    *  its reason, never dropped silently. Only values that differ from the new run's are applied; the MVs and the plant
    *  model's parameters need the same plant model, the controller's parameters the same kind. Ts and the seed are the
-   *  Reset's own fields; the identified model is not carried (AIACE F_0152).
+   *  Reset's own fields; the identified model is not carried.
    *
    *  @param old  the run replaced, if any
    *  @param sim  the new run, at cycle 0
@@ -533,7 +532,7 @@ object Session:
     }
 
   /** The new run's controller restored from the old one's snapshot, its model and history with it, under the new
-   *  run's parameters (AIACE F_0152) - only for the same controller kind and Ts, the model's sample time; otherwise the new
+   *  run's parameters - only for the same controller kind and Ts, the model's sample time; otherwise the new
    *  run keeps its fresh controller and an event says why.
    */
   private def keptModel(old: Simulation, sim: Simulation): (Simulation, Vector[Event]) =
@@ -550,13 +549,13 @@ object Session:
       case _ if old.settings.ts != sim.settings.ts    => refused(s"Ts changed from ${old.settings.ts} s")
       case _                                          => (sim, Vector.empty)
 
-  /** The controller's events that put a new model in force, the open ones and those the kinds installed declare
-   *  (AIACE F_0201): each is recorded with the model (AIACE F_0103). */
+  /** The controller's events that put a new model in force, the open ones and those the kinds installed declare: each
+   *  is recorded with the model. */
   private val ModelEvents: Set[String] =
     (EventKind.values.toVector ++ ControllerKinds.installed.all.flatMap(_.events)).filter(_.newModel).map(_.wire).toSet
 
   /** What a finished autotuning reports, and the command that applies its tuning if it is to be applied - a
-   *  decision of its own, so that the cases are tested without a 90-second search (AIACE F_0057).
+   *  decision of its own, so that the cases are tested without a 90-second search.
    *
    *  @param result    the search's answer, or what it threw
    *  @param sameRun   whether the run it tuned is still the session's

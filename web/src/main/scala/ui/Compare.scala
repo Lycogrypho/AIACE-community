@@ -5,7 +5,7 @@ import protocol.*
 
 import scala.scalajs.js
 
-/** The Compare drawer as data (AIACE F_0034): what it offers, what it asks the server, and the figure of two recorded
+/** The Compare drawer as data: what it offers, what it asks the server, and the figure of two recorded
  *  runs. Pure, so it is tested on Node; [[Page]] only fetches and hands the figure to Plotly.
  */
 object Compare:

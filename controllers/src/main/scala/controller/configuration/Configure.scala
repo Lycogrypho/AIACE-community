@@ -5,20 +5,20 @@ package configuration
 import contract.*
 import configuration.Json.*
 
-/** A kind and the parameter values its file gives (AIACE F_0166): bound with them, the controller runs as the file says.
+/** A kind and the parameter values its file gives: bound with them, the controller runs as the file says.
  *
  *  @param kind   the kind, on the configuration the file holds
  *  @param values the file's parameter values, completed with the kind's defaults
  */
 final case class Configured(kind: ControllerKind, values: ParameterValues)
 
-/** The configuration parameters (AIACE F_0166, decision (a)): per-member engineered parameters that say what a kind's
+/** The configuration parameters: per-member engineered parameters that say what a kind's
  *  configuration holds - a PID's structure, loops and learning point, say. They are read when a
  *  file becomes a configuration ([[Configure]]) and listed with the kind's parameters in `kinds.json`, never in a
  *  running controller's schema: the PID's other parameters depend on its structure (`kp_<loop>`, `vp_time_<valve>`),
  *  so the structure cannot change under a running controller. Each is optional: without it the configuration does not
  *  hold it - an MV rests where it starts, Learn excites around where the MVs are, a CV has no PID loop. Each kind's
- *  are its provider's ([[KindProvider.settings]], AIACE F_0201); the specs they are made of are here.
+ *  are its provider's ([[KindProvider.settings]]); the specs they are made of are here.
  */
 object Settings:
 
@@ -63,10 +63,10 @@ object Settings:
          kinds: ControllerKinds = ControllerKinds.installed): Vector[ParameterSpec] =
     kinds.get(kind).fold(Vector.empty)(_.settings(mvs, cvs))
 
-/** A file's entry made a kind (AIACE F_0166): the configuration the entry and the PLC's parameter set hold, and the
+/** A file's entry made a kind: the configuration the entry and the PLC's parameter set hold, and the
  *  parameter values the file gives, validated by the kind's schema. Refused whole, with every failure of a stage: the
  *  members first, then the kind, its structure and its parameters together. The kinds are the providers installed
- *  ([[ControllerKinds]], AIACE F_0201): this object names none.
+ *  ([[ControllerKinds]]): this object names none.
  */
 object Configure:
 
@@ -124,7 +124,7 @@ object Configure:
   /** The lookup of a configuration with no document to give: every name refused. */
   val NoDocuments: String => Either[String, String] = name => Left(s"no hypothesis $name to read")
 
-  /** The entry's `hypothesis` read by `documents` and made the kind's own document by its provider (AIACE F_0173, AIACE F_0038):
+  /** The entry's `hypothesis` read by `documents` and made the kind's own document by its provider:
    *  the kind carrying it, or every failure. A kind whose provider reads none refuses one, naming the kinds that do. */
   private def hypothesis(at: String, e: Entry, provider: KindProvider, kinds: ControllerKinds, kind: ControllerKind,
                          documents: String => Either[String, String]): (ControllerKind, Vector[ConfigurationFailure]) =
@@ -150,7 +150,7 @@ object Configure:
    *  @param e          the entry
    *  @param set        the PLC's parameter set, or the demo's in its stead
    *  @param documents  the text of the document an entry's `hypothesis` names - a template's, or a file's beside the
-   *                    configuration - or why there is none: the controller reads no file (AIACE Q8)
+   *                    configuration - or why there is none: the controller reads no file
    *  @param kinds      the kinds installed: an entry of any other is refused
    */
   def kind(at: String, e: Entry, set: ParameterSet, documents: String => Either[String, String] = NoDocuments,

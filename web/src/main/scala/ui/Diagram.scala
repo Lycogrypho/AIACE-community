@@ -3,7 +3,7 @@ package ui
 
 import org.scalajs.dom
 
-/** The live P&ID (AIACE F_0035, AIACE DesignNotes 9.2): a plant model's SVG drawing, inlined in the plant panel and filled from the
+/** The live P&ID: a plant model's SVG drawing, inlined in the plant panel and filled from the
  *  latest cycle. A symbol binds by the text of its `aiace-tag` or by its group's id; its `aiace-value` shows the MV
  *  as applied or the PV as transmitted, in its unit, and "-" when it names no variable or no cycle has run. An
  *  `aiace-alarm` shape is marked `on` while the alarm a group around it names by its id is raised.
@@ -30,7 +30,7 @@ object Diagram:
     yield d.name -> s"${Chart.render(v)} ${d.unit}".trim
     shown.toMap
 
-  /** A drawing bound once, when it is loaded (AIACE F_0230): each value placeholder with the names it may show, nearest
+  /** A drawing bound once, when it is loaded: each value placeholder with the names it may show, nearest
    *  first; each alarm shape with the ids of the groups around it.
    *
    *  @param values the placeholders and their candidate names
@@ -75,13 +75,13 @@ object Diagram:
       (link(a.name) && a.value.filterNot(_.isWhitespace).toLowerCase.startsWith("javascript:"))
 
   /** Whether an element is never kept: it runs code, embeds a page, or animates a link - an `animate` or `set` could
-   *  give one a `javascript:` target after the attributes were checked (AIACE F_0247).
+   *  give one a `javascript:` target after the attributes were checked.
    */
   private def dropped(e: dom.Element): Boolean =
     val name = e.localName.toLowerCase
     Inert(name) || (Animations(name) && Option(e.getAttribute("attributeName")).exists(link))
 
-  /** A served drawing made safe to inline (AIACE F_0230): parsed as an SVG document, its `script` and `foreignObject`
+  /** A served drawing made safe to inline: parsed as an SVG document, its `script` and `foreignObject`
    *  elements and the animations of its links removed, its event handlers and `javascript:` links dropped, then
    *  imported into the page; or why not.
    *
