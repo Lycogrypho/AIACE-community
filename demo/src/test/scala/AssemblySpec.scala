@@ -38,6 +38,8 @@ class AssemblySpec extends AnyFlatSpec:
                         "plantmodel/uf-test.json", "scenario/tuning-test.json", "org/sqlite/JDBC.class", "org/h2/Driver.class")
         .filter(n => Option(j.getJarEntry(n)).isEmpty)
       assert(missing.isEmpty, missing)
+      // The page's title is written by hand in its HTML: it follows the one definition of the names.
+      assert(text("aiace-ui/index.html").exists(_.contains(s"<title>${Aiace.name} - ${Aiace.title}</title>")))
       // The licence, the Apache text the bundled libraries need, and the inventory (AIACE D_0204).
       assert(text("LICENSE").exists(_.contains("GNU General Public License")) && text("NOTICE").exists(_.startsWith("AIACE")))
       assert(text("LICENSE-APACHE").exists(_.contains("Apache License")))
