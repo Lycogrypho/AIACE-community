@@ -8,7 +8,7 @@ within 1.x, a minor or a patch release keeps binary compatibility.
 A section's body is published as it stands as that version's GitHub Release, by
 [`release.yml`](.github/workflows/release.yml). Write it before tagging, under the heading `## <version>`.
 
-## Unreleased
+## 1.0.1
 
 - The chart no longer covers the first events listed under it: it follows its space on the page, not only the window.
 - `aiace-demo` on Maven Central holds the browser page: 1.0.0 was published without it, so a server started from that
