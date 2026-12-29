@@ -80,3 +80,10 @@ class CiSpec extends AnyFlatSpec:
     assert(aliases.nonEmpty && aliases.forall(a => before.exists(_.trim == s"- &$a")), aliases)
   }
 
+  // Both are needed: the workflow links the page, and the build refuses to publish the demonstration without it.
+  "The release workflow" should "link the page before it publishes, in a build that cannot publish the demonstration without it" in {
+    val commands = text(".github", "workflows", "release.yml").linesIterator.map(_.trim).filter(_.startsWith("run: sbt")).toVector
+    val publish  = commands.filter(_.contains("ci-release"))
+    assert(publish.nonEmpty && publish.forall(_.contains("buildUi ci-release")), commands)
+    assert(build.contains("packagedArtifacts := packagedArtifacts.dependsOn(checkPageJar).value"))
+  }

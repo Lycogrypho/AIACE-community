@@ -11,6 +11,8 @@ A section's body is published as it stands as that version's GitHub Release, by
 ## Unreleased
 
 - The chart no longer covers the first events listed under it: it follows its space on the page, not only the window.
+- `aiace-demo` on Maven Central holds the browser page: 1.0.0 was published without it, so a server started from that
+  artifact had no page. The `aiace.jar` of the 1.0.0 release is not affected.
 
 ## 1.0.0
 

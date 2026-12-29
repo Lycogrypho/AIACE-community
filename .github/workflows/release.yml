@@ -50,7 +50,8 @@ jobs:
         run: sbt -batch testAll checks
 
       - name: Publish to Maven Central
-        run: sbt -batch ci-release
+        # The page first: it is a build output, so a fresh checkout has none, and aiace-demo serves it from its JAR.
+        run: sbt -batch buildUi ci-release
         env:
           # PGP_SECRET: base64 of the armored private key; PGP_PASSPHRASE: its passphrase (not empty).
           # SONATYPE_USERNAME / SONATYPE_PASSWORD: the Central Portal user token pair, not the portal login.

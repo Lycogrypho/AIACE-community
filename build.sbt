@@ -216,6 +216,16 @@ lazy val demo = project
       // and AssemblySpec cancel itself as stale.
       Seq("LICENSE", "COPYING", "LICENSE-APACHE", "NOTICE").map { n => IO.copyFile(home / n, dir / n, preserveLastModified = true); dir / n }
     }.taskValue,
+    checkPageJar := {
+      val zip     = new java.util.zip.ZipFile((Compile / packageBin).value)
+      val entries = try zip.stream.toArray.map(_.toString).toSet finally zip.close()
+      val missing = Seq("index.html", "aiace.css", "main.js", "plotly.min.js").map("aiace-ui/" + _).filterNot(entries)
+      if (missing.nonEmpty)
+        sys.error(missing.mkString("checkPageJar: aiace-demo's JAR lacks ", ", ", " - run `sbt buildUi` first, in the same sbt or before it"))
+      streams.value.log.success("checkPageJar: aiace-demo's JAR holds the page")
+    },
+    // Every way of publishing asks for the packaged artifacts, so none can publish a server without its page.
+    packagedArtifacts := packagedArtifacts.dependsOn(checkPageJar).value,
     // The demonstration's runnable JAR: `sbt dist` (buildUi, then this) is the ordered path -
     // dependsOn runs buildUi first but does not order it before the resources copy that assembly reads (SIGMA's
     // lesson).
@@ -315,6 +325,9 @@ lazy val checkScaladoc    = taskKey[Unit]("Fail on any Scaladoc warning; runs ev
 lazy val checkIdCounter   = taskKey[Unit]("Fail when CLAUDE.md's next free ID is not above every issued one (local only)")
 lazy val checkDefinitions = taskKey[Unit]("Fail when a shipped plant model or scenario does not load, or is not the built-in list's")
 lazy val checkTestsJars   = taskKey[Unit]("Fail when runtime's or demo's tests JAR is not published, or lacks a helper or the licence")
+
+// Not in `checks`: it needs the page linked, which only `dist`, the images and a release do.
+lazy val checkPageJar     = taskKey[Unit]("Fail when aiace-demo's JAR lacks a file of the page; after buildUi, and before anything is published")
 
 // The projects checkScaladoc documents: the aggregate's and the guards'.
 lazy val docProjects = ScopeFilter(inAggregates(LocalRootProject, includeRoot = false) || inProjects(guards))
