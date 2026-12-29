@@ -160,7 +160,7 @@ Every library, Leonardo 3.9.1 included, comes from Maven Central. Then, in the r
 
 ```
 sbt test            # every project, JVM and Scala.js
-sbt checks          # the repository guards: source rules, the controllers' import seam, Scaladoc
+sbt checks          # the repository guards: source rules, the controllers' import seam, Scaladoc, binary compatibility
 sbt uiTest          # the page's render tests, after `npm install` (jsdom; nothing else needs it)
 sbt demo/run        # the demonstration's server, at http://127.0.0.1:8080/
 sbt dist            # the runnable JAR, demo/target/aiace.jar, with the page linked into it

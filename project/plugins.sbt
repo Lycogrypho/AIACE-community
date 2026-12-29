@@ -8,6 +8,7 @@ addSbtPlugin("com.github.sbt"     % "sbt-ci-release"           % "1.12.1")
 addSbtPlugin("org.scala-js"       % "sbt-scalajs"              % "1.22.0")
 addSbtPlugin("org.portable-scala" % "sbt-scalajs-crossproject" % "1.4.0")
 addSbtPlugin("com.eed3si9n"       % "sbt-assembly"             % "2.5.0")   // the runnable JAR, SIGMA's version
+addSbtPlugin("com.typesafe"       % "sbt-mima-plugin"          % "1.2.1")   // binary compatibility within 1.x, Leonardo's and SIGMA's
 
 // The jsdom JS environment for the page's render tests, SIGMA's version. From Maven Central; jsdom
 // itself comes from npm (package.json) and is not needed to build AIACE - see `jsdomAvailable` in build.sbt.

@@ -1,3 +1,5 @@
+import com.typesafe.tools.mima.core.{Problem, ProblemFilters}
+import com.typesafe.tools.mima.plugin.MimaPlugin
 import org.scalajs.jsenv.jsdomnodejs.JSDOMNodeJSEnv
 
 import scala.sys.process.{Process, ProcessLogger}
@@ -79,12 +81,39 @@ lazy val openLicence: Seq[Setting[_]] = Seq(
   Compile / packageBin / mappings ++= licenceFiles((LocalRootProject / baseDirectory).value, "LICENSE", "COPYING")
 )
 
+/** The release the published projects must stay binary compatible with: `versionScheme` promises it, `checkCompatibility`
+ *  holds it. Raise it as the first commit after a release, once Maven Central serves that release: before that, the
+ *  check asks for an artifact that does not exist. An intended break goes into `mimaBinaryIssueFilters` with its reason. */
+lazy val mimaBaseline = "1.0.0"
+
+/** A project's own artifact as released: `projectID` keeps the `_sjs1` of a Scala.js project. */
+def released(current: ModuleID): ModuleID =
+  current.withRevision(mimaBaseline).withExplicitArtifacts(Vector.empty).withExtraAttributes(Map.empty)
+
+/** The project is compared with its last release. A published project without this fails `checkCompatibility`. For
+ *  Scala.js, MiMa reads the class files its compiler writes beside the IR: the same signatures, not the JS types. */
+lazy val compatible: Seq[Setting[_]] = Seq(mimaPreviousArtifacts := Set(released(projectID.value)))
+
 /** The project's tests JAR published beside it (classifier `tests`), its licence inside, for the tests of a build on top
- *  of this one (D_0042). `checkTestsJars` names the helpers it must hold. */
+ *  of this one (D_0042). `checkTestsJars` names the helpers it must hold; `Test / mimaReportBinaryIssues` compares them
+ *  with the last release's. */
 lazy val testsJar: Seq[Setting[_]] = Seq(
   Test / publishArtifact := true,
   Test / packageBin / mappings ++= licenceFiles((LocalRootProject / baseDirectory).value, "LICENSE", "COPYING")
-)
+) ++ inConfig(Test)(MimaPlugin.projectSettings ++ Seq(
+  // MiMa's own lookup ignores an artifact with a classifier, so the JAR is fetched here.
+  mimaPreviousClassfiles := {
+    val module = released(projectID.value).classifier("tests").intransitive()
+    val jars   = dependencyResolution.value
+      .retrieve(module, scalaModuleInfo.value, target.value / "mima-tests", streams.value.log)
+      .fold(w => throw w.resolveException, _.filter(_.getName.endsWith("-tests.jar")))
+    Map(module -> jars.headOption.getOrElse(sys.error(s"no tests JAR for $module")))
+  },
+  mimaCurrentClassfiles               := classDirectory.value,
+  mimaFindBinaryIssues / fullClasspath := fullClasspath.value,
+  // The JAR also holds the suites, which nobody builds on: only the helpers keep their signatures.
+  mimaBinaryIssueFilters              := Seq(ProblemFilters.exclude[Problem]("*Spec*"))
+))
 
 
 /** Descriptors, values, protocol messages and their codecs: one definition for server and browser. */
@@ -94,6 +123,7 @@ lazy val shared = crossProject(JVMPlatform, JSPlatform)
   .settings(
     commonSettings,
     openLicence,
+    compatible,
     name                := "aiace-shared",
     description         := "AIACE's descriptors, values, protocol messages and their codecs, for server and browser",
     libraryDependencies += "com.lihaoyi" %%% "upickle" % UpickleVersion
@@ -112,6 +142,7 @@ lazy val controllers = project
   .settings(
     commonSettings,
     openLicence,
+    compatible,
     name                := "aiace-controllers",
     description         := "AIACE's controller library: the controller contract, the multivariable PID, identification and autotuning",
     scalacOptions      ++= jdkFloorOptions,
@@ -144,6 +175,7 @@ lazy val runtime = project
   .settings(
     commonSettings,
     openLicence,
+    compatible,
     testsJar,
     name                := "aiace-runtime",
     description         := "What an AIACE server needs beside its domain: the clock, HTTP hardening, the job queue, JDBC plumbing",
@@ -198,6 +230,7 @@ lazy val demo = project
   .settings(
     commonSettings,
     openLicence,
+    compatible,
     testsJar,
     name                := "aiace-demo",
     description         := "AIACE's demonstration server: a simulated plant model and its PID controller, in a browser",
@@ -254,6 +287,7 @@ lazy val web = project
   .settings(
     commonSettings,
     openLicence,
+    compatible,
     name                            := "aiace-web",
     description                     := "AIACE's browser client: renders a run and sends commands, never computing the simulation",
     scalaJSUseMainModuleInitializer := true,
@@ -325,9 +359,13 @@ lazy val checkScaladoc    = taskKey[Unit]("Fail on any Scaladoc warning; runs ev
 lazy val checkIdCounter   = taskKey[Unit]("Fail when CLAUDE.md's next free ID is not above every issued one (local only)")
 lazy val checkDefinitions = taskKey[Unit]("Fail when a shipped plant model or scenario does not load, or is not the built-in list's")
 lazy val checkTestsJars   = taskKey[Unit]("Fail when runtime's or demo's tests JAR is not published, or lacks a helper or the licence")
+lazy val checkCompatibility = taskKey[Unit]("Fail when a published project, or a helper of its tests JAR, breaks binary compatibility with the last release")
 
 // Not in `checks`: it needs the page linked, which only `dist`, the images and a release do.
 lazy val checkPageJar     = taskKey[Unit]("Fail when aiace-demo's JAR lacks a file of the page; after buildUi, and before anything is published")
+
+// Every published project: the aggregate's. One without `compatible` fails MiMa's check, never skips it.
+lazy val publishedProjects = ScopeFilter(inAggregates(LocalRootProject, includeRoot = false))
 
 // The projects checkScaladoc documents: the aggregate's and the guards'.
 lazy val docProjects = ScopeFilter(inAggregates(LocalRootProject, includeRoot = false) || inProjects(guards))
@@ -434,6 +472,11 @@ lazy val root = project
     },
     // Local only: it reads the untracked working documents (CLAUDE.md, ToDo.md, Done.md).
     checkIdCounter := (guards / Compile / run).toTask(" id-counter").value,
+    checkCompatibility := {
+      val projects = mimaReportBinaryIssues.all(publishedProjects).value.size
+      val _ = ((runtime / Test / mimaReportBinaryIssues).value, (demo / Test / mimaReportBinaryIssues).value)
+      streams.value.log.success(s"checkCompatibility: $projects published projects and 2 tests JARs are compatible with $mimaBaseline")
+    },
     // What another build's tests compile against (D_0042), so a helper renamed or moved fails here, not there.
     checkTestsJars := {
       def faults(project: String, published: Seq[Artifact], jar: File, classes: Seq[String]): Seq[String] = {
@@ -457,7 +500,7 @@ lazy val root = project
 
 // Every tracked-sources guard after the guards' own tests: what CI will run, with one definition.
 // checkIdCounter is not in it: CI has no working documents to read.
-addCommandAlias("checks", "; guards/test; checkSourceRules; checkImportSeam; checkDefinitions; checkScaladoc; checkTestsJars")
+addCommandAlias("checks", "; guards/test; checkSourceRules; checkImportSeam; checkDefinitions; checkScaladoc; checkTestsJars; checkCompatibility")
 
 // The demonstration's runnable JAR, demo/target/aiace.jar, with the page linked into it first.
 addCommandAlias("dist", "; buildUi; demo/assembly")
