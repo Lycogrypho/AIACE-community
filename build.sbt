@@ -84,7 +84,7 @@ lazy val openLicence: Seq[Setting[_]] = Seq(
 /** The release the published projects must stay binary compatible with: `versionScheme` promises it, `checkCompatibility`
  *  holds it. Raise it as the first commit after a release, once Maven Central serves that release: before that, the
  *  check asks for an artifact that does not exist. An intended break goes into `mimaBinaryIssueFilters` with its reason. */
-lazy val mimaBaseline = "1.0.0"
+lazy val mimaBaseline = "1.0.1"
 
 /** A project's own artifact as released: `projectID` keeps the `_sjs1` of a Scala.js project. */
 def released(current: ModuleID): ModuleID =
