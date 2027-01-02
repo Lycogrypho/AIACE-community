@@ -148,7 +148,7 @@ address printed is the real one), `--no-browser`, `--db sqlite|h2` and `--db-fil
 here: the image trusts every peer that reaches it. On another port, add the image's arguments with `--public-port`,
 e.g. `-p 127.0.0.1:9090:8080 ... --listen any --trusted-network --no-browser --db-file /data/aiace.sqlite --public-port 9090`. Recordings go to `/data` in the container; `-v aiace-recordings:/data` keeps them.
 
-**Without Java**: `sbt distImage` builds, for the operating system it runs on, a folder with its own Java runtime
+**Without Java**: `sbt distImage`, on JDK 25.0.5 or later, builds, for the operating system it runs on, a folder with its own Java runtime
 and a launcher: `demo/target/image/AIACE-demo/`, zipped as `demo/target/aiace-<os>-<arch>.zip`. Unzip it anywhere and
 run the launcher (`AIACE-demo\AIACE-demo.exe` on Windows, `AIACE-demo/bin/AIACE-demo` on Linux) with the same options;
 nothing else needs installing. An image built on one operating system runs only on that one.

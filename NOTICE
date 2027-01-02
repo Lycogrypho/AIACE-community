@@ -11,8 +11,9 @@ only (its text is COPYING).
 THIRD-PARTY SOFTWARE
 
 The self-contained image (the AIACE-demo folder and aiace-<os>-<arch>.zip, built by
-`sbt distImage`) also carries a Java runtime in its runtime folder:
-Eclipse Temurin OpenJDK 25.0.3, the modules aiace.jar needs, linked by jlink.
+`sbt distImage`) also carries a Java runtime in its runtime folder: that of the
+OpenJDK that built the image (Eclipse Temurin, in this project's own builds),
+the modules aiace.jar needs, linked by jlink. Its version is in runtime/release.
 OpenJDK is licensed under the GNU General Public License version 2 with the
 Classpath Exception; its licence and the notices of what it contains are in
 runtime/legal, as jlink copies them, one folder per module.

@@ -42,6 +42,9 @@ ThisBuild / Test / testOptions += Tests.Argument(TestFrameworks.ScalaTest, "-oD"
 // less. Emitted with -release on the JVM projects, so the class files say so; BuildSpec pins major 69.
 lazy val JdkFloor        = 25
 lazy val jdkFloorOptions = Seq("-release", JdkFloor.toString)
+// The oldest Java update an image may carry: it ships this machine's, and whoever runs it does not update it. Raise it
+// with Java's quarterly security updates.
+lazy val ImageRuntimeFloor = "25.0.5"
 
 // A Leonardo release from Maven Central, 3.9.1 (2026-12-10). A dynamic revision (latest.integration) was
 // rejected: the build would change without a commit, and a run could not be reproduced.
@@ -423,6 +426,11 @@ lazy val root = project
       val log = streams.value.log
       val jar = (demo / assembly / assemblyOutputPath).value
       if (!jar.exists) sys.error(s"makeImage: $jar not found - run `sbt distImage`, or `sbt dist` first")
+      // The runtime linked below is that of the JVM running sbt.
+      val carried = java.lang.Runtime.version()
+      if (carried.compareTo(java.lang.Runtime.Version.parse(ImageRuntimeFloor)) < 0)
+        sys.error(s"makeImage: the image would carry Java $carried, older than $ImageRuntimeFloor: run sbt on an updated JDK")
+      log.info(s"makeImage: the image carries Java $carried")
       val windows = scala.util.Properties.isWin
       val mac     = scala.util.Properties.isMac
       def tool(n: String) = (file(sys.props("java.home")) / "bin" / (if (windows) s"$n.exe" else n)).getAbsolutePath
