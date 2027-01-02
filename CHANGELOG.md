@@ -15,6 +15,7 @@ A section's body is published as it stands as that version's GitHub Release, by
 - Learn follows a switch between Manual and Auto: in Auto it starts its experiment, in Manual it records your moves.
 - A recording that fails, on a full disk for example, is an event under the chart as soon as it happens, and no longer
   refuses a Reset.
+- Import refuses a run whose PID model contradicts itself on the sign of a gain.
 
 ## 1.0.1
 

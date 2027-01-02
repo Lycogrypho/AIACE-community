@@ -719,6 +719,21 @@ class PidSpec extends AnyFlatSpec:
     assert(changed(_("model")("gain")(0).arr.remove(0)).left.exists(_.toString.contains("model.gain")))
   }
 
+  it should "refuse a model whose parts disagree on the sign of a pair's gain" in {
+    val snap     = controller(learnt).snapshot
+    val (cv, mv) = config.pairs.head
+    val (i, j)   = (config.cvs.indexWhere(_.name == cv), config.mvs.indexOf(mv))
+    def flipped(gain: Boolean, k: Boolean) =
+      val v = ujson.copy(snap)
+      if gain then v("model")("gain")(i)(j) = -v("model")("gain")(i)(j).num
+      if k then v("model")("pairs").arr.filter(p => p("cv").str == cv && p("mv").str == mv).foreach(p => p("k") = -p("k").num)
+      kind.restore(v, Fixtures.kind.mvs, Fixtures.kind.pvs, ParameterValues.empty)
+    assert(flipped(gain = false, k = false).isRight)
+    // The last flips both: they agree with each other, and not with the ARX model.
+    for (gain, k) <- Vector((true, false), (false, true), (true, true)) do
+      assert(flipped(gain, k).left.exists(_.toString.contains(s"sign of $cv from $mv")), (gain, k))
+  }
+
   "An exported PID run" should "import into one that goes on exactly as the original" in {
     val registry = Export.Registry(id => PlantModels.load(id).toOption, id => app.Controllers.kinds.get(id))
     val original = Fixtures.runCycles(run(learnt, Command.SetSetpoint("FT2", 0.6)), 20)._1

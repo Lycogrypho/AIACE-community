@@ -172,6 +172,7 @@ object PidModel:
                  val response = StepResponse.of(arx, config.mvs.indexOf(mv), Settle).map(_(config.cvs.indexWhere(_.name == cv)))
                  acc.flatMap(ps => fit(response, ts).left.map(why => s"$cv from $mv: $why").map(f => ps :+ PairModel(cv, mv, f)))
                }
+      _     <- contradiction(gain, pairs, config).map(p => s"${p.cv} from ${p.mv}: the FOPDT's gain and the steady gain have opposite signs").toLeft(())
     yield PidModel(Some(arx), Some(gain), pairs)
 
   /** The model of a relay or a closed-loop experiment: the ultimate points alone.
@@ -268,7 +269,7 @@ object PidModel:
 
   /** A model from JSON, whole or nothing: either an ARX model whose dimensions fit the configuration, finite
    *  gains and an FOPDT for every tuned pair with a non-zero finite gain, a positive time constant and a dead time not
-   *  negative; or, without one, an ultimate point for every tuned pair with a positive finite gain and period and a
+   *  negative, all three agreeing on the sign of every tuned pair's gain; or, without one, an ultimate point for every tuned pair with a positive finite gain and period and a
    *  sign of 1 or -1.
    *
    *  @param v      the JSON
@@ -297,6 +298,17 @@ object PidModel:
       yield ultimate(points)
     else arxModel(v, config)
 
+  /** Each tuned pair's gain must have one sign in the whole model: the loops take it from the FOPDT, the override
+   *  selector from the steady gains.
+   *
+   *  @param gain   the steady gains
+   *  @param pairs  the FOPDT of every tuned pair
+   *  @param config the configuration, which orders the gains
+   *  @return the first pair whose two signs differ, if any
+   */
+  private def contradiction(gain: Vector[Vector[Double]], pairs: Vector[PairModel], config: PidConfig): Option[PairModel] =
+    pairs.find(p => math.signum(gain(config.cvs.indexWhere(_.name == p.cv))(config.mvs.indexOf(p.mv))) != math.signum(p.fopdt.k))
+
   /** The model with an ARX model, from JSON, whole or nothing. */
   private def arxModel(v: ujson.Value, config: PidConfig): Either[String, PidModel] =
     val o = v.objOpt
@@ -320,6 +332,9 @@ object PidModel:
       pairs <- config.pairs.foldLeft(Right(Vector.empty): Either[String, Vector[PairModel]]) { case (acc, (cv, mv)) =>
                  acc.flatMap(ps => read.find(p => p.cv == cv && p.mv == mv).map(ps :+ _).toRight(s"model.pairs: no FOPDT for $cv from $mv"))
                }
+      own   <- StepResponse.gains(arx, Settle).toRight(s"model.arx: its step responses do not settle in $Settle cycles")
+      _     <- contradiction(gain, pairs, config).orElse(contradiction(own, pairs, config))
+                 .map(p => s"model: arx, gain and pairs disagree on the sign of ${p.cv} from ${p.mv}").toLeft(())
     yield PidModel(Some(arx), Some(gain), pairs)
 
 /** A tuning rule, the `tuning_rule` parameter's choices; its label is the choice. */
