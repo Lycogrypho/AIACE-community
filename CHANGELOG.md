@@ -16,6 +16,7 @@ A section's body is published as it stands as that version's GitHub Release, by
 - A recording that fails, on a full disk for example, is an event under the chart as soon as it happens, and no longer
   refuses a Reset.
 - Import refuses a run whose PID model contradicts itself on the sign of a gain.
+- When the server could not open its database, the page says so; it used to suggest the option `--db`, which does not help.
 
 ## 1.0.1
 

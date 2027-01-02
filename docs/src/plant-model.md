@@ -7,7 +7,8 @@ describes it as AIACE runs it; the definition itself is
 [`uf-test.json`](../../demo/src/main/resources/plantmodel/uf-test.json), a JSON document whose equations are
 [Leonardo](https://github.com/Lycogrypho/Leonardo) expressions, checked as a whole when it loads.
 
-See also: [Quickstart](getting-started.md) - [Cheat sheet](cheatsheet.md) - [The controller](controller.md).
+See also: [Quickstart](getting-started.md) - [Cheat sheet](cheatsheet.md) - [The controller](controller.md) -
+[the pilot's original brief](../../examples/UF_Test.md).
 
 ## The process
 
@@ -131,7 +132,7 @@ capacities change the gains, so the model learnt on new valves goes wrong and Hy
 The plant model is always ideal. **Measurement noise** (on every transmitted PV) and **actuator noise** (on every
 applied MV) are added between the plant model and the controller, each a fraction of the variable's range, drawn
 from the run's seed - so a run with the same seed repeats exactly. Set them with **noise % meas.** and **act.** in
-the top bar. **Offsets** (a scenario's, or the page's) shift a transmitted PV without touching the process: a
+the top bar. **Offsets** (a [scenario](scenarios.md#event-kinds)'s) shift a transmitted PV without touching the process: a
 misread instrument.
 
 ## Drawing a P&ID

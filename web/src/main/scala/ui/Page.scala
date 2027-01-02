@@ -588,7 +588,7 @@ object Page:
         summaryTag("Compare runs..."),
         notice(Area.Compare),
         p(child.text <-- noDatabase.map(none =>
-          if none then "Recorded runs are compared from a database: start the server with --db sqlite or --db h2."
+          if none then "Recorded runs are compared from a database: the server could not open it, and its console says why."
           else "Two recorded runs on one chart, in % of range, from each run's first cycle; the second run dashed.")),
         div(cls := "row",
           button("List runs", disabled <-- noDatabase, onClick --> (_ => listRuns())),

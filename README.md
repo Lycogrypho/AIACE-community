@@ -11,10 +11,10 @@ process drifts**, run against a simulated plant in the browser, together with th
 first plant model is an ultrafiltration pilot skid: a pump, two valves and one membrane module, with fouling that
 slowly closes the membrane. [AIACE Community and AIACE](#aiace-community-and-aiace) lists what only the commercial AIACE has.
 
-> **Status: in development.** The build, its tests, the repository guards, the contract between simulation, plant
-> model and controller, the first plant model, the simulation loop and its scenarios, the server, the browser page and
-> the multivariable PID (Learn, Control, Hybrid, autotuning) exist and run from one JAR. This README says what exists
-> and what is planned, and keeps the two apart.
+> **Status: released.** The plant model, the simulation loop and its scenarios, the server, the browser page and the
+> multivariable PID (Learn, Control, Hybrid, autotuning) run from one JAR, in the
+> [releases](https://github.com/Lycogrypho/AIACE-community/releases). The libraries are on Maven Central. What does not
+> exist yet is listed apart, under [Planned features](#planned-features).
 
 The program calls itself AIACE-demo. Aiace is also the Italian version of Αἴας, the Greek hero who fought against
 Troy.
@@ -176,7 +176,7 @@ sbt demo/run
 ```
 
 ```
-AIACE-demo - Advanced Industrial Automation Control Engine: serving http://127.0.0.1:8080/
+AIACE-demo - Advanced Industrial Automation Control Engine: serving http://127.0.0.1:8080/, recording into Sqlite aiace.sqlite
 ```
 
 ## Documentation

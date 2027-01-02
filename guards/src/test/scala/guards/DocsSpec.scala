@@ -79,6 +79,16 @@ class DocsSpec extends AnyFlatSpec:
     assert(unlinked.isEmpty, unlinked)
   }
 
+  "The page on writing a scenario" should "give only examples that the PID's run accepts" in {
+    val page    = text(docs.resolve("scenarios.md"))
+    val whole   = """(?s)```json\n(.*?)```""".r.findAllMatchIn(page).map(_.group(1)).toVector
+    val events  = """`(\{ "at".*?\})` \|""".r.findAllMatchIn(page).map(_.group(1)).toVector
+    val context = app.Scenarios.shippedContexts.flatMap(_.toMap.get("pid").toRight("no PID")).fold(e => fail(e), identity)
+    val refused = (whole ++ events.map(e => s"""{"format": 1, "name": "example", "events": [$e]}""")).flatMap(doc =>
+      simulation.Scenario.load(doc, context).left.toOption.map(why => s"$doc: ${why.mkString("; ")}"))
+    assert(whole.nonEmpty && events.sizeIs == 8 && refused.isEmpty, refused)
+  }
+
   /** Every file under `dir` with one of the text formats a user receives, but `buildUi`'s copy of the page. */
   private def shipped(dir: String): Vector[Path] =
     scala.util.Using.resource(Files.walk(root.resolve(dir)))(_.iterator.asScala.toVector)

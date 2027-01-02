@@ -51,11 +51,11 @@ share a cycle; they are applied in the order written. A scenario holds at most 1
 |---|---|---|---|
 | `phase` | a phase of the plant model | `{ "at": 0, "phase": "Process" }` | **Start** / **Process** |
 | `station` | `Auto` or `Manual` | `{ "at": 900, "station": "Manual" }` | **Auto** / **Manual** |
-| `mode` | `Learn`, `Control` or `Hybrid` | `{ "at": 700, "mode": "Hybrid" }` | **Learn** / **Control** / **Hybrid** |
+| `mode` | `Off`, `Learn`, `Control` or `Hybrid` | `{ "at": 700, "mode": "Hybrid" }` | **Off** / **Learn** / **Control** / **Hybrid** |
 | `sp` | CV names and setpoints, in each CV's range | `{ "at": 800, "sp": { "FT2": 0.6, "FT1": 4.0 } }` | the setpoint fields and **Apply** |
 | `mv` | MV names and operator values, in each MV's range | `{ "at": 900, "mv": { "FCV2": 80 } }` | the Manual fields |
 | `offset` | PV names and an offset added to the measurement | `{ "at": 300, "offset": { "FT2": -0.05 } }` | none: a scripted sensor fault |
-| `parameter` | `plant.<name>` / `controller.<name>` and values | `{ "at": 30, "parameter": { "plant.accel": 4, "controller.np": 30 } }` | the parameter panels |
+| `parameter` | `plant.<name>` / `controller.<name>` and values | `{ "at": 30, "parameter": { "plant.accel": 4, "controller.hybrid_window": 200 } }` | the parameter panels |
 | `stop` | `true` | `{ "at": 1500, "stop": true }` | **Pause**, and the scenario ends |
 
 A parameter's value has its kind's form: a number for a real, a whole number for an integer, `true` / `false` for a

@@ -181,7 +181,7 @@ object Scenario:
           Either.cond(ctx.kind.phases.exists(_.name == n), Parsed.Commands(Vector(Command.EnterPhase(n))), UnknownName(i, k, n))))
       case "mode" =>
         one(v.strOpt.flatMap(s => Mode.values.find(_.toString == s)).map(m => Parsed.Commands(Vector(Command.SetMode(m))))
-          .toRight(BadValue(i, s"mode $v: Learn, Control or Hybrid")))
+          .toRight(BadValue(i, s"mode $v: Off, Learn, Control or Hybrid")))
       case "station" =>
         one(v.strOpt.flatMap(s => Station.values.find(_.toString == s)).map(s => Parsed.Commands(Vector(Command.SetStation(s))))
           .toRight(BadValue(i, s"station $v: Auto or Manual")))

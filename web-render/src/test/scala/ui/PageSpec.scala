@@ -460,7 +460,7 @@ class PageSpec extends AsyncFlatSpec:
     val (root, _) = mount(runState().copy(database = None))
     later {
       assert(button(root, "List runs").exists(_.asInstanceOf[dom.html.Button].disabled))
-      assert(root.textContent.contains("start the server with --db sqlite or --db h2"))
+      assert(root.textContent.contains("the server could not open it, and its console says why"))
     }
   }
 

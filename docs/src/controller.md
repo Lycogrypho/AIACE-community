@@ -24,7 +24,8 @@ configured by the application, as **controlled variables** (CVs), each a combina
 A CV takes one of four kinds: a **setpoint**, an **upper** or a **lower limit**, or **within**, a band kept between
 two limits. A band's limits travel as `<cv>.lower` and `<cv>.upper` wherever a setpoint's name travels: the
 Setpoints panel (two fields), a scenario's `sp`, a recorded run's SP columns, the chart (two dashed lines). The PID
-holds a band with two override loops, one per limit. uf-test ships no band.
+holds a band with two override loops, one per limit. [`uf-test`](plant-model.md), the
+pilot's plant model, ships no band.
 
 ## One cycle
 

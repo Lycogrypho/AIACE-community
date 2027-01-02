@@ -209,7 +209,7 @@ final class Session private (clock: Clock, store: Option[RunStore], library: Opt
 
   private def startRecording(): Either[String, Unit] =
     for
-      db  <- store.toRight("no database: start the server with --db sqlite or --db h2")
+      db  <- store.toRight("no database: the server could not open it, and its console says why")
       run <- current.toRight("no run")
       rec  = Recorder(db)
       id  <- rec.start(run.runner.current).left.map(_.toString)

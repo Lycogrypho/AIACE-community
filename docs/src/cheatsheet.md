@@ -1,7 +1,7 @@
 # Cheat sheet
 
 Everything on AIACE's page, and every parameter, on one page. Ranges are the values a field accepts; a value
-outside is refused with the reason, shown in red under the chart.
+outside is refused, and the panel you typed it in shows the reason in red.
 
 See also: [Quickstart](getting-started.md) - [The plant model](plant-model.md) - [The controller](controller.md) -
 [Writing a scenario](scenarios.md).
@@ -60,7 +60,6 @@ See also: [Quickstart](getting-started.md) - [The plant model](plant-model.md) -
 | Status phase | Meaning |
 |---|---|
 | `approaching` / `exciting` / `recording` | Learn: going to the learning point / exciting it / recording the operator's moves (Manual) |
-| `identifying` | Learn: the excitation done, the model being identified off the cycle, the learning point held; in the demo one cycle |
 | `ready` / `refusing` | Learn: a model identified / identification refused, with the reason |
 | `controlling` / `tracking` | its MVs applied (Auto) / proposed but not applied (Manual) |
 | `off` | mode Off: the MVs applied held, nothing learnt or adapted |
@@ -80,8 +79,8 @@ run with is refused, with the reason. The controller's parameters are listed on 
 
 ## Compare runs... drawer (bottom)
 
-Two recorded runs on one chart - Control against Hybrid on the same seed and scenario, say. It needs a database
-(`--db`); without one it says so and lists nothing.
+Two recorded runs on one chart - Control against Hybrid on the same seed and scenario, say. The runs come from
+the server's database, which it opens by default. If it could not, its console says why, and the drawer lists nothing.
 
 | Control | Effect |
 |---|---|
@@ -96,13 +95,13 @@ Two recorded runs on one chart - Control against Hybrid on the same seed and sce
 |---|---|---|
 | `nominal-day` | Learn a model, then eight hours of Control through setpoint steps while the membrane fouls | 28800 cycles |
 | `manual-intervention` | an operator takes over in Manual, moves the permeate valve, hands back to Auto | 1500 |
-| `hybrid-drift` | Learn, then Hybrid while the membrane fouls four times faster than real | 7200 |
+| `hybrid-drift` | Learn, then Hybrid while the membrane fouls four times faster than real: the PID re-learns when its model has gone wrong | 7200 |
 | `tuning-test` | autotuning's own test case: FT2 and FT1 steps, then an offset on FT2's measurement | 300 |
 | `valve-wear` | Learn, then Hybrid through FT2 steps every 400 cycles while the valves wear: slower (to 60 s), FCV1 eroding, FCV2 clogging | 12000 |
 
 Every scenario needs a controller bound, one with the CVs its setpoints name (the PID has them); played without
-one, it is refused with that reason. A scenario's cycles count from the cycle Play starts it at. Each guards its
-opening Learn with `"unless": "model"`: played when the controller already has a model, it skips the Learn
+one, it is refused with that reason. A scenario's cycles count from the cycle Play starts it at. Each that learns
+guards its opening Learn with `"unless": "model"`: played when the controller already has a model, it skips the Learn
 (`scenario-skipped`) and goes on with that model. Event kinds: `phase`, `station`, `mode`, `sp`, `mv`, `offset`,
 `parameter`, `stop` ([writing a scenario](scenarios.md#event-kinds)).
 

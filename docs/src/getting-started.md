@@ -9,7 +9,7 @@ See also: [Cheat sheet](cheatsheet.md) - [The plant model](plant-model.md) - [Th
 ## 1. Build and launch
 
 You need a **JDK 25** and sbt (the README's [Building from source](../../README.md#building-from-source) lists the
-requirements). Then, in AIACE:
+requirements). Then, in the repository's folder:
 
 ```
 sbt dist
@@ -24,8 +24,8 @@ AIACE-demo - Advanced Industrial Automation Control Engine: serving http://127.0
 browser. If it does not, open the address yourself.
 
 No Java on the machine that will run it? `sbt distImage` builds a folder with its own runtime: run
-`demo/target/image/AIACE-demo/AIACE-demo.exe` instead. An image runs on the operating system that built it (here
-Windows). With Docker, `sbt demoImage` builds a container image: `docker load -i demo/target/aiace-demo-image.tar`, then
+`demo/target/image/AIACE-demo/AIACE-demo.exe` instead. An image runs only on the operating system that built
+it; this path is Windows'. With Docker, `sbt demoImage` builds a container image: `docker load -i demo/target/aiace-demo-image.tar`, then
 `docker run --rm -p 127.0.0.1:8080:8080 ghcr.io/lycogrypho/aiace:local`, and open `http://localhost:8080/`. Publish
 the port on the host's loopback, as here: the image lets every peer that reaches the port drive the run. Another host
 port needs `--public-port` (see the [command line](cheatsheet.md#command-line)).
@@ -66,8 +66,7 @@ is doing:
 |---|---|---|
 | 0 - 16 | `approaching` | the MVs ramp, at their rate limits, to P1 68.2 %, FCV1 66.7 %, FCV2 85 % |
 | 17 - 617 | `exciting - exciting: cycle k of 600` | each MV jumps +-10 % of its range around that point, following its own pseudo-random sequence |
-| 618 | `identifying` | the excitation is over; the model is identified, the MVs held at the learning point |
-| 619 | `ready, quality 0.001414 - ...` | the model is identified and checked on data it was not fitted on |
+| 618 | `ready, quality 0.001414 - ...` | the excitation is over; the model is identified, and checked on data it was not fitted on |
 
 The `ready` status goes on with what the PID read off the model:
 
