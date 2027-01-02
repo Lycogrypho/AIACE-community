@@ -642,7 +642,7 @@ class PidSpec extends AnyFlatSpec:
     assert(none.left.exists(_.contains("needs a model")), none)
   }
 
-  "The PID's experiments" should "read the ultimate gain of 1/(s+1)^3 within 10 % of 8, by the relay and by the closed loop" in {
+  "The PID's experiments" should "read the ultimate gain of 1/(s+1)^3, direct and reverse acting, within 10 % of 8, by the relay and by the closed loop" in {
     // A sampled relay switches up to a sample late: at 0.1 s the lag read Ku 6.4 (measured), at 0.02 s it is a degree.
     val ts  = 0.02
     val u   = VariableDescriptor("U", VariableKind.MV, "%", ValueRange(0, 100), 50, None)
@@ -657,20 +657,19 @@ class PidSpec extends AnyFlatSpec:
         val x1 = a * z(1) + (1 - a) * x0
         Vector(x0, x1, a * z(2) + (1 - a) * x1)
       }
-    def ultimate(method: LearnMethod): PairUltimate =
+    def ultimate(method: LearnMethod, acting: Double): PairUltimate =
       @annotation.tailrec
       def go(e: Experiment, x: Vector[Double], now: Double, k: Int): PairUltimate =
         if k > 60000 then fail(s"${method.label}: no point in $k cycles")
         else Experiments.step(e, cfg, Vector(u), Vector(50.0), Vector(x(2)), Vector(now), Vector(x(2)), s) match
-          case ExperimentOutcome.Going(next, p, _) => go(next, lags(x, p(0) - 50), p(0), k + 1)
+          case ExperimentOutcome.Going(next, p, _) => go(next, lags(x, acting * (p(0) - 50)), p(0), k + 1)
           case ExperimentOutcome.Found(points)     => points.headOption.getOrElse(fail("no point"))
           case other                               => fail(other.toString)
       go(Experiments.start(method, Vector(50.0)), Vector(0.0, 0.0, 0.0), 50.0, 0)
-    val relay   = ultimate(LearnMethod.Relay)
-    val ziegler = ultimate(LearnMethod.Ziegler)
-    // The period too: 2 pi / sqrt 3 = 3.63 s.
-    val close = Vector(relay, ziegler).forall(p => math.abs(p.ku - 8) < 0.8 && math.abs(p.pu - 3.628) < 0.36 && p.sign == 1.0)
-    assert(close, (relay, ziegler))
+    for acting <- Vector(1.0, -1.0); method <- Vector(LearnMethod.Relay, LearnMethod.Ziegler) do
+      val p = ultimate(method, acting)
+      // The period too: 2 pi / sqrt 3 = 3.63 s.
+      assert(math.abs(p.ku - 8) < 0.8 && math.abs(p.pu - 3.628) < 0.36 && p.sign == acting, (method, p))
   }
 
   "The PID's model" should "read an FOPDT off a step response: Leonardo's fits, and a response within a sample" in {
