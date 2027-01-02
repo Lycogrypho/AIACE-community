@@ -174,11 +174,11 @@ object Excitation:
    */
   def inBand(d: VariableDescriptor, v: Double): Double = math.max(d.learnable.lo, math.min(d.learnable.hi, v))
 
-  /** Where Learn excites around: each MV's configured learning point, else where it is now, inside its Learn band.
+  /** Where Learn excites around: each MV's configured learning point, else where it stands, inside its Learn band.
    *
    *  @param mvs   the MVs
    *  @param point the configured learning point, by MV
-   *  @param now   the MVs applied
+   *  @param now   where the MVs stand: what is applied, or what was when the excitation began ([[Learner.base]])
    */
   def point(mvs: Vector[VariableDescriptor], point: Map[String, Double], now: Vector[Double]): Vector[Double] =
     mvs.zip(now).map((d, u) => inBand(d, point.getOrElse(d.name, u)))

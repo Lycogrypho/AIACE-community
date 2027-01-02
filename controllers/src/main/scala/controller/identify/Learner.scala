@@ -38,6 +38,15 @@ object Learner:
     Learning(if manual then LearnPhase.Recording else LearnPhase.Approaching, 0, paused = false,
              Excitation.bits(mvs, settings), Vector.empty, "")
 
+  /** Where an MV without a learning point is excited around: where it was when the excitation began, and before that
+   *  where it is now - read again each cycle while excited, it ramped.
+   *
+   *  @param l Learn's state
+   *  @param u the MVs applied
+   *  @return the MVs that stand in for the missing learning points
+   */
+  def base(l: Learning, u: Vector[Double]): Vector[Double] = if l.k > 0 then l.records.headOption.fold(u)(_.u) else u
+
   /** One cycle of the experiment.
    *
    *  @param l        Learn's state

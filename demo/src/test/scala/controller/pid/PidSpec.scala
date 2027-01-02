@@ -24,9 +24,9 @@ class PidSpec extends AnyFlatSpec:
   private def parameter(name: String, v: ParameterValue) = Command.SetParameter(ParameterTarget.Controller, name, v)
 
   /** A PID bound to `uf-test` in Process, Auto, Control, with no model. */
-  private def bound(settings: Settings = Settings()): Simulation =
-    val ctl = kind.bind(Fixtures.kind.mvs, Fixtures.kind.pvs, ParameterValues.empty).fold(f => fail(f.toString), identity)
-    val s0  = Simulation.start(Fixtures.kind, Fixtures.plant(), Some(ctl), settings, controllerSchema = kind.parameters,
+  private def bound(settings: Settings = Settings(), pid: PidKind = kind): Simulation =
+    val ctl = pid.bind(Fixtures.kind.mvs, Fixtures.kind.pvs, ParameterValues.empty).fold(f => fail(f.toString), identity)
+    val s0  = Simulation.start(Fixtures.kind, Fixtures.plant(), Some(ctl), settings, controllerSchema = pid.parameters,
                                controllerId = Some("pid")).fold(f => fail(f.toString), identity)
     run(s0, Command.EnterPhase("Process"), Command.SetStation(Station.Auto))
 
@@ -254,6 +254,18 @@ class PidSpec extends AnyFlatSpec:
   private def learntWithin(cs: Vector[Cycle]): Boolean =
     events(cs, "model-identified").size == 1 && events(cs, "identification-refused").isEmpty &&
       cs.forall(c => cv(c, "dP") <= config.learnLimits("dP") + 0.02)
+
+  private def phase(c: Cycle): String = c.status.fold("")(_.phase)
+
+  "Learn by the PRBS" should "excite an MV without a learning point around where it started, never ramp it" in {
+    val free     = "FCV1"
+    val (_, cs)  = Fixtures.runCycles(run(bound(pid = PidKind(config.copy(learnPoint = config.learnPoint - free))), Command.SetMode(Mode.Learn)), 300)
+    val exciting = cs.filter(phase(_) == "exciting")
+    val start    = exciting.headOption.fold(Double.NaN)(mv(_, free))
+    // The amplitude is 10 % of a range of 100, the start within 0.5 of the point.
+    val around   = exciting.size > 200 && exciting.forall(c => math.abs(proposed(c, free) - start) <= 10.5)
+    assert(around, (exciting.size, start, exciting.map(c => math.abs(proposed(c, free) - start)).maxOption))
+  }
 
   "The PID's Learn methods" should "identify a model by step tests, one MV at a time, and track the Quickstart's FT2 step on it" in {
     val (s, cs) = learnBy(LearnMethod.Steps, 400)

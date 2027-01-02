@@ -11,6 +11,7 @@ A section's body is published as it stands as that version's GitHub Release, by
 ## Unreleased
 
 - The pump starts again after standing still for a few minutes: the simulation used to refuse every cycle.
+- Learn by PRBS moves an MV without a learning point around where it started. It used to drift away from there.
 
 ## 1.0.1
 

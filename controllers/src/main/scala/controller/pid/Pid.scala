@@ -694,7 +694,7 @@ final case class PidController(kind: PidKind, mvs: Vector[VariableDescriptor], m
     val settings = kind.learnSettings(in.parameters)
     val manual   = in.station == Station.Manual
     val l        = learning.getOrElse(Learner.start(mvs.size, settings, manual))
-    val point    = Excitation.point(mvs, config.learnPoint, u)
+    val point    = Excitation.point(mvs, config.learnPoint, Learner.base(l, u))
     val pv       = config.pvs.map(n => in.pv.get(n).getOrElse(Double.NaN))
     def out(next: Learning, proposal: Vector[Double], events: Vector[Event], base: PidController = this) =
       (base.copy(learning = Some(next), states = Map.empty, overriding = Set.empty, saturated = Set.empty),
