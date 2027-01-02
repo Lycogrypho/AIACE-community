@@ -115,7 +115,8 @@ enum EventKind(val wire: String, val newModel: Boolean = false) extends EventTyp
   case PerformanceDegraded extends EventKind("performance-degraded")
   /** A run imported. */
   case Import extends EventKind("import")
-  /** Recording's end, when it did not end cleanly. */
+  /** A recording in trouble: a write that failed while the run goes on, an end that was not clean, or a start that
+   *  failed after a Reset. */
   case Recording extends EventKind("recording")
   // Autotuning (Session).
   /** A search started. */

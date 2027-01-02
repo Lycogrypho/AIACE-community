@@ -42,7 +42,7 @@ final class Recorder(store: RunStore, batchCycles: Int = 100, flushMillis: Long 
   /** The run being recorded, if any. */
   def run: Option[Long] = current.map(_._1)
 
-  /** The last write that failed, if any: recording goes on, the UI says so. */
+  /** The last write that failed, if any: recording goes on, and the session reports the first as an event. */
   def lastFailure: Option[StoreFailure] = failure
 
   /** Starts recording a simulation from its next cycle: the run row and its variables.

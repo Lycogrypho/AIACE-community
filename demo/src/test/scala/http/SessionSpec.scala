@@ -4,6 +4,7 @@ package http
 import contract.*
 import controller.pid.{PairUltimate, PidController, PidKind, PidModel}
 import org.scalatest.flatspec.AnyFlatSpec
+import persistence.{Engine, RunMeta, RunStore, StoreFailure, VariableRow}
 import protocol.{ClientCommand, Keep}
 import simulation.{Fixtures, Settings, Simulation}
 
@@ -89,6 +90,52 @@ class SessionSpec extends AnyFlatSpec:
     assert(!other.controller.exists(_.hasModel) && why.exists(e => e.is(EventKind.Refused) && e.message.contains("Ts")), why)
     val (_, none) = Session.carry(Some(pidRun(1.0, modelled = false)), pidRun(1.0, modelled = false), Set(Keep.Model))
     assert(none.isEmpty, "no model, nothing to say")
+  }
+
+  /** A database that takes `taken` recordings and none of their samples. */
+  private def full(taken: Int): RunStore =
+    val disk    = RunStore.open(Engine.Sqlite, java.nio.file.Files.createTempDirectory("aiace-session").resolve("r.sqlite")).fold(f => fail(f.toString), identity)
+    val started = java.util.concurrent.atomic.AtomicInteger()
+    new RunStore:
+      export disk.{append as _, startRun as _, *}
+      def append(run: Long, samples: Vector[runtime.SampleRow]): Either[StoreFailure, Unit] = Left(StoreFailure.Sql("disk full"))
+      def startRun(meta: RunMeta, variables: Vector[VariableRow]): Either[StoreFailure, Long] =
+        if started.incrementAndGet() > taken then Left(StoreFailure.Sql("disk full")) else disk.startRun(meta, variables)
+
+  /** Steps a recording session until it reports a failure, at most 10 s: the events of every step. */
+  private def untilReported(s: Session): Vector[Event] =
+    val deadline = System.nanoTime() + 10_000_000_000L
+    @annotation.tailrec
+    def go(seen: Vector[Event]): Vector[Event] =
+      if seen.exists(_.is(EventKind.Recording)) || System.nanoTime() > deadline then seen
+      else
+        ok(s, ClientCommand.Step)
+        Thread.sleep(20)
+        go(seen ++ s.drain(10).events)
+    go(Vector.empty)
+
+  "A recording that fails" should "be reported once while the run goes on" in {
+    val s = Session.open("uf-test", store = Some(full(taken = 9))).fold(e => fail(e), identity)
+    try
+      ok(s, ClientCommand.SetRecording(true))
+      val said = untilReported(s).filter(_.is(EventKind.Recording))
+      assert(said.size == 1 && said.head.message.contains("disk full"), said)
+      (1 to 5).foreach(_ => ok(s, ClientCommand.Step))
+      assert(state(s).recording && !s.drain(10).events.exists(_.is(EventKind.Recording)))
+    finally s.close()
+  }
+
+  it should "never refuse the Reset that ends it, and the new run is recorded if the database takes it" in {
+    for taken <- Vector(1, 2) do
+      val s = Session.open("uf-test", store = Some(full(taken))).fold(e => fail(e), identity)
+      try
+        ok(s, ClientCommand.SetRecording(true))
+        untilReported(s)
+        ok(s, ClientCommand.Reset("uf-test", 1.0, 0L, None))
+        val said = s.drain(10).events.filter(_.is(EventKind.Recording)).map(_.message)
+        assert(state(s).cycle == 0 && state(s).recording == (taken == 2), (taken, said))
+        assert(said.exists(_.contains("did not end cleanly")) && said.exists(_.contains("not recorded")) == (taken == 1), (taken, said))
+      finally s.close()
   }
 
   "An uploaded scenario" should "be played on the PID when it fits the run, and refused with its reasons otherwise" in {

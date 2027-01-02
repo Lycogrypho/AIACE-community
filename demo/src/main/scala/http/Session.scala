@@ -42,8 +42,20 @@ final class Session private (clock: Clock, store: Option[RunStore], library: Opt
   /** A new run's epoch, after the one replaced. */
   private def nextEpoch(): Unit = epoch = math.max(epoch + 1, System.currentTimeMillis())
 
+  // The recording whose failure has been reported: one event each, on the run's thread only.
+  @volatile private var reported = Option.empty[Recorder]
+
+  /** Says once that the recording under way loses data: it goes on, and the page would show nothing else. */
+  private def reportFailure(): Unit =
+    for
+      rec <- recorder if !reported.exists(_ eq rec)
+      why <- rec.lastFailure
+    do
+      reported = Some(rec)
+      note(Session.recording(s"the recording loses data: $why"))
+
   private val listener = Runner.Listener(
-    c => { cycles.add(c); recorder.foreach(_.cycle(c)); recordModel(c); autotuneAfter(c); monitorAfter(c) },
+    c => { cycles.add(c); recorder.foreach(_.cycle(c)); reportFailure(); recordModel(c); autotuneAfter(c); monitorAfter(c) },
     e => { events.add(e); recorder.foreach(r => r.event(e, current.fold(0L)(_.runner.current.cycle))) },
     f => failure = Some(f))
 
@@ -233,7 +245,7 @@ final class Session private (clock: Clock, store: Option[RunStore], library: Opt
   private[http] def reset(id: String, ts: Double, seed: Long, controller: Option[String] = None,
                           keep: Set[Keep] = Set.empty): Either[String, Unit] = lock.synchronized {
     val old = current.map(_.runner.current)
-    launch(id, ts, seed, controller, Session.carry(old, _, keep)).flatMap { (next, said) =>
+    launch(id, ts, seed, controller, Session.carry(old, _, keep)).map { (next, said) =>
       val recording = recorder.isDefined
       // The run's thread first: its last cycle may still start a search, which the stop then cancels.
       current.foreach(_.runner.stop())
@@ -246,8 +258,10 @@ final class Session private (clock: Clock, store: Option[RunStore], library: Opt
       nextEpoch()
       monitor.set(Monitor())
       said.foreach(note)
+      // The new run is in place: what the recording answers is an event, never a refusal of the Reset.
+      stopped.left.foreach(why => note(Session.recording(s"the recording did not end cleanly: $why")))
       // A reset is a new run: recording, if on, goes on into a new run row.
-      stopped.flatMap(_ => if recording then startRecording() else Right(()))
+      if recording then startRecording().left.foreach(why => note(Session.recording(s"the new run is not recorded: $why")))
     }
   }
 
@@ -332,7 +346,7 @@ final class Session private (clock: Clock, store: Option[RunStore], library: Opt
       cycles.clear()
       events.clear()
       failure = None
-      ended.left.foreach(why => note(Event.of(EventSource.User, EventKind.Recording, s"the recording did not end cleanly: $why")))
+      ended.left.foreach(why => note(Session.recording(s"the recording did not end cleanly: $why")))
       val runner = Runner(sim, clock, listener)
       runner.start()
       current = Some(Run(sim.kind.id, sim.kind, runner))
@@ -575,6 +589,9 @@ object Session:
           (event(EventKind.AutotuneDone, s"best tuning found ($how), not applied: the model changed while it ran - autotune again", data), None)
         else (event(EventKind.AutotuneDone, s"best tuning found ($how): J ${a.before} -> ${a.after}, applied", data),
               Some(Command.SetParameters(ParameterTarget.Controller, a.values.byName)))
+
+  /** The event of a recording in trouble. */
+  private def recording(why: String): Event = Event.of(EventSource.User, EventKind.Recording, why)
 
   private def sample(c: Cycle): CycleSample =
     CycleSample(c.cycle, c.time, c.commanded, c.applied, c.delivered, c.pv, c.transmitted, c.sp, c.alarms, c.status,
