@@ -8,7 +8,7 @@ describes it as AIACE runs it; the definition itself is
 [Leonardo](https://github.com/Lycogrypho/Leonardo) expressions, checked as a whole when it loads.
 
 See also: [Quickstart](getting-started.md) - [Cheat sheet](cheatsheet.md) - [The controller](controller.md) -
-[the pilot's original brief](../../examples/UF_Test.md).
+[Writing a scenario](scenarios.md) - [the pilot's original brief](../../examples/UF_Test.md).
 
 ## The process
 

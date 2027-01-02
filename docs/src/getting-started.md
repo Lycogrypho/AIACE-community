@@ -4,7 +4,8 @@ In about five minutes you go from a fresh build to a multivariable PID that has 
 pilot, tuned its loops on it, and follows a setpoint step. Every value below comes from a real run of the JAR
 (2026-12-25, seed 0, no noise). A run with the same settings repeats it.
 
-See also: [Cheat sheet](cheatsheet.md) - [The plant model](plant-model.md) - [The PID](controller.md).
+See also: [Cheat sheet](cheatsheet.md) - [The plant model](plant-model.md) - [The PID](controller.md) -
+[Writing a scenario](scenarios.md).
 
 ## 1. Build and launch
 
