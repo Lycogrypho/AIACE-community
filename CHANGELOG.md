@@ -8,15 +8,17 @@ within 1.x, a minor or a patch release keeps binary compatibility.
 A section's body is published as it stands as that version's GitHub Release, by
 [`release.yml`](.github/workflows/release.yml). Write it before tagging, under the heading `## <version>`.
 
-## Unreleased
+## 1.1.0
 
 - The pump starts again after standing still for a few minutes: the simulation used to refuse every cycle.
 - Learn by PRBS moves an MV without a learning point around where it started. It used to drift away from there.
 - Learn follows a switch between Manual and Auto: in Auto it starts its experiment, in Manual it records your moves.
-- A recording that fails, on a full disk for example, is an event under the chart as soon as it happens, and no longer
+- A recording that fails, on a full disk for example, is an event under the chart while the run goes on, and no longer
   refuses a Reset.
 - Import refuses a run whose PID model contradicts itself on the sign of a gain.
 - When the server could not open its database, the page says so; it used to suggest the option `--db`, which does not help.
+- In `aiace-controllers`, `Learner.base` and `Learner.following` give a controller of your own the two corrections of Learn
+  above.
 
 ## 1.0.1
 
