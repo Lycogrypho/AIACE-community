@@ -123,7 +123,8 @@ Learn moves the process to find out how it answers. The default method, `prbs`, 
 
 The model's **quality** is the worst CV's one-step prediction error on the validation records, as a fraction of its
 range. The status shows it, with each pair's FOPDT and the pairing check. If the records cannot carry a model, Learn
-says so and refuses. In Manual, Learn records the operator's moves instead.
+says so and refuses. In Manual, Learn records the operator's moves instead: moving
+the station to Auto starts the experiment from step 1, and moving it to Manual goes on recording.
 
 `learn_method` offers three more methods, each in Auto and within the learning limit:
 

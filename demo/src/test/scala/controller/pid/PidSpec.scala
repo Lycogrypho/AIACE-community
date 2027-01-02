@@ -267,6 +267,28 @@ class PidSpec extends AnyFlatSpec:
     assert(around, (exciting.size, start, exciting.map(c => math.abs(proposed(c, free) - start)).maxOption))
   }
 
+  it should "start its experiment when the station goes to Auto, after recording the operator's moves" in {
+    val (manual, recording) = Fixtures.runCycles(run(bound(), Command.SetStation(Station.Manual), Command.SetMode(Mode.Learn)), 5)
+    assert(recording.forall(phase(_) == "recording"), recording.map(_.status))
+    val (_, auto) = Fixtures.runCycles(run(manual, Command.SetStation(Station.Auto)), 700)
+    assert(phase(auto.head) == "approaching" && auto.exists(phase(_) == "exciting"), auto.map(phase).distinct)
+    assert(events(auto, "model-identified").size == 1, auto.flatMap(_.events))
+  }
+
+  it should "record the operator's moves from the switch to Manual, after the cycles it has excited" in {
+    def toManual(after: Int) =
+      val (auto, before) = Fixtures.runCycles(run(bound(), Command.SetMode(Mode.Learn)), after)
+      val (_, manual)    = Fixtures.runCycles(run(auto, Command.SetStation(Station.Manual)), 10)
+      (before.count(phase(_) == "exciting"), manual)
+    val (none, approaching) = toManual(2)
+    assert(none == 0 && approaching.forall(phase(_) == "recording"), approaching.map(_.status))
+    assert(approaching.last.status.exists(_.message.contains(": 10 of ")), approaching.last.status)
+    val (excited, exciting) = toManual(100)
+    assert(excited > 50 && exciting.forall(phase(_) == "recording"), (excited, exciting.map(_.status)))
+    // The cycle that arrives at the learning point is shown as exciting, but not recorded.
+    assert(exciting.last.status.exists(_.message.contains(s": ${excited - 1 + 10} of ")), (excited, exciting.last.status))
+  }
+
   "The PID's Learn methods" should "identify a model by step tests, one MV at a time, and track the Quickstart's FT2 step on it" in {
     val (s, cs) = learnBy(LearnMethod.Steps, 400)
     assert(learntWithin(cs), cs.flatMap(_.events))

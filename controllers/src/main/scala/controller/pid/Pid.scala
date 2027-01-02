@@ -693,7 +693,7 @@ final case class PidController(kind: PidKind, mvs: Vector[VariableDescriptor], m
   private def prbs(in: StepInput, y: Vector[Double], u: Vector[Double]): (PidController, StepOutput) =
     val settings = kind.learnSettings(in.parameters)
     val manual   = in.station == Station.Manual
-    val l        = learning.getOrElse(Learner.start(mvs.size, settings, manual))
+    val l        = learning.fold(Learner.start(mvs.size, settings, manual))(Learner.following(_, mvs.size, settings, manual))
     val point    = Excitation.point(mvs, config.learnPoint, Learner.base(l, u))
     val pv       = config.pvs.map(n => in.pv.get(n).getOrElse(Double.NaN))
     def out(next: Learning, proposal: Vector[Double], events: Vector[Event], base: PidController = this) =

@@ -38,6 +38,22 @@ object Learner:
     Learning(if manual then LearnPhase.Recording else LearnPhase.Approaching, 0, paused = false,
              Excitation.bits(mvs, settings), Vector.empty, "")
 
+  /** Learn in the station it finds itself in this cycle, the operator being free to switch it on the way. To Auto while
+   *  it recorded the operator's moves: the experiment starts from its approach. To Manual: it records the operator's
+   *  moves, after the cycles already excited, which are as good as any.
+   *
+   *  @param l        Learn's state
+   *  @param mvs      how many MVs
+   *  @param settings the settings
+   *  @param manual   whether the operator drives the MVs
+   *  @return Learn's state for that station
+   */
+  def following(l: Learning, mvs: Int, settings: LearnSettings, manual: Boolean): Learning = l.phase match
+    case LearnPhase.Recording if !manual  => start(mvs, settings, manual)
+    case LearnPhase.Approaching if manual => start(mvs, settings, manual)
+    case LearnPhase.Exciting if manual    => l.copy(phase = LearnPhase.Recording, k = 0, paused = false, message = "")
+    case _                                => l
+
   /** Where an MV without a learning point is excited around: where it was when the excitation began, and before that
    *  where it is now - read again each cycle while excited, it ramped.
    *
