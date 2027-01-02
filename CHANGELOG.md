@@ -8,6 +8,10 @@ within 1.x, a minor or a patch release keeps binary compatibility.
 A section's body is published as it stands as that version's GitHub Release, by
 [`release.yml`](.github/workflows/release.yml). Write it before tagging, under the heading `## <version>`.
 
+## Unreleased
+
+- The pump starts again after standing still for a few minutes: the simulation used to refuse every cycle.
+
 ## 1.0.1
 
 - The chart no longer covers the first events listed under it: it follows its space on the page, not only the window.

@@ -101,8 +101,11 @@ private[plantmodel] final class Equations(val states: Vector[String], val mvs: V
           residuals(r).foldLeft(0.0)((acc, t) => acc + math.abs(t(x))) +
             (0 until n).foldLeft(0.0)((acc, c) => acc + math.abs(j(r * n + c)) * math.max(math.abs(z(c)), Equations.Floor))
         }.toArray
+      // The solver's first step is at most 100 times the size of its start: from a tiny one - the pressures of a stopped
+      // pump decay towards 0 and never reach it - it can no longer see a gain, and reports no root.
+      val from     = guess.toVector.map(z => if z == 0.0 || math.abs(z) >= Equations.Floor then z else math.signum(z) * Equations.Floor)
       val (lo, hi) = (Vector.fill(n)(Double.NegativeInfinity), Vector.fill(n)(Double.PositiveInfinity))
-      nsolve(f, jacobian, scale, guess.toVector, lo, hi, Equations.Env)
+      nsolve(f, jacobian, scale, from, lo, hi, Equations.Env)
         .left.map(why => s"the unknowns ${unknowns.mkString(", ")} have no root: $why")
         .map(r => filled(y, u, q, r.x.toArray))
 
@@ -148,7 +151,8 @@ private[plantmodel] object Equations:
   val Step: Double = 1e-7
 
   /** The least size of an unknown in a residual's scale, in the unknown's unit: an unknown at zero - every
-   *  pressure gone with the pump stopped - still gives its residual a size to be certified against. */
+   *  pressure gone with the pump stopped - still gives its residual a size to be certified against. Also the least size
+   *  a solve starts an unknown from, unless it is exactly 0. */
   val Floor: Double = 1e-9
 
   /** A function of a point that remembers its value at the last point asked, so asking there again computes nothing:

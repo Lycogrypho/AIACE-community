@@ -132,6 +132,21 @@ class UfTestSpec extends AnyFlatSpec:
     assert(pump > 0.05 && pump < 0.25, pump)
   }
 
+  "The pump" should "start again after standing still for any time, from a snapshot too" in {
+    val rest  = Values.of("P1" -> 0.0, "FCV1" -> 66.667, "FCV2" -> 85.0)
+    val moved = rest.updated("P1", 10.0)
+    val from  = settle(model(), Values.of("P1" -> 68.199, "FCV1" -> 66.667, "FCV2" -> 85.0), 60).next
+    // At rest the unknowns decay towards 0 without reaching it: a tiny warm start once left the solver no first step.
+    val (_, _, refused) = Vector(1, 10, 50, 60, 75, 120, 200, 300, 400, 900).foldLeft((from, 0, Vector.empty[(Int, Any)])) {
+      case ((m, rested, bad), seconds) =>
+        val still    = settle(m, rest, seconds - rested).next
+        val restored = kind.restore(still.snapshot, frozen).fold(f => fail(f.toString), identity)
+        val started  = Vector(still, restored).map(_.step(moved, 1.0))
+        (still, seconds, bad ++ started.flatMap(_.left.toOption).map(seconds -> _))
+    }
+    assert(refused.isEmpty, refused)
+  }
+
   "A snapshot" should "restore the same plant model, a latched alarm and its effect included" in {
     val broken = settle(model(fouling = 2.6), Values.of("P1" -> 100.0, "FCV1" -> 0.0, "FCV2" -> 100.0), 60).next
     assert(kind.restore(broken.snapshot, frozen) == Right(broken))
